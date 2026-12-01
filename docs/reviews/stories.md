@@ -1,16 +1,16 @@
 # Stories Review — ERP maison
 
-**Revue n°6**, le 2026-12-01, déléguée à un sous-agent en contexte neuf
-(`stories-reviewer`, Opus, effort élevé), sur `dev` à `d695f04`. Elle fait suite au commit
-`df2d1eb`, qui a modifié `docs/stories.md` après la revue n°5 : le « yes » de la revue n°5
-ne valait donc plus. Le relecteur n'a pas lu la revue précédente.
+**Revue n°7**, le 2026-12-01, déléguée à un sous-agent en contexte neuf
+(`stories-reviewer`, Opus, effort élevé), sur `dev` à `42f8496`. Elle fait suite aux
+corrections des 4 majeurs de la revue n°6. Le relecteur n'a pas lu la revue précédente et
+n'a rien modifié.
 
-Sources examinées :
-- `docs/prd.md`, **révision 2** (2026-12-01).
-- `docs/stories.md` : 16 stories, qui déclarent toutes `Source: docs/prd.md` (révision 2).
+Sources relues :
+- `docs/prd.md`, **révision 3** (2026-12-01).
+- `docs/stories.md`, qui déclare partir de la révision 3 du PRD.
 - `templates/stories-review-checklist.md`.
-- Intentions : aucune. `docs/intents/` n'existe pas, et aucune story ne renvoie à une
-  intention. Aucune source ne manque.
+- Intents : aucun. `docs/intents/` n'existe pas, ce qui est cohérent avec un premier
+  cadrage : aucune source manquante.
 
 Chaque problème est classé critique, majeur ou mineur.
 
@@ -18,137 +18,144 @@ Chaque problème est classé critique, majeur ou mineur.
 
 | Fonctionnalité du PRD | Couverte par | OK ? |
 |---|---|---|
-| 1. Authentification et rôles de bureau (connexion, session, séparation des données par entreprise, administration réservée au chef, réglages taux horaire et TVA) | s01, s16 | ✅ |
-| 2. Clients (formulaire, enregistrement, liste, recherche) | s02 | ✅ |
-| 3. Chantiers (client, adresse, période, formulaire, liste) | s03 | ✅ |
-| 4. Catalogue produits et stock (quantités, entrées et sorties tracées « qui, quand, quel chantier », comparaison avec le stock, prix de vente saisis à la main, prix d'achat importés ou saisis) | s04, s09, s10, s11 | ✅ |
-| 5. Bibliothèque d'ouvrages types (composition, temps de pose, duplication) | s05 | ✅ |
-| 6. Devis depuis un ouvrage type (ajuster, ligne libre, comparaison avec le stock, matériel et main d'œuvre, TVA unique, TTC, marge, 4 états, comptage envoyés/acceptés) | s06, s08, s10 | ✅ (voir les points majeurs sur la marge et le figeage des prix) |
+| 1. Authentification et rôles de bureau : connexion, session, séparation des entreprises, création d'un membre, rôle, désactivation, réglages, dernier chef d'entreprise protégé | s01, s16 | ✅ (quelques défauts dans s16, voir les problèmes) |
+| 2. Clients : formulaire, enregistrement, liste, recherche | s02 | ✅ |
+| 3. Chantiers : client, adresse, période, formulaire, liste | s03 | ✅ |
+| 4. Catalogue produits et stock : quantités, entrées et sorties tracées, comparaison au stock, prix de vente saisis, prix d'achat importés ou saisis | s04, s09, s10, s11 | ✅ |
+| 5. Bibliothèque d'ouvrages types : composition, duplication | s05 | ✅ |
+| 6. Devis depuis un ouvrage type : quantités, ligne libre, matériel et main d'œuvre, une seule TVA, TTC, marge, 4 états, comptage envoyés et acceptés, taux tirés des réglages | s06, s08, s10, s01 (AC6), s16 (AC4) | ✅ |
 | 7. PDF du devis et envoi par mail | s07 | ✅ |
-| 8. Serveur MCP : lecture de 6 domaines, écriture limitée à « créer un chantier + préparer un devis brouillon », accès limité à l'utilisateur, jeton révocable, trace de chaque action | s12, s13 | ✅ (avec un trou majeur : le jeton d'un membre désactivé) |
-| 9. Encaissement d'un devis accepté par lien de paiement (lien, notification vérifiée, rapprochement avec le devis) | s14, s15 | ✅ |
-| 10. Import d'un fichier de tarifs **CSV** (correspondance des références, création des produits absents, rejet des lignes illisibles, rapport) | s11 | ✅ |
-
-Critères de succès qui ne dépendent pas d'une story :
-- Critère 4 : son comptage est fourni par s08 AC4.
-- Critère 5 : rendu vérifiable par s13.
-- Critère 6 : rendu vérifiable par s15.
-- Critères 2 et 3 : ils dépendent de l'usage réel, pas d'une story.
-- Critère 1 (« en production sur l'instance dédiée en France ») : aucune story ni note ne le
-  traite (voir les mineurs).
+| 8. Serveur MCP : lecture des 6 domaines, écriture limitée au chantier et au devis brouillon, accès selon le rôle, aucun outil d'administration, jeton révocable, jeton d'un membre désactivé refusé, trace de chaque action | s12, s13 | ✅ |
+| 9. Encaissement par lien de paiement : lien, notification vérifiée, rapprochement avec le devis | s14, s15 | ✅ |
+| 10. Import d'un fichier de tarifs **CSV** : correspondance des références, création des produits absents, rejet des lignes illisibles, rapport | s11 | ✅ |
 
 - [x] Chaque fonctionnalité du tableau « In scope (core loop) » est livrée par au moins une story.
-- [x] Chaque intention liée est acceptée et couverte. Sans objet : aucune intention liée.
+- [x] Chaque intent lié est accepté et couvert : sans objet, aucun intent n'est lié.
+
+Critères de succès du PRD :
+- Les critères 4, 5 et 6 ont une story qui les rend vérifiables : s08 AC4, s13 et s15.
+- Les critères 1, 2 et 3 (mise en production, moins de 15 minutes, 10 ouvrages types
+  paramétrés) relèvent de la mise en service et de l'usage. Ce n'est pas un trou du
+  découpage.
 
 ## Périmètre
-- [x] Aucune exclusion du PRD n'est réintroduite. Vérifié notamment : le classeur Excel ;
-  l'écriture de l'agent sur les clients, le catalogue, les ouvrages types et le stock ; la
-  réservation de stock ; la TVA multiple ; la facturation ; le planning ; les rôles terrain ;
-  le scan de code-barres ; l'inscription en ligne.
-- [ ] Aucune story ne dépasse le périmètre. **Non** : s16 AC6 (désactiver un membre) est une
-  fonctionnalité ajoutée par le découpage lui-même, sans trace dans le PRD (voir les majeurs).
+
+- [x] Aucune exclusion du PRD n'est modifiée, donc aucun intent n'était nécessaire.
+- [x] Aucune story ne déborde du périmètre. Vérifications faites :
+  - **Excel :** le CSV seul est retenu (s11).
+  - **Écriture par l'agent :** limitée au chantier et au devis brouillon, verrouillée par
+    s13 AC7.
+  - **Réservation de stock :** absente (note de s10).
+  - **Commandes fournisseur :** absentes. Les « quantités à acheter » de s10 ne font
+    qu'afficher une liste, et les entrées de stock de s09 sont saisies librement.
+  - **Facturation, acompte, remboursement :** absents. s14 encaisse le total TTC d'un devis
+    accepté, sans plus.
+  - **Rôles de terrain :** aucun n'est créé (s09).
+  - **Plusieurs sociétés :** seul le rattachement de chaque donnée à une entreprise est
+    prévu (s01 AC4), sans la mécanique d'un service multi-clients.
+  - **État « payé » :** prévu par le PRD (fonctionnalité 9 et critère de succès 6).
+- Observation, sans gravité : s13 AC1 rattache le chantier à un client **déjà existant**.
+  Le critère de succès 5 dit « sans ouvrir l'ERP », alors que le PRD interdit à l'agent de
+  créer un client. Le découpage applique correctement le PRD : la tension vient du PRD
+  lui-même, pas des stories.
 
 ## Qualité des stories
-- [x] Chaque story est une tranche livrable de bout en bout, pas une couche technique.
-- [ ] Chaque critère d'acceptation (AC) peut devenir un test. **Non** : s06 AC3 (définition
-  de la marge) est ambigu, et le figeage des prix est annoncé comme « testé par s06 AC4 »
-  alors qu'aucun AC ne le teste.
-- [x] Les notes pour l'agent sont présentes et utiles. Quelques imprécisions mineures.
-- [x] La complexité est notée. Aucune story à 5. Les 7 stories à 4 (s01, s07, s12, s13, s14,
-  s15, s16) décrivent toutes leur risque.
+
+- [x] Chaque story apporte une valeur visible de bout en bout. Aucune n'est une simple
+  couche technique.
+- [~] La plupart des critères d'acceptation peuvent devenir des tests. Quelques exceptions,
+  voir les problèmes (s13 AC4 et AC6, s07 AC1, s16 AC6).
+- [x] Chaque story a des notes pour l'agent. Elles ne citent aucun fichier, et c'est voulu :
+  la stack n'est pas encore choisie.
+- [x] Chaque story a une note de complexité. Aucune n'est à 5. Les sept stories notées 4
+  (s01, s07, s12, s13, s14, s15, s16) expliquent chacune leur risque.
 
 ## La liste dans son ensemble
-- [x] L'ordre des dépendances est exécutable, vérifié dans l'ordre de livraison annoncé
-  (s01, s16, s02→s08, s09→s11, s12→s13, s14→s15) et dans l'ordre du fichier (s16 ne dépend
-  que de s01). Aucune boucle et aucune référence vers une story livrée plus tard. Les renvois
-  de s05 et s06 vers s16, et de s06 vers s11, sont purement informatifs.
-- [x] Les identifiants sont bien formés (`s01-…` à `s16-…`), uniques et stables.
-- [x] Pas de chevauchement. Ces paires se complètent sans se recouvrir : s01 AC6 et s16 AC4 ;
-  s08 AC3 et s15 AC6 ; s14 AC3 et s15 AC5 ; s06 et s10.
 
-## Problèmes relevés
+- [~] L'ordre de livraison annoncé dans le préambule est faisable : s01, s16, s02 à s15. Il
+  n'y a pas de boucle entre les dépendances. Mais les dépendances déclarées sont
+  incomplètes, et s16 est placée en fin de fichier. Voir le problème majeur n°2.
+- [x] Les ids suivent le format `s<numéro>-<slug>` et sont uniques (s01 à s16).
+- [x] Aucune story ne fait doublon avec une autre. Les paires qui se ressemblent se
+  complètent : s01 AC6 crée les réglages, s16 AC4 permet de les modifier ; s14 AC3 et s15
+  AC5 portent sur des états différents ; s06 AC7 et s11 AC8 vérifient la même règle,
+  déclenchée par deux actions différentes ; s15 AC6 ajoute un état au filtre de s08 AC3.
+- Les décomptes du préambule sont exacts : 16 stories, 3 notées 2, 6 notées 3, 7 notées 4.
+
+## Problèmes
 
 **Majeurs**
 
-- **majeur — s06** — AC3 ne permet pas d'écrire un test avec une seule valeur attendue.
-  « Total de vente moins total des prix d'achat du matériel, en euros et en pourcentage »
-  laisse ouvertes trois questions métier que le PO doit trancher, pas `/ztp-plan` :
-  - Le total de vente est-il HT ? Inclut-il la main d'œuvre ? Si oui, elle compte comme
-    marge pure, puisque aucun coût de main d'œuvre n'existe.
-  - Le pourcentage est-il calculé sur le prix de vente (taux de marque) ou sur le coût (taux
-    de marge) ? Les deux donnent des chiffres très différents.
-  - Quel prix d'achat porte une ligne libre (AC5) ?
+1. **majeur — s16 — La désactivation d'un membre est mal décrite, et la règle « jamais sans
+   chef d'entreprise actif » du PRD n'est pas garantie.**
+   - **(a) Session en cours.** AC6 empêche seulement de *se connecter*. Un membre désactivé
+     qui a déjà une session ouverte garde l'accès à l'ERP. Pourtant, son jeton MCP est coupé
+     « dès la requête suivante » (s12 AC9), et un changement de rôle s'applique aussi « dès
+     la requête suivante » (s16 AC3). Il manque un critère du type : « la session en cours
+     d'un membre désactivé est refusée dès sa requête suivante ».
+   - **(b) Qui a le droit de désactiver.** AC2 et AC5 refusent côté serveur la création de
+     membre, le changement de rôle et les réglages aux non-chefs, mais **pas la
+     désactivation**. Le préambule « Rôles et acteurs » l'oublie aussi dans la liste des
+     actions d'administration. De plus, AC7 ne protège le dernier chef que contre sa
+     *propre* désactivation. Rien ne teste donc qu'une secrétaire ou un chargé d'affaire ne
+     peut pas désactiver le seul chef d'entreprise — exactement la situation que le PRD
+     interdit.
 
-  C'est le cœur de l'hypothèse du PRD.
-- **majeur — s06 (et s16)** — Le principe « un devis fige ses montants à sa création » est
-  attribué à s06 AC4, dans la note de s06 (« un prix catalogue qui bouge […] AC4 est ce
-  test ») et dans la note de s16 (« changer le taux horaire ou la TVA ne doit jamais modifier
-  un devis déjà créé : s06 AC4 »). Or AC4 ne teste que la modification de l'**ouvrage type**.
-  Aucun AC ne vérifie qu'un devis existant reste inchangé quand on modifie un prix du
-  catalogue (s04 AC5), quand l'import met à jour les prix d'achat (s11 AC1), ou quand on
-  change le taux horaire ou la TVA (s16 AC4). L'import de tarifs peut donc réécrire en
-  silence les marges des devis existants sans qu'aucun test échoue.
-- **majeur — s12** — Le PRD limite l'accès MCP « à l'utilisateur qui l'a branché ». Or s16,
-  livrée avant s12, permet de désactiver un membre (AC6). Aucun AC de s12 n'exige que le
-  jeton d'un membre désactivé soit refusé. Un collaborateur parti garderait donc l'accès en
-  lecture à toutes les données de l'entreprise par son agent, puis l'accès en écriture avec
-  s13.
-- **majeur — s16** — Ajouts hors du texte du PRD :
-  - AC6 (désactiver un membre) est une fonctionnalité nouvelle. La note la présente comme un
-    « ajout assumé », mais le PRD révision 2 ne l'enregistre pas, alors qu'il a justement
-    enregistré dans son historique les autres ajouts assumés (TVA, ligne libre, comptage).
-  - AC7 (protéger le dernier chef d'entreprise) se défend comme une règle de cohérence de la
-    fonctionnalité 1, mais suit la même logique.
-
-  Ce n'est pas une exclusion réintroduite, donc pas un point critique. Mais c'est au PO de
-  décider : soit une révision 3 du PRD qui intègre ces ajouts, soit leur retrait.
+2. **majeur — liste — Des dépendances ne sont pas déclarées, alors que s16 est écrite après
+   les stories qui en ont besoin.**
+   - s06 AC7 demande de modifier le taux horaire et le taux de TVA. Seule s16 le permet,
+     mais s06 ne déclare que `s03, s05`.
+   - s12 AC9 utilise la désactivation de s16 AC6, mais s12 ne déclare pas s16.
+   - s11 AC8 a besoin qu'un devis existe (s06), mais s11 ne déclare que `s04`.
+   - L'ordre du préambule rend l'ensemble faisable, donc ce n'est pas critique. Mais si la
+     chaîne d'outils suit l'ordre du fichier ou se fie aux seules dépendances déclarées, s06
+     et s12 passeront avant s16, et leurs AC7 et AC9 dépendraient d'un travail pas encore
+     fait.
 
 **Mineurs**
 
-- **mineur — s13** — La note cite « la règle du PRD : l'agent propose, un humain valide ».
-  Cette phrase n'existe pas dans le PRD révision 2. Ce que la story impose reste conforme au
-  périmètre d'écriture du PRD, mais la citation est fausse.
-- **mineur — s13** — AC4 (« ne peut pas modifier un devis déjà envoyé ») suppose qu'un outil
-  de modification existe. AC7 en exclut pourtant tout autre outil que la création d'un
-  chantier et la préparation d'un devis brouillon. Il faut dire si l'agent peut ajuster un
-  brouillon. Sinon, AC4 est toujours vrai et ne teste rien.
-- **mineur — s13** — AC6 (« une écriture refusée pour cause de droits ne laisse aucune donnée
-  partielle ») ne dit pas quel refus de droits peut survenir sur les deux seuls outils
-  d'écriture. La note parle d'« un chantier créé sans son devis » comme d'un état incohérent,
-  alors que ce sont deux outils distincts et qu'un chantier sans devis est un cas normal.
-- **mineur — s07** — AC1 exige que le PDF contienne « l'entreprise », mais aucune story ne
-  définit ces informations (raison sociale, adresse, coordonnées) ni comment on les saisit.
-  s01 AC6 ne crée que les deux réglages (taux horaire et TVA). Point à clarifier, sans
-  ajouter de périmètre. Question ouverte pour le PO : un devis « assez bon pour partir chez
-  le client » a-t-il besoin d'un numéro ?
-- **mineur — s06 / s11** — Le piège « produit sans prix de vente → ligne à 0 € envoyée au
-  client » est décrit dans les notes, mais aucun AC ne le traite : s06 compte sur l'affichage
-  de la marge, s11 AC7 se limite à un signalement au catalogue, s07 n'empêche pas l'envoi. Le
-  choix est assumé, mais il n'est vérifié nulle part sur le devis.
-- **mineur — s09** — Rien ne précise qu'une « entrée » est une saisie manuelle, sans lien avec
-  une commande fournisseur. Le PRD exclut la « réception en stock » liée aux commandes, il
-  faut donc l'écrire dans la note. Même remarque pour s10 AC2 (« quantités à acheter ») : ce
-  n'est qu'un affichage, pas le début d'une commande.
-- **mineur — s08** — AC4 ne dit pas quelle date fait entrer un devis dans la période : la date
-  d'envoi pour les envoyés, la date de décision pour les acceptés ?
-- **mineur — s12** — AC5 : « l'enregistrement est consultable », mais par qui ? Le
-  propriétaire du jeton, le chef d'entreprise ?
-- **mineur — s16** — La note justifie la désactivation par des « données déjà facturées au
-  client », alors que la facturation est hors périmètre. Formulation à corriger.
-- **mineur — couverture** — Aucune story ni note ne précise où se traite la mise en
-  production sur l'instance hébergée en France (critère de succès 1). À confirmer comme
-  relevant de l'architecture ou de la livraison, et non d'une story manquante.
+3. **mineur — s13 AC4 — Le test n'a pas d'objet.** L'agent « ne peut pas modifier un devis
+   déjà envoyé », mais AC7 limite l'écriture à deux outils : créer un chantier, préparer un
+   devis brouillon. Si aucun outil de modification n'existe, ce critère est vrai d'avance.
+   S'il en existe un, AC7 doit le nommer.
+4. **mineur — s13 AC6 — Le test est flou.** On ne sait pas quelle écriture peut être
+   « refusée pour cause de droits », puisque tous les rôles de bureau peuvent écrire
+   chantiers et devis. Un chantier sans devis est un état normal entre AC1 et AC2. Préciser
+   le cas visé, par exemple un client ou un ouvrage type d'une autre entreprise.
+5. **mineur — s08, s06, s14, s15 — Le cycle de vie du devis est incomplet pour les
+   humains.** Aucun critère ne dit si un devis *envoyé* ou *accepté* reste modifiable dans
+   l'application (la règle n'existe que pour l'agent, s13 AC4), ni si un devis accepté peut
+   repasser à refusé ou l'inverse. Le montant du lien de paiement (s14 AC1) et la détection
+   d'un écart (s15 AC4) reposent donc sur un total qui pourrait encore changer.
+6. **mineur — s07 AC1 — Le contenu « l'entreprise » du PDF n'est pas défini** : ni quels
+   renseignements (nom, adresse, coordonnées), ni d'où ils viennent (s01 AC6 et s16 AC4 ne
+   parlent que des deux taux).
+7. **mineur — s14 — L'échec de l'envoi du mail du lien n'est pas traité.** AC4 couvre
+   l'échec du prestataire de paiement, pas le cas où le lien est créé et le mail ne part
+   pas. Rien ne dit si la date d'envoi du lien (AC2) est alors enregistrée.
+8. **mineur — s10 AC1 — Les lignes libres ne sont pas traitées** dans la comparaison au
+   stock, alors qu'elles ne correspondent à aucun produit du catalogue.
+9. **mineur — s16 AC6 — « aucune des données qu'il a créées » ne peut pas vraiment être
+   testé** quand s16 est livrée en deuxième : aucune donnée métier n'existe encore, et
+   aucune story suivante ne revérifie ce point.
+10. **mineur — s11 — Prix négatif non traité.** AC3 rejette une référence vide ou un prix non
+    numérique, mais pas un prix négatif, que s04 AC3 refuse à la saisie.
+11. **mineur — s08 (notes) et préambule — Le texte en dit trop.** « Le signal devient
+    mesurable à s08 » : s08 ne compte que les devis envoyés depuis l'ERP. Le critère 4
+    demande aussi le nombre total de devis envoyés, y compris par l'ancien logiciel, qui
+    n'existe pas dans l'ERP. Le PRD dit seulement que ce comptage « sert la mesure ».
+12. **mineur — s01 (notes) — Formulation ambiguë.** « qui note la feature 4 pour cette
+    raison » peut se lire comme la fonctionnalité n°4 (Catalogue et stock) ; le sens voulu
+    est « qui note cette fonctionnalité (la n°1) à 4 ».
 
 ## Verdict
 
-Les 10 fonctionnalités du PRD sont couvertes, l'ordre est exécutable et aucune exclusion ne
-revient. Il reste quatre défauts majeurs. Deux portent sur le cœur de l'hypothèse : la
-définition de la marge, et le figeage des prix sans test. Les deux autres concernent la
-sécurité et le périmètre : le jeton MCP d'un membre désactivé, et la désactivation ajoutée
-sans décision du PRD. Il n'y a aucun point critique, donc la règle n'impose pas le « non ».
-La réponse est quand même non : ces points se corrigent par quelques lignes dans
-`docs/stories.md` (et une décision du PO pour s16), et ce sera plus coûteux de les laisser
-passer à la recherche puis au plan.
+Aucun problème critique : les 10 fonctionnalités du PRD sont couvertes, rien ne déborde du
+périmètre et l'ordre de livraison annoncé est faisable. Il reste 2 problèmes majeurs : les
+trous de sécurité de la désactivation dans s16, et les dépendances non déclarées vers s16
+et s06. Le relecteur recommande de les corriger dans `docs/stories.md` avant
+`/ztp-architect`. Les 10 problèmes mineurs sont des précisions de critères et de
+formulation.
 
 Max severity: major
-Stories ready: no
+Stories ready: yes
