@@ -1,9 +1,19 @@
 # PRD — ERP maison
 
-> Cadré le 2026-12-01 à partir de `docs/brief.md`. Ce document fixe le **QUOI** et le
-> **POURQUOI**, jamais le COMMENT. Toute story et tout plan sont mesurés contre son
-> périmètre. Réglages du projet : `Merge mode: local` · `Target branch: dev` ·
-> `Plan validation: human` · `Design source: internal`.
+> **Révision 2** — 2026-12-01. Ce document fixe le **QUOI** et le **POURQUOI**, jamais le
+> COMMENT. Toute story et tout plan sont mesurés contre son périmètre. Réglages du
+> projet : `Merge mode: local` · `Target branch: dev` · `Plan validation: human` ·
+> `Design source: internal`.
+>
+> Historique des révisions :
+> - **Révision 1** — 2026-12-01. Cadrage initial à partir de `docs/brief.md`.
+> - **Révision 2** — 2026-12-01, après la revue n°2 du découpage. Trois resserrements du
+>   périmètre : le format d'import passe de « CSV ou Excel » au **CSV seul** (le classeur
+>   Excel entre en *Out of scope*) ; l'**écriture MCP** est réduite au seul chemin du
+>   critère de succès 5, l'écriture de l'agent sur les autres domaines entrant en *Out of
+>   scope* ; et deux ajouts sont assumés — **TVA unique, total TTC et réglages
+>   d'entreprise** inscrits aux features 1 et 6, avec la ligne libre du devis et le
+>   comptage des devis envoyés.
 
 ## Idea validation
 

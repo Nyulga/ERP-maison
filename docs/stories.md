@@ -3,7 +3,8 @@
 > One story = one shippable slice, written to be executed by an agent.
 > Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
 
-Source de ce découpage : `docs/prd.md` (périmètre de 10 fonctionnalités, 2026-12-01).
+Source de ce découpage : `docs/prd.md` **révision 2** (périmètre de 10 fonctionnalités,
+2026-12-01).
 
 Ordre de livraison, et il est voulu :
 
@@ -56,6 +57,9 @@ et à rien d'autre.
 - [ ] AC4 — Un membre ne peut lire ni écrire aucune donnée rattachée à une autre
   entreprise que la sienne, même en fournissant son identifiant directement.
 - [ ] AC5 — La déconnexion invalide la session : réutiliser l'ancienne session est refusé.
+- [ ] AC6 — Après installation, l'entreprise existe avec un compte de chef d'entreprise et
+  ses deux réglages — taux horaire de main d'œuvre et taux de TVA — ont une valeur par
+  défaut, affichée dans l'application.
 
 ### Dependencies
 Aucune — première story.
@@ -207,8 +211,9 @@ les inventera pas.
 Un piège : un ouvrage type est un **modèle**, pas un devis. Modifier un ouvrage type ne
 doit jamais modifier un devis déjà produit à partir de lui (voir `s06`, AC4).
 
-Le taux horaire de main d'œuvre n'est **pas** ici : c'est un réglage de l'entreprise, posé
-en `s01` (AC8), et consommé par `s06`.
+Le taux horaire de main d'œuvre n'est **pas** ici : c'est un réglage de l'entreprise. Sa
+valeur par défaut existe dès l'installation (`s01`, AC6), elle devient modifiable en `s16`
+(AC4), et c'est `s06` qui la consomme.
 
 ---
 
@@ -252,6 +257,10 @@ s03-gerer-chantiers, s05-ouvrages-types
 - La **ligne libre** d'AC5 est explicitement au périmètre (feature devis du PRD) : un
   chantier réel comporte toujours une fourniture ou une prestation qui n'est pas dans
   l'ouvrage type.
+- **Un produit sans prix de vente ne doit pas passer inaperçu.** Les produits créés par
+  l'import de tarifs arrivent avec leur seul prix d'achat (`s11`, AC7) : une ligne de devis
+  qui en contient sortirait à 0 € avec une marge négative. La marge affichée par AC3 est le
+  garde-fou — elle doit rendre le problème visible, pas le lisser.
 
 Le stock n'intervient pas encore : `s10` ajoutera la confrontation.
 
@@ -283,8 +292,9 @@ logiciel.
 s06-devis-depuis-ouvrage, s02-gerer-clients
 
 ### Agentic notes
-**Complexité 4 — seule dépendance externe du périmètre** : un service d'envoi d'e-mails,
-avec un coût au volume. Deux conséquences pour l'exécution :
+**Complexité 4 — première des deux dépendances externes du périmètre** : un service
+d'envoi d'e-mails, avec un coût au volume. La seconde est le prestataire de paiement
+(`s14`). Deux conséquences pour l'exécution :
 - Le service est **configuré, jamais codé en dur** : ses identifiants vont dans
   l'environnement, pas dans un fichier versionné.
 - Les tests ne doivent pas envoyer de vrai e-mail. L'envoi est une frontière à isoler, et
@@ -423,6 +433,8 @@ Source: docs/prd.md
   rejetées avec leur motif.
 - [ ] AC5 — Un fichier entièrement illisible ne modifie aucun prix du catalogue.
 - [ ] AC6 — Les prix de vente existants ne sont **jamais** écrasés par l'import.
+- [ ] AC7 — Un produit créé par l'import n'a pas de prix de vente : il est compté comme
+  **incomplet** dans le rapport d'import, et il est signalé comme tel au catalogue.
 
 ### Dependencies
 s04-catalogue-produits
@@ -432,6 +444,13 @@ s04-catalogue-produits
 y compris un fichier monté à la main. C'est ce qui la rend constructible alors que
 l'accès aux catalogues des distributeurs n'est pas confirmé — le PRD l'inscrit dans ses
 contraintes.
+
+**Le piège d'AC7, et c'est le plus coûteux de cette story** : un tarif fournisseur ne
+contient que des prix d'achat. Un produit créé par import entre donc au catalogue **sans
+prix de vente**, et rien ne l'empêche d'être ajouté à un ouvrage type puis à un devis : la
+ligne sortirait à 0 €, avec une marge négative, en silence, jusque chez le client. Le PRD
+assume que les prix de vente sont saisis à la main — c'est donc à l'import de rendre ces
+produits visiblement incomplets, pas au devis de deviner.
 
 **Le format est le CSV, et lui seul.** Aucun classeur Excel n'est lu dans ce périmètre :
 le PRD l'exclut explicitement. Un tarif reçu en `.xlsx` s'exporte en CSV en deux clics, et
@@ -654,6 +673,8 @@ et que mes devis soient chiffrés à mes taux.
   l'entreprise est refusé **côté serveur**.
 - [ ] AC6 — Désactiver un membre l'empêche de se connecter, sans supprimer les devis ni
   les mouvements de stock qu'il a créés.
+- [ ] AC7 — Le dernier chef d'entreprise actif ne peut ni se désactiver, ni se retirer son
+  propre rôle : l'opération est refusée côté serveur.
 
 ### Dependencies
 s01-connexion-equipe
@@ -665,14 +686,20 @@ rend les rôles de `s01` vérifiables. AC2 et AC5 sont les tests qui comptent : 
 masqué n'est pas une permission, et un chargé d'affaire qui appelle directement
 l'opération doit être refusé.
 
-Trois pièges :
+**Le mot de passe initial est fixé par le chef d'entreprise à la création du membre, et
+communiqué hors de l'ERP.** Aucune invitation par mail : `s16` est livrée en deuxième,
+avant `s07`, donc le service d'envoi d'e-mails n'existe pas encore. Lier cette story à lui
+casserait l'ordre de livraison.
+
+Deux pièges :
 - **Ne pas casser l'historique** (AC6) : un membre qui quitte l'entreprise est désactivé,
   jamais supprimé. Ses devis et ses mouvements de stock restent attribués. Une suppression
-  casserait des données déjà facturées au client.
-- **Le dernier chef d'entreprise ne doit pas pouvoir se retirer ses propres droits** ni se
-  désactiver : l'entreprise deviendrait inadministrable.
-- **Les réglages existent déjà** à l'installation, avec une valeur par défaut (`s01`).
-  Cette story livre les écrans pour les changer, pas leur création.
+  casserait des données déjà facturées au client. La désactivation va au-delà du texte de
+  la feature 1 du PRD, qui parle de créer un membre et de lui attribuer un rôle : c'est un
+  ajout assumé, parce qu'une équipe de dix personnes connaît des départs et que
+  l'alternative — supprimer — détruit des données.
+- **Les réglages existent déjà** à l'installation, avec une valeur par défaut (`s01`,
+  AC6). Cette story livre les écrans pour les changer, pas leur création.
 
 Changer le taux horaire ou la TVA ne doit **jamais** modifier un devis déjà créé : les
 devis figent leurs montants à la création (`s06`, AC4). C'est le même invariant, vu de
