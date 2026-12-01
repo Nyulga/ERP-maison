@@ -1,7 +1,7 @@
 # Chiffrage — ERP maison
 
 Source : `docs/stories.md` (16 stories, révision du 2026-12-01) et `docs/prd.md`
-(révision 2, 10 features). Tous les montants sont **HT**.
+(révision 3, 10 features). Tous les montants sont **HT**.
 
 **On chiffre story par story, jamais le backlog d'un bloc.** Une story a une note, la note
 donne ses deux valeurs dans la grille, et le total n'est que leur somme : c'est ce qui rend
@@ -197,3 +197,9 @@ d'un `/ztp-flow` ou d'un cycle complet. **Après le lot 1 — neuf stories et la
 soit plus de la moitié du forfait — ce fichier est à reprendre** : si la colonne avec IA
 dérape, le lot suivant se négocie sur des chiffres mesurés, pas sur cette grille. La
 colonne sans IA, elle, ne bouge pas : elle décrit un travail que personne ne fera ici.
+
+---
+
+Prix client : 16 650 € HT (37 j à 450 €) · placé entre le total avec IA (19 j) et le total sans IA (49 j), 24 % sous le coût d'un dev solo, 18 j d'écart de marge
+
+Recalcul à l'aveugle : 43 j sans IA sur les 16 stories (49 j avec la Fondation) · écart : 0 %
