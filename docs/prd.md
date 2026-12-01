@@ -84,14 +84,15 @@ confronté au stock → un devis chiffré avec sa marge → envoyé au client**.
 | Authentification et rôles de bureau | 4 | Permissions **côté serveur**, jamais côté interface seule — exigence de fond du brief. Tout le reste s'appuie dessus et aucune donnée d'entreprise ne peut être exposée sans. Gagne sa place parce qu'elle est le socle, pas une fonctionnalité parmi d'autres. |
 | Clients | 2 | Formulaire, persistance, liste, recherche. Pas de segmentation, pas d'historique relationnel. |
 | Chantiers | 2 | Un client, une adresse, une période. Formulaire et liste. Ni phases, ni lots, ni pointage. |
-| Catalogue produits et stock | 3 | Logique métier et plusieurs états : quantité en stock, quantité réservée par un devis, mouvements tracés (qui, quand, pour quel chantier). Prix d'achat et prix de vente saisis à la main. |
+| Catalogue produits et stock | 3 | Logique métier et plusieurs états : quantité en stock, quantité réservée par un devis, mouvements tracés (qui, quand, pour quel chantier). Prix de vente saisis à la main, prix d'achat alimentés par l'import de tarifs ou saisis. |
 | Bibliothèque d'ouvrages types | 3 | Les modèles de chantier — nomenclature de matériel et temps de pose — que l'entreprise paramètre. Logique de composition et de duplication. C'est la brique qui rend le devis reproductible. |
 | Devis depuis un ouvrage type, relié au stock, avec marge | 3 | Le cœur : choisir l'ouvrage, ajuster les quantités, confronter au stock, chiffrer matériel et main d'œuvre, calculer la marge. Plusieurs états (brouillon, envoyé, accepté, refusé). |
 | PDF du devis et envoi par mail | 4 | Dépendance externe sur le chemin critique : un service d'envoi d'e-mails, avec un coût au volume. Gagne sa place parce qu'un devis qui ne part pas chez le client ne prouve rien — le signal d'hypothèse se mesure sur les devis **envoyés**. |
+| Catalogue fournisseur par import d'un fichier de tarifs | 3 | Déposer un fichier CSV ou Excel et mettre à jour les prix d'achat du catalogue : correspondance des références, création des produits absents, rejet des lignes illisibles, rapport d'import. **Aucune dépendance externe** — la fonctionnalité accepte un fichier, quelle qu'en soit l'origine, y compris un fichier monté à la main. C'est ce qui la rend constructible alors que l'accès aux catalogues des distributeurs n'est pas confirmé. |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
-Sept fonctionnalités, **aucune à 5**, deux à 4 dont la place est justifiée ci-dessus.
+Huit fonctionnalités, **aucune à 5**, deux à 4 dont la place est justifiée ci-dessus.
 
 ### Out of scope
 
@@ -123,7 +124,10 @@ Exhaustivement, et chaque ligne est un choix, pas un oubli :
 **Reste du périmètre ERP**
 - Planning des chantiers et des personnes, congés et absences.
 - Espace client externe — le client reçoit un devis par mail, il ne se connecte à rien.
-- Catalogues et tarifs fournisseurs (Rexel, Sonepar…), commandes et réceptions
+- **Connexion directe** aux catalogues fournisseurs (Rexel, Sonepar…) : API, EDI,
+  punch-out, disponibilité des références en temps réel. Seul l'import d'un fichier de
+  tarifs est dans le périmètre.
+- Commandes fournisseur, accusés de réception, réception en stock, remises négociées par
   fournisseur.
 - Rattachement des mails reçus à un chantier ou à un client.
 - Boîte mail intégrée.
@@ -176,9 +180,12 @@ cloisonnement physique des données plutôt qu'une place dans une base partagée
 - Un **service d'envoi d'e-mails** est sur le chemin critique du périmètre, avec un coût
   au volume.
 - Coûts récurrents dès le premier jour : hébergement et envoi de mails.
-- **Prix d'achat saisis à la main** : aucun accès aux catalogues fournisseurs dans ce
-  périmètre, et cet accès n'est pas acquis pour la suite (API, EDI ou punch-out à
-  confirmer auprès des distributeurs).
+- **Prix d'achat par import d'un fichier de tarifs**, ou saisis à la main. Aucune
+  connexion directe aux catalogues des distributeurs dans ce périmètre, et cet accès
+  n'est pas acquis pour la suite (API, EDI ou punch-out à confirmer auprès d'eux).
+  L'import ne suppose rien de leur part : il accepte un CSV ou un Excel, d'où qu'il
+  vienne. **Ce qui reste à confirmer, c'est que ton distributeur fournisse un tel
+  fichier** — s'il n'en fournit aucun, l'import ne sert qu'à des tarifs montés à la main.
 
 **Réglementaire**
 - La **facturation électronique obligatoire** arrive ; elle est hors de ce périmètre, mais
@@ -195,7 +202,7 @@ cloisonnement physique des données plutôt qu'une place dans une base partagée
 
 Le périmètre livré et **en production**, plus le signal d'hypothèse :
 
-1. **Les 7 fonctionnalités en production** sur l'instance dédiée hébergée en France,
+1. **Les 8 fonctionnalités en production** sur l'instance dédiée hébergée en France,
    utilisées par les rôles de bureau de l'entreprise.
 2. **Un devis de chantier courant produit en moins de 15 minutes**, de la création du
    chantier à l'envoi du mail au client.
