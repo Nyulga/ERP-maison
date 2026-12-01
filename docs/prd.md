@@ -1,0 +1,208 @@
+# PRD — ERP maison
+
+> Cadré le 2026-12-01 à partir de `brief.md`. Ce document fixe le **QUOI** et le
+> **POURQUOI**, jamais le COMMENT. Toute story et tout plan sont mesurés contre son
+> périmètre. Réglages du projet : `Merge mode: local` · `Target branch: dev` ·
+> `Plan validation: human` · `Design source: internal`.
+
+## Idea validation
+
+### Problem
+
+Une TPE/PME du bâtiment — électricité, audiovisuel — n'a **pas de logiciel de gestion
+de projet**. Elle gère ses chantiers à l'ancienne, avec un empilement d'outils qui ne se
+parlent pas : une suite bureautique pour les mails et les fichiers, un logiciel pour les
+devis, souvent un autre pour les factures, un troisième pour la comptabilité, un tableau
+blanc ou un tableur pour le planning, un cahier ou rien pour le stock.
+
+Ce que ça coûte, tous les jours :
+
+- la même information **ressaisie trois fois** — besoin chantier, devis, facture ;
+- un **devis qui ignore le stock** : on chiffre du matériel sans savoir ce qu'on a ;
+- une **facture qui ignore ce qui a été réellement posé** ;
+- **aucune vue de la rentabilité** d'un chantier avant qu'il soit terminé, parfois bien
+  après.
+
+### Target users
+
+Une entreprise d'une **dizaine de personnes**. Ce périmètre ne sert que les rôles de
+bureau ; le terrain est hors périmètre.
+
+| Rôle | Dans ce périmètre | Accès aux marges |
+|---|---|---|
+| Chef d'entreprise | produit et envoie les devis, voit tout | oui |
+| Chargé d'affaire | produit les devis | oui |
+| Secrétaire / administratif | clients, devis, suivi | oui |
+| Chef de chantier, technicien, ouvrier | hors périmètre (voir *Out of scope*) | non |
+| Client de l'entreprise | reçoit le devis par mail, rien d'autre | non |
+
+**Utilisateur principal** : celui qui produit les devis — chef d'entreprise ou chargé
+d'affaire. C'est son quotidien que ce périmètre change.
+
+### Hypothesis to verify
+
+**Un devis produit depuis la bibliothèque d'ouvrages types et le stock est assez bon
+pour partir chez le client sans être refait dans l'ancien logiciel.**
+
+C'est la seule croyance qui fait abandonner un outil payant déjà en place. Si elle est
+fausse, l'entreprise garde les deux outils, ressaisit davantage, et abandonne le nôtre.
+
+**Signal mesurable** : sur un mois d'usage réel, **au moins 8 devis sur 10 sont envoyés
+depuis l'ERP**, sans ressaisie ailleurs.
+
+**Cette hypothèse n'a pas été vérifiée avant de construire.** Aucun test préalable,
+aucun entretien utilisateur formalisé : elle repose sur l'expérience métier du PO. Le
+premier périmètre est précisément ce qui la met à l'épreuve.
+
+## Starting point
+
+- Situation : **nouveau projet** — dépôt vide, aucun code existant.
+- Product type : **web application**.
+
+L'application mobile installée (iOS + Android, socle unique) est un **périmètre
+séparé**, pas un abandon : voir *Out of scope*. Trois raisons de ne pas la mettre ici —
+l'hypothèse porte sur le devis, qui se fait au bureau ; la publication sur les stores
+impose des comptes développeur et une validation à chaque mise à jour ; et elle sert à
+consulter un planning et des chantiers qui n'existent pas encore.
+
+## Reference
+
+**Aucune.** Pas de produit à copier, pas de système à remplacer fonction par fonction,
+pas de maquettes existantes. L'*Idea validation* ci-dessus porte le cadre seule — ce qui
+évite aussi de se laisser tirer vers les fonctionnalités d'un logiciel du marché qu'on
+n'a aucun besoin d'égaler.
+
+## Perimeter
+
+### In scope (core loop)
+
+La boucle à prouver : **un chantier → son besoin matériel via un ouvrage type →
+confronté au stock → un devis chiffré avec sa marge → envoyé au client**.
+
+| Feature | Complexity (1-5) | Why this score |
+|---|---|---|
+| Authentification et rôles de bureau | 4 | Permissions **côté serveur**, jamais côté interface seule — exigence de fond du brief. Tout le reste s'appuie dessus et aucune donnée d'entreprise ne peut être exposée sans. Gagne sa place parce qu'elle est le socle, pas une fonctionnalité parmi d'autres. |
+| Clients | 2 | Formulaire, persistance, liste, recherche. Pas de segmentation, pas d'historique relationnel. |
+| Chantiers | 2 | Un client, une adresse, une période. Formulaire et liste. Ni phases, ni lots, ni pointage. |
+| Catalogue produits et stock | 3 | Logique métier et plusieurs états : quantité en stock, quantité réservée par un devis, mouvements tracés (qui, quand, pour quel chantier). Prix d'achat et prix de vente saisis à la main. |
+| Bibliothèque d'ouvrages types | 3 | Les modèles de chantier — nomenclature de matériel et temps de pose — que l'entreprise paramètre. Logique de composition et de duplication. C'est la brique qui rend le devis reproductible. |
+| Devis depuis un ouvrage type, relié au stock, avec marge | 3 | Le cœur : choisir l'ouvrage, ajuster les quantités, confronter au stock, chiffrer matériel et main d'œuvre, calculer la marge. Plusieurs états (brouillon, envoyé, accepté, refusé). |
+| PDF du devis et envoi par mail | 4 | Dépendance externe sur le chemin critique : un service d'envoi d'e-mails, avec un coût au volume. Gagne sa place parce qu'un devis qui ne part pas chez le client ne prouve rien — le signal d'hypothèse se mesure sur les devis **envoyés**. |
+
+Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
+
+Sept fonctionnalités, **aucune à 5**, deux à 4 dont la place est justifiée ci-dessus.
+
+### Out of scope
+
+Exhaustivement, et chaque ligne est un choix, pas un oubli :
+
+**Terrain et mobilité**
+- Application mobile installable (iOS, Android, socle unique) — périmètre suivant.
+- Consultation du planning et du chantier du jour par un ouvrier ou un technicien.
+- Validation d'étapes d'intervention.
+- Prise et envoi de photos de chantier.
+- Scan de code-barres pour les sorties de stock — saisie manuelle dans ce périmètre.
+- Mode hors connexion.
+- Notifications push.
+
+**Argent**
+- Facturation : factures, acomptes, situations de travaux, TVA multiple, autoliquidation,
+  mentions légales BTP, retenue de garantie, relances impayés.
+- Facturation électronique et raccordement à une PDP agréée.
+- Encaissement par carte et lien de paiement.
+- Export comptable et pré-comptabilité.
+- Comptabilité générale — définitivement hors produit.
+
+**Intelligence artificielle**
+- Serveur MCP exposant les domaines de l'ERP — périmètre suivant, quand il aura des
+  données à exposer.
+- Agent, chatbot contextuel, dictée de chantier, saisie vocale.
+- Modèle local ou appelé par API.
+
+**Reste du périmètre ERP**
+- Planning des chantiers et des personnes, congés et absences.
+- Espace client externe — le client reçoit un devis par mail, il ne se connecte à rien.
+- Catalogues et tarifs fournisseurs (Rexel, Sonepar…), commandes et réceptions
+  fournisseur.
+- Rattachement des mails reçus à un chantier ou à un client.
+- Boîte mail intégrée.
+- Rentabilité par chantier, pointage des heures.
+- Paie et ressources humaines.
+- Plusieurs dépôts, stock camion, inventaire, numéros de série, seuils de
+  réapprovisionnement, retours de chantier.
+
+**Produit et commerce**
+- Multi-société, inscription en ligne, abonnements, facturation des abonnés, support
+  multi-clients — l'horizon SaaS reste un horizon.
+- Devenir sa propre PDP agréée.
+
+### Differentiation
+
+Ce n'est pas « faire mieux les devis » ni « faire mieux le stock » : c'est **réunir en un
+seul endroit ce qui est aujourd'hui éclaté entre quatre ou cinq outils**, et faire
+circuler l'information d'un bout à l'autre — du besoin chantier au devis, du devis au
+stock.
+
+Deux limites assumées, parce qu'on remplace des outils en place :
+
+- **On ne remplace pas tout.** La suite bureautique reste. La comptabilité reste chez
+  l'expert-comptable. L'ERP s'y raccordera plus tard au lieu de prétendre les absorber.
+- **Un outil unique n'est utile que s'il est complet sur son périmètre.** Un module de
+  devis à moitié fait ne remplace pas le logiciel existant : l'entreprise garde les deux,
+  ressaisit davantage, et abandonne. D'où un périmètre restreint mais **fini**.
+
+Deux partis pris qui distinguent le produit de ce que fait le marché : la
+**bibliothèque d'ouvrages types** appartient à l'entreprise et rend chaque devis
+vérifiable et reproductible ; et l'**instance dédiée hébergée en France** donne un
+cloisonnement physique des données plutôt qu'une place dans une base partagée.
+
+## Constraints
+
+**Humaines**
+- Le PO n'est pas développeur : tout passe par l'IA. Le code doit rester lisible,
+  modulaire et testé — un ERP illisible devient vite immaintenable.
+- Langue de l'interface et de la documentation : **français**.
+
+**Déploiement**
+- **Une seule entreprise**, sur une **instance dédiée hébergée**, **données en France**.
+- Horizon SaaS : **rattacher chaque donnée à une entreprise dès le départ**, sans
+  construire la machinerie SaaS. Aucune requête ne doit supposer qu'il n'y a qu'une
+  entreprise.
+- Une dizaine d'utilisateurs ; trois à quatre concernés par ce périmètre.
+- Hébergeur précis non choisi.
+
+**Dépendances et coûts**
+- Un **service d'envoi d'e-mails** est sur le chemin critique du périmètre, avec un coût
+  au volume.
+- Coûts récurrents dès le premier jour : hébergement et envoi de mails.
+- **Prix d'achat saisis à la main** : aucun accès aux catalogues fournisseurs dans ce
+  périmètre, et cet accès n'est pas acquis pour la suite (API, EDI ou punch-out à
+  confirmer auprès des distributeurs).
+
+**Réglementaire**
+- La **facturation électronique obligatoire** arrive ; elle est hors de ce périmètre, mais
+  le calendrier de la réforme est à revérifier sur impots.gouv.fr avant tout choix
+  technique sur la facture. On ne code pas une PDP, on s'y raccorde.
+- Données de clients et de salariés : hébergement en France, à traiter comme tel.
+
+**Technique**
+- Gestionnaire de paquets : `pnpm`. Stack, structure et conventions sont du ressort de
+  `/ztp-architect`.
+- Les stories atterrissent sur `dev` ; `main` n'est atteinte que par pull request.
+
+## Success criteria
+
+Le périmètre livré et **en production**, plus le signal d'hypothèse :
+
+1. **Les 7 fonctionnalités en production** sur l'instance dédiée hébergée en France,
+   utilisées par les rôles de bureau de l'entreprise.
+2. **Un devis de chantier courant produit en moins de 15 minutes**, de la création du
+   chantier à l'envoi du mail au client.
+3. **Au moins 10 ouvrages types** paramétrés dans la bibliothèque — les chantiers les
+   plus fréquents de l'entreprise.
+4. **Signal d'hypothèse : au moins 8 devis sur 10 envoyés depuis l'ERP** sur un mois
+   d'usage réel, sans ressaisie dans l'ancien logiciel.
+
+Les trois premiers mesurent la livraison. Le quatrième seul dit si le produit valait la
+peine d'être construit.
