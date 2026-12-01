@@ -3,10 +3,18 @@
 > One story = one shippable slice, written to be executed by an agent.
 > Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
 
-Source de ce découpage : `docs/prd.md` (périmètre de 8 fonctionnalités, 2026-12-01).
-Ordre de livraison : les stories `s01` à `s08` amènent la boucle complète jusqu'au devis
-envoyé — c'est le plus court chemin vers le signal d'hypothèse. `s09` à `s11` ajoutent le
-stock et l'import de tarifs.
+Source de ce découpage : `docs/prd.md` (périmètre de 10 fonctionnalités, 2026-12-01).
+
+Ordre de livraison, et il est voulu :
+
+- `s01` → `s08` amènent la boucle complète **jusqu'au devis envoyé**. C'est le plus court
+  chemin vers le signal d'hypothèse du PRD, et à partir de `s07` il devient mesurable.
+- `s09` → `s11` ajoutent le stock et l'import de tarifs : ils enrichissent une boucle qui
+  tourne déjà.
+- `s12` → `s13` ouvrent le serveur MCP, quand il y a enfin des données à exposer.
+- `s14` → `s15` encaissent le devis accepté.
+
+15 stories, **aucune notée 5**, six notées 4 : `s01`, `s07`, `s12`, `s13`, `s14`, `s15`.
 
 **Contrainte transverse à toutes les stories** : chaque donnée créée porte son entreprise
 (contrainte PRD « horizon SaaS »), et aucune lecture ne suppose qu'il n'y en a qu'une.
@@ -386,7 +394,7 @@ s04-catalogue-produits
 ### Agentic notes
 **Aucune dépendance externe** : la story accepte un fichier, quelle qu'en soit l'origine —
 y compris un fichier monté à la main. C'est ce qui la rend constructible alors que
-l'accès aux catalogues des distributeurs n'est pas confirmé (section 9 du brief).
+l'accès aux catalogues des distributeurs n'est pas confirmé (section 9 de `docs/brief.md`).
 
 Deux pièges :
 - **AC6** : un tarif fournisseur ne contient que des prix d'achat. Écraser un prix de
@@ -398,3 +406,168 @@ Deux pièges :
 La correspondance se fait sur la **référence produit** (`s04`, AC2). Le format attendu
 (colonnes, séparateur, encodage) est à définir au moment du design : rester sur un format
 générique décrit à l'utilisateur, pas sur le format d'un distributeur particulier.
+
+---
+
+## Story s12-mcp-lecture-domaine — Brancher son agent sur l'ERP, en lecture
+Source: docs/prd.md
+
+**As a** chef d'entreprise **I want** brancher mon propre agent sur l'ERP via un serveur
+MCP **so that** je puisse l'interroger sur mes chantiers, mon stock et mes devis sans
+ouvrir l'application.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un agent muni d'un jeton valide obtient la liste des chantiers, des clients,
+  des produits du catalogue, des ouvrages types et des devis de l'entreprise du jeton.
+- [ ] AC2 — Une requête sans jeton, ou avec un jeton inconnu, est refusée sans révéler
+  aucune donnée.
+- [ ] AC3 — Un jeton révoqué par son propriétaire est refusé dès la requête suivante.
+- [ ] AC4 — Un jeton ne donne accès à **aucune** donnée d'une autre entreprise que celle
+  de l'utilisateur qui l'a émis.
+- [ ] AC5 — Chaque requête de l'agent est tracée : date, utilisateur porteur du jeton,
+  outil appelé, et l'enregistrement est consultable.
+- [ ] AC6 — Les prix d'achat et les marges ne sont exposés qu'aux rôles qui y ont accès
+  dans l'application.
+
+### Dependencies
+s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements
+
+### Agentic notes
+**Complexité 4 — le risque est une porte d'entrée sur toutes les données de
+l'entreprise.** L'agent s'exécute **hors** de l'ERP, dans l'application cliente de
+l'utilisateur : on ne contrôle ni son code, ni ce qu'il fait des données lues. Trois
+conséquences non négociables, et ce sont AC2 à AC5 qui les testent :
+
+- Le jeton **porte le périmètre de l'utilisateur** qui l'a émis — jamais un accès global.
+- Le jeton est **révocable**, et la révocation est immédiate.
+- Chaque appel est **tracé**, sans quoi un incident est inexplicable après coup.
+
+Cette story est en **lecture seule** : aucune écriture, pour que la surface de risque soit
+franchie une seule fois et mesurée. L'écriture est `s13`.
+
+Les données exposées sont celles qui existent déjà : ne rien inventer, ne rien agréger de
+nouveau.
+
+---
+
+## Story s13-mcp-ecriture-devis — Laisser son agent préparer un chantier et un devis
+Source: docs/prd.md
+
+**As a** chef d'entreprise **I want** que mon agent crée un chantier et prépare un devis
+brouillon depuis un ouvrage type **so that** je décrive mon chantier en langage naturel et
+que je n'aie plus qu'à relire.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un agent muni d'un jeton valide crée un chantier rattaché à un client
+  existant, et le chantier apparaît dans l'application.
+- [ ] AC2 — Un agent crée un devis **brouillon** sur ce chantier depuis un ouvrage type,
+  et le devis apparaît dans l'application avec ses lignes et ses totaux.
+- [ ] AC3 — Un agent ne peut **pas** envoyer un devis au client, ni le marquer accepté,
+  refusé ou payé : ces appels sont refusés.
+- [ ] AC4 — Un agent ne peut pas modifier un devis déjà envoyé.
+- [ ] AC5 — Toute écriture faite par un agent est tracée et identifiée comme telle dans
+  l'application, distinctement d'une saisie humaine.
+- [ ] AC6 — Une écriture refusée pour cause de droits ne laisse aucune donnée partielle.
+
+### Dependencies
+s12-mcp-lecture-domaine, s08-devis-statuts
+
+### Agentic notes
+**Complexité 4 — le risque est qu'une décision d'IA parte chez un client.** La règle du
+brief est non négociable : **l'agent propose, un humain valide**. AC3 est le test qui
+l'impose — l'envoi, l'acceptation et l'encaissement restent des gestes humains.
+
+Deux pièges :
+- **Un devis produit par un agent doit être reconnaissable** (AC5). Sans ça, personne ne
+  sait plus ce qui a été relu et ce qui ne l'a pas été.
+- **Rien de partiel** (AC6) : un chantier créé sans son devis, ou un devis à moitié
+  constitué, laisse l'utilisateur devant un objet incohérent qu'il n'a pas demandé.
+
+Une fois cette story livrée, le critère de succès n°5 du PRD devient vérifiable : le
+scénario cible s'exécute de bout en bout depuis l'agent du client.
+
+---
+
+## Story s14-lien-paiement-envoye — Envoyer un lien de paiement au client
+Source: docs/prd.md
+
+**As a** secrétaire **I want** envoyer au client un lien de paiement pour un devis accepté
+**so that** il puisse payer tout de suite, sans attendre un virement.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Un devis **accepté** permet de générer un lien de paiement du montant du total
+  TTC du devis, et pas d'un autre montant.
+- [ ] AC2 — Le lien est envoyé au client par mail, et la date d'envoi est enregistrée sur
+  le devis.
+- [ ] AC3 — Un devis brouillon, envoyé, refusé ou déjà payé ne permet pas de générer un
+  lien de paiement.
+- [ ] AC4 — Un échec du prestataire de paiement n'enregistre aucun lien sur le devis et
+  affiche l'erreur.
+- [ ] AC5 — Générer un second lien sur le même devis invalide le premier, pour qu'un client
+  ne puisse pas payer deux fois.
+
+### Dependencies
+s07-devis-pdf-mail, s08-devis-statuts
+
+### Agentic notes
+**Complexité 4 — un paiement, deuxième intégration externe du périmètre.** Le risque n'est
+pas technique, il est comptable : un montant erroné ou un double encaissement se répare
+auprès d'un client, pas dans le code.
+
+Trois pièges :
+- **Le montant ne se saisit jamais à la main** (AC1) : il est dérivé du devis. Un champ
+  libre serait une faute.
+- **AC5** : deux liens vivants sur le même devis, c'est un double paiement possible.
+- Les identifiants du prestataire vont dans l'environnement, **jamais dans un fichier
+  versionné**. Les tests ne déclenchent aucun appel réel.
+
+Limite assumée du périmètre, à ne pas tenter de corriger ici : l'encaissement porte sur un
+**devis accepté**, pas sur une facture — la facturation est hors périmètre, et le
+rapprochement avec la facture émise ailleurs reste manuel (voir les contraintes du PRD).
+
+---
+
+## Story s15-paiement-encaisse — Constater le paiement d'un devis
+Source: docs/prd.md
+
+**As a** chef d'entreprise **I want** que le devis passe à payé dès que le client a réglé
+**so that** je sache ce qui est encaissé sans aller vérifier ailleurs.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — La notification de paiement du prestataire fait passer le devis à **payé**,
+  avec le montant reçu et la date.
+- [ ] AC2 — Une notification dont la signature est invalide est rejetée et ne change aucun
+  état.
+- [ ] AC3 — La même notification reçue deux fois ne produit qu'un seul encaissement.
+- [ ] AC4 — Une notification dont le montant diffère du total du devis est enregistrée mais
+  ne marque pas le devis payé : elle est signalée comme à vérifier.
+- [ ] AC5 — La liste des devis affiche, pour une période, le montant encaissé et le montant
+  accepté non encore encaissé.
+
+### Dependencies
+s14-lien-paiement-envoye
+
+### Agentic notes
+**Complexité 4 — le risque est de croire un message qu'on n'a pas vérifié.** Cette story
+expose un point d'entrée que n'importe qui sur Internet peut appeler. AC2 et AC3 ne sont
+pas du confort :
+
+- **Signature vérifiée** (AC2) : sans elle, marquer un devis payé ne demande qu'une requête
+  bien formée envoyée par un inconnu.
+- **Idempotence** (AC3) : les prestataires de paiement **rejouent** leurs notifications.
+  Sans protection, un même paiement est compté plusieurs fois.
+- **Ne jamais ajuster un montant en silence** (AC4) : un écart se signale à un humain.
+
+Une fois cette story livrée, le critère de succès n°6 du PRD devient vérifiable.

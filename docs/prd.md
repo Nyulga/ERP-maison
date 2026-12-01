@@ -1,6 +1,6 @@
 # PRD — ERP maison
 
-> Cadré le 2026-12-01 à partir de `brief.md`. Ce document fixe le **QUOI** et le
+> Cadré le 2026-12-01 à partir de `docs/brief.md`. Ce document fixe le **QUOI** et le
 > **POURQUOI**, jamais le COMMENT. Toute story et tout plan sont mesurés contre son
 > périmètre. Réglages du projet : `Merge mode: local` · `Target branch: dev` ·
 > `Plan validation: human` · `Design source: internal`.
@@ -84,15 +84,18 @@ confronté au stock → un devis chiffré avec sa marge → envoyé au client**.
 | Authentification et rôles de bureau | 4 | Permissions **côté serveur**, jamais côté interface seule — exigence de fond du brief. Tout le reste s'appuie dessus et aucune donnée d'entreprise ne peut être exposée sans. Gagne sa place parce qu'elle est le socle, pas une fonctionnalité parmi d'autres. |
 | Clients | 2 | Formulaire, persistance, liste, recherche. Pas de segmentation, pas d'historique relationnel. |
 | Chantiers | 2 | Un client, une adresse, une période. Formulaire et liste. Ni phases, ni lots, ni pointage. |
-| Catalogue produits et stock | 3 | Logique métier et plusieurs états : quantité en stock, quantité réservée par un devis, mouvements tracés (qui, quand, pour quel chantier). Prix de vente saisis à la main, prix d'achat alimentés par l'import de tarifs ou saisis. |
+| Catalogue produits et stock | 3 | Logique métier et plusieurs états : quantité en stock, entrées et sorties tracées (qui, quand, pour quel chantier), confrontation d'un devis au stock disponible. Pas de réservation de stock par un devis — hors périmètre. Prix de vente saisis à la main, prix d'achat alimentés par l'import de tarifs ou saisis. |
 | Bibliothèque d'ouvrages types | 3 | Les modèles de chantier — nomenclature de matériel et temps de pose — que l'entreprise paramètre. Logique de composition et de duplication. C'est la brique qui rend le devis reproductible. |
 | Devis depuis un ouvrage type, relié au stock, avec marge | 3 | Le cœur : choisir l'ouvrage, ajuster les quantités, confronter au stock, chiffrer matériel et main d'œuvre, calculer la marge. Plusieurs états (brouillon, envoyé, accepté, refusé). |
 | PDF du devis et envoi par mail | 4 | Dépendance externe sur le chemin critique : un service d'envoi d'e-mails, avec un coût au volume. Gagne sa place parce qu'un devis qui ne part pas chez le client ne prouve rien — le signal d'hypothèse se mesure sur les devis **envoyés**. |
+| Serveur MCP sur les domaines de l'ERP | 4 | Signal le plus fort : une intégration doublée de rôles. Expose chantiers, clients, catalogue, stock, ouvrages types et devis à l'agent du client, en lecture puis en écriture. Accès **limité au rôle de l'utilisateur** qui l'a branché, jeton révocable, trace de chaque action. Gagne sa place parce que c'est l'identité du produit (arbitrage 16 du brief) et que l'agent vit hors de l'ERP : c'est une porte d'entrée sur toutes les données de l'entreprise. |
+| Encaissement d'un devis accepté par lien de paiement | 4 | Signal le plus fort : un paiement. Un prestataire de paiement externe, un lien envoyé au client, une notification de paiement à vérifier et à rapprocher du devis. Gagne sa place parce qu'elle raccourcit le délai d'encaissement — la seule fonctionnalité du périmètre qui rapporte de l'argent directement. |
 | Catalogue fournisseur par import d'un fichier de tarifs | 3 | Déposer un fichier CSV ou Excel et mettre à jour les prix d'achat du catalogue : correspondance des références, création des produits absents, rejet des lignes illisibles, rapport d'import. **Aucune dépendance externe** — la fonctionnalité accepte un fichier, quelle qu'en soit l'origine, y compris un fichier monté à la main. C'est ce qui la rend constructible alors que l'accès aux catalogues des distributeurs n'est pas confirmé. |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
-Huit fonctionnalités, **aucune à 5**, deux à 4 dont la place est justifiée ci-dessus.
+Dix fonctionnalités, **aucune à 5**, et **quatre notées 4** dont la place est justifiée
+ligne par ligne : les rôles, l'envoi au client, le serveur MCP et l'encaissement.
 
 ### Out of scope
 
@@ -111,15 +114,18 @@ Exhaustivement, et chaque ligne est un choix, pas un oubli :
 - Facturation : factures, acomptes, situations de travaux, TVA multiple, autoliquidation,
   mentions légales BTP, retenue de garantie, relances impayés.
 - Facturation électronique et raccordement à une PDP agréée.
-- Encaissement par carte et lien de paiement.
+- Encaissement **en présence du client** : sans contact sur le téléphone du technicien,
+  lecteur de carte physique. Seul le lien de paiement est dans le périmètre.
+- Remboursement, paiement en plusieurs fois, acompte, échéancier.
 - Export comptable et pré-comptabilité.
 - Comptabilité générale — définitivement hors produit.
 
 **Intelligence artificielle**
-- Serveur MCP exposant les domaines de l'ERP — périmètre suivant, quand il aura des
-  données à exposer.
-- Agent, chatbot contextuel, dictée de chantier, saisie vocale.
-- Modèle local ou appelé par API.
+- Agent **intégré à l'ERP** : fenêtre de chat contextuelle, dictée de chantier dans la
+  fenêtre projet, saisie vocale. L'agent vit dans l'application cliente de l'utilisateur,
+  branchée sur le serveur MCP.
+- Modèle de langage hébergé par le produit, local ou appelé par API, et tout coût de
+  modèle à sa charge.
 
 **Reste du périmètre ERP**
 - Planning des chantiers et des personnes, congés et absences.
@@ -193,16 +199,23 @@ cloisonnement physique des données plutôt qu'une place dans une base partagée
   technique sur la facture. On ne code pas une PDP, on s'y raccorde.
 - Données de clients et de salariés : hébergement en France, à traiter comme tel.
 
-**Technique**
-- Gestionnaire de paquets : `pnpm`. Stack, structure et conventions sont du ressort de
-  `/ztp-architect`.
+**Process**
+- Stack, structure, schéma de données et conventions ne sont **pas** décidés ici : ce
+  document fixe le quoi et le pourquoi. Ils relèvent de la phase architecture.
 - Les stories atterrissent sur `dev` ; `main` n'est atteinte que par pull request.
+
+**Juridique, à ne pas découvrir en route**
+- L'encaissement est rattaché à un **devis accepté**, pas à une facture — la facturation
+  est hors périmètre. Or un paiement encaissé doit donner lieu à une facture. Tant que la
+  facturation reste dehors, **l'entreprise émet la facture dans son outil actuel** et le
+  rapprochement avec l'encaissement est manuel. C'est une limite assumée du périmètre, pas
+  un oubli.
 
 ## Success criteria
 
 Le périmètre livré et **en production**, plus le signal d'hypothèse :
 
-1. **Les 8 fonctionnalités en production** sur l'instance dédiée hébergée en France,
+1. **Les 10 fonctionnalités en production** sur l'instance dédiée hébergée en France,
    utilisées par les rôles de bureau de l'entreprise.
 2. **Un devis de chantier courant produit en moins de 15 minutes**, de la création du
    chantier à l'envoi du mail au client.
@@ -210,6 +223,10 @@ Le périmètre livré et **en production**, plus le signal d'hypothèse :
    plus fréquents de l'entreprise.
 4. **Signal d'hypothèse : au moins 8 devis sur 10 envoyés depuis l'ERP** sur un mois
    d'usage réel, sans ressaisie dans l'ancien logiciel.
+5. **Le scénario cible exécutable depuis l'agent du client** : un chantier créé et un
+   devis brouillon produit de bout en bout via le serveur MCP, sans ouvrir l'ERP.
+6. **Au moins un devis encaissé de bout en bout** : lien envoyé, paiement du client,
+   devis marqué payé dans l'ERP sans intervention manuelle sur le statut.
 
-Les trois premiers mesurent la livraison. Le quatrième seul dit si le produit valait la
-peine d'être construit.
+Les critères 1, 2, 3, 5 et 6 mesurent la livraison. Le critère 4 seul dit si le produit
+valait la peine d'être construit.
