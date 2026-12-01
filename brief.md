@@ -27,6 +27,10 @@ L'ERP, via l'agent, enchaîne :
 5. Proposer un **planning** selon les disponibilités des salariés.
 6. Préparer le **mail au client**.
 
+Où ce scénario s'exécute : au départ, **dans l'agent du client branché en MCP**
+(arbitrage 16), pas dans une fenêtre de l'ERP. Les six étapes sont les mêmes —
+ce sont des appels d'outils sur le serveur MCP — seul le lieu change.
+
 C'est la cible, et c'est le bon cap. Quatre points à dire honnêtement dessus :
 
 - **Ce scénario traverse six modules** (3.1 à 3.5, 3.7, 3.8). Il suppose que le
@@ -72,6 +76,68 @@ Exigences de fond :
 - À cadrer : rôles cumulables ? permissions fines (par capacité) ou rôles figés ?
   périmètre par chantier (un chef de chantier voit-il les autres chantiers) ?
 
+
+### 2.1 Pour qui ?
+
+**La cible : une TPE / PME du bâtiment** — électricité, audiovisuel — qui n'a
+**pas de logiciel de gestion de projet** et qui gère ses chantiers à
+l'ancienne. Le suivi existe dans les têtes, dans des tableurs et dans des
+outils séparés, mais **aucune plateforme ne regroupe l'ensemble**.
+
+À l'intérieur de cette entreprise, trois publics, pas un seul :
+
+1. **L'équipe interne** — une dizaine de personnes (voir 4) : chef
+   d'entreprise, secrétariat, chefs de chantier, techniciens, ouvriers.
+   **Répartition à confirmer** : combien de techniciens et d'ouvriers ? C'est
+   ce qui dit si l'application mobile sert deux personnes ou sept.
+2. **Les clients de l'entreprise** — utilisateurs de l'espace externe (devis,
+   factures, suivi, paiement). À confirmer : particuliers, professionnels, ou
+   les deux ? Des syndics, bailleurs ou collectivités ont des circuits de
+   commande et de facturation différents, et ça se voit dans l'ERP.
+3. **L'expert-comptable** — destinataire des exports (voir 3.6). Pas un
+   utilisateur de l'ERP, mais un consommateur de ses sorties.
+
+Utilisateur principal, celui dont le quotidien change le plus : **celui qui
+produit les devis** — chef d'entreprise ou chargé d'affaire. C'est lui que
+vise le scénario 1.1. Les gars du terrain sont les plus nombreux, mais leur
+usage est plus étroit : planning, étapes, photos, stock, encaissement.
+
+### 2.2 Ce qu'elles font aujourd'hui, sans l'ERP
+
+Pas de logiciel de gestion de projet, et un empilement d'outils qui ne se
+parlent pas. La situation typique :
+
+| Besoin | Outil actuel typique |
+|---|---|
+| Mails, notes, fichiers partagés | une suite bureautique (Microsoft 365, Google Workspace) |
+| Devis | un logiciel de devis, un tableur, ou du traitement de texte |
+| Factures | souvent un autre logiciel |
+| Comptabilité | un troisième, ou directement le cabinet |
+| Planning | tableau blanc, agenda partagé, tableur |
+| Stock | un tableur, un cahier, ou rien — on va voir au dépôt |
+| Transmission au terrain | téléphone, SMS, messagerie de groupe, papier le matin |
+| Photos de chantier | dans le téléphone des gars, puis dans une messagerie |
+
+Ce que ça produit, et qu'on retrouve partout : la même information ressaisie
+trois fois, un devis qui ignore ce qu'il y a en stock, une facture qui ignore
+ce qui a été réellement posé, et aucune vue de la rentabilité d'un chantier
+avant qu'il soit terminé — parfois bien après.
+
+**La proposition de valeur est là.** Ce n'est pas « faire mieux les devis » ni
+« faire mieux le stock » : c'est **réunir en un seul endroit ce qui est
+aujourd'hui éclaté entre quatre ou cinq outils**, et faire circuler
+l'information d'un bout à l'autre — du besoin chantier au devis, du devis au
+stock, du stock à la facture, de la facture à la compta.
+
+Deux limites à tenir, puisqu'on remplace des outils en place :
+
+- **On ne remplace pas tout.** La suite bureautique reste (mails, fichiers,
+  notes) ; la comptabilité reste chez l'expert-comptable (voir 3.6). L'ERP s'y
+  raccorde au lieu de prétendre les absorber.
+- **Un outil unique n'est utile que s'il est complet sur son périmètre.** Un
+  module de devis à moitié fait ne remplace pas le logiciel de devis existant :
+  l'entreprise garde les deux, ressaisit davantage, et abandonne. C'est
+  l'argument le plus fort pour un périmètre restreint mais **fini**.
 ## 3. Domaines fonctionnels demandés
 
 ### 3.1 Projets / chantiers
@@ -161,6 +227,11 @@ Exigences de fond :
      ça en stock ».
   2. **Dictée de chantier** — dans la fenêtre projet, décrire le chantier et
      laisser l'agent établir le besoin matériel puis le devis.
+- **Arbitré (PO, 2026-12-01) : on démarre avec le serveur MCP seul.** Les deux
+  usages ci-dessus sont des fenêtres **dans** l'ERP : ils supposent un modèle
+  que l'ERP peut appeler, ils sont donc **reportés**. Au départ, l'utilisateur
+  branche son propre agent sur le serveur MCP et travaille depuis celui-ci.
+  Un agent intégré — local ou par API — reste possible plus tard (voir 4.1).
 - **Saisie vocale** : dicter au lieu de taper (point tranché, voir 3.9).
   À cadrer : dictée par le clavier du téléphone, ou transcription côté serveur ?
 - Scénario cible complet, étape par étape : voir 1.1.
@@ -252,16 +323,93 @@ frais par transaction acceptés, paiement en plusieurs fois ?
 - Le PO n'est pas développeur : tout passe par l'IA, donc le code doit rester
   lisible, modulaire et testé — un ERP illisible devient vite immaintenable.
 - Langue de l'interface et de la documentation : français.
-- **10 utilisateurs** (PO, 2026-12-01). Un ERP pour une équipe de dix
-  personnes, pas pour cent : ça allège beaucoup de choix techniques, et
-  l'hébergement reste modeste.
-- **Une seule société** (PO, 2026-12-01), formulé « pour le moment ».
-  Conséquence à trancher au PRD : rattache-t-on dès maintenant les données à
-  une société, ou assume-t-on une reprise lourde si une deuxième arrive ? Ce
-  choix coûte presque rien au départ et très cher après coup.
-- Hébergement : non décidé (voir 8).
+- **Une dizaine d'utilisateurs par entreprise** (PO, 2026-12-01). Un ERP pour
+  une équipe de dix personnes, pas pour cent : ça allège beaucoup de choix
+  techniques.
+- **Une seule entreprise** pour l'instant, avec un **horizon SaaS** (voir 4.1).
+  Conséquence sur le modèle de données : rattacher chaque donnée à une
+  entreprise dès le départ, même s'il n'y en a qu'une.
+- Hébergement : **instance dédiée hébergée, données en France** (PO,
+  2026-12-01). Reste à choisir l'hébergeur (voir 8).
 - Terrain : **web app + application mobile installable, un seul code iOS +
   Android** — voir 3.10.
+
+### 4.1 Modèle de distribution et hébergement
+
+**Arbitré (PO, 2026-12-01)** : on part sur **une seule entreprise**, installée
+sur une **instance dédiée hébergée** — un serveur chez un hébergeur, dédié à
+cette entreprise, ses données isolées, aucune base partagée. Pas de produit
+multi-clients pour l'instant.
+
+**Horizon assumé** : si ça fonctionne bien, cette installation sert de base à
+un **SaaS en ligne** vendu à plusieurs TPE/PME. Ce n'est pas un objectif de
+livraison — c'est une direction qu'on ne se ferme pas.
+
+Ce que cet arbitrage règle :
+
+- **L'application mobile fonctionne.** Le serveur est joignable depuis
+  n'importe quel chantier, sans tunnel, sans VPN sur les téléphones, sans
+  ouverture de ports dans les locaux. C'était le conflit le plus sérieux du
+  brief : il est levé.
+- **Un seul déploiement à maintenir** : une mise à jour, un jeu de sauvegardes,
+  un environnement à surveiller. Pour un projet mené par un non-développeur,
+  c'est la différence entre tenable et intenable.
+- **Le cloisonnement reste réel** : instance dédiée, base dédiée. Il est obtenu
+  par l'hébergement, pas par le modèle de données.
+
+Deux choses à tenir, à cause de l'horizon SaaS :
+
+- **Ne pas coder « une seule entreprise » en dur.** Rattacher chaque donnée à
+  une entreprise dès maintenant ne coûte presque rien et évite une reprise
+  massive le jour où une deuxième arrive. Aucune requête ne doit supposer qu'il
+  n'y en a qu'une. Recommandation ferme.
+- **Ne pas construire la machinerie SaaS tout de suite** : inscription en
+  ligne, abonnements, facturation des abonnés, support multi-clients. Rien de
+  tout ça n'est utile aujourd'hui, et tout ça coûte cher. On garde la porte
+  ouverte, on ne la franchit pas.
+
+Sur l'**intelligence artificielle**, arbitrage du PO (2026-12-01) : **pas
+d'API tierce payée à l'usage comme socle**. Deux voies retenues :
+
+- **Branchement MCP** : l'ERP expose son serveur MCP (voir 3.8) et l'entreprise
+  y branche son propre agent — Claude ou un autre client compatible. Le compte
+  et le coût du modèle sont chez le client, aucune clé de modèle ne vit dans
+  l'ERP. C'est la voie la moins chère et la plus rapide à ouvrir.
+- **Modèle local** : un modèle tourne sur un serveur dédié, avec carte
+  graphique. Aucune donnée ne sort, aucun coût à l'usage, mais un coût matériel
+  et une qualité moindre qu'un grand modèle. **À sourcer** (voir 9).
+
+Un point à ne pas laisser dans le flou : **ces deux voies ne couvrent pas la
+même chose.**
+
+- Le branchement MCP donne un agent **à côté** de l'ERP, dans une application
+  cliente. C'est très puissant pour le chef d'entreprise, et ça ne coûte rien
+  à l'ERP.
+- Mais la **fenêtre de chat dans l'ERP** et la **dictée dans la fenêtre
+  projet** — usages 1 et 2 de la section 3.8, et le scénario 1.1 — ont besoin
+  d'un modèle que **l'ERP lui-même** peut appeler. Avec le MCP seul, ces deux
+  fonctionnalités n'existent pas.
+
+**Arbitré (PO, 2026-12-01) : on démarre avec le serveur MCP seul.** Il sert les
+deux voies, ne coûte rien à l'usage, et permet de mesurer la valeur réelle de
+l'agent avant d'acheter quoi que ce soit. Un **agent intégré** — modèle local
+sur serveur dédié, ou API — est remis à plus tard et décidé à ce moment-là. Le
+point de conception ne change pas : le modèle doit être **remplaçable derrière
+une interface**.
+
+Conséquence à accepter : **au départ, pas de fenêtre de chat dans l'ERP ni de
+dictée dans la fenêtre projet** (voir 3.8). Le scénario 1.1 reste faisable
+entier, mais depuis l'agent du client, pas depuis l'ERP.
+
+Ce qui garde le modèle local crédible : la **bibliothèque d'ouvrages types**
+(arbitrage 8) réduit la tâche à « reconnaître l'ouvrage et ajuster des
+quantités » au lieu de « concevoir une installation ». C'est ce qui permet à un
+petit modèle de suffire.
+
+**Sécurité, à cadrer au PRD** : un agent externe branché en MCP s'exécute hors
+de l'ERP. Son accès doit être **limité au rôle de l'utilisateur** qui l'a
+branché, avec un jeton révocable et une **trace de chaque action**. C'est une
+porte d'entrée sur l'ensemble des données de l'entreprise.
 
 ## 5. Un périmètre très large — le découpage appartient au PRD
 
@@ -298,19 +446,32 @@ explicite du PO.
 9. **Hors connexion** : non exigé, le réseau sera disponible la plupart du
    temps → 3.10
 10. **Socle mobile** : un seul code pour iOS et Android → 3.10
-11. **Société** : mono-société pour le moment → 4
+11. **Société** : une seule entreprise par installation, donc mono-société par
+    instance → 4, 4.1
+12. **Hébergement** : instance dédiée hébergée, une seule entreprise au
+    départ → 4.1
+13. **Horizon SaaS** : possible plus tard si le produit fonctionne, mais ce
+    n'est pas un objectif de livraison → 4.1
+14. **Localisation des données** : France → 4
+15. **IA** : modèle local ou branchement MCP sur l'agent du client — pas d'API
+    tierce payée à l'usage comme socle → 4.1, 3.8
+16. **IA, point de départ** : serveur MCP seul. L'utilisateur branche son
+    propre agent ; pas d'agent intégré à l'ERP pour commencer → 4.1, 3.8
 
 ## 8. Questions encore ouvertes
 
 1. **Technologie du socle unique** : React Native / Expo, Flutter, ou la web
-   app empaquetée en application installable ? C'est un choix de stack, donc du
-   ressort du PRD. Recommandation : rester sur **un seul écosystème** — la web
-   app empaquetée, ou React Native si la web app est en React. Un non-développeur
-   assisté par l'IA s'en sort beaucoup mieux avec une seule technologie à
-   suivre qu'avec deux. → 3.10
-2. **Hébergement** : où tournent l'application et les données ? → 4
-3. **Multi-société** : à anticiper dans le modèle de données, ou assumer la
-   reprise plus tard ? → 4
+   app empaquetée en application installable ? Choix de stack, donc PRD.
+   Recommandation : rester sur **un seul écosystème** — un non-développeur
+   assisté par l'IA s'en sort beaucoup mieux avec une technologie à suivre
+   qu'avec deux. → 3.10
+2. **Quel hébergeur** en France ? → 4
+3. **Répartition des dix personnes** et **type de clients** (particuliers,
+   professionnels, syndics) → 2.1
+
+Reportées, à rouvrir quand la question se posera : agent intégré à l'ERP
+(fenêtre de chat, dictée dans la fenêtre projet) et modèle local — machine,
+coût, qualité. Voir 4.1 et 3.8.
 
 ## 9. À sourcer avant le PRD
 
@@ -324,3 +485,50 @@ entiers :
    d'une PDP agréée, à vérifier sur impots.gouv.fr. → 3.5
 3. **Encaissement** : disponibilité, frais par transaction et contraintes du
    lien de paiement en France, chez Stripe ou chez un concurrent. → 3.11
+
+## 10. Dépendances des features : paiement, rôles, service externe
+
+Inventaire de ce que chaque fonctionnalité exige en plus du code. « Paiement »
+= un coût récurrent ou une commission ; « service externe » = une dépendance
+que l'entreprise ne maîtrise pas.
+
+| Fonctionnalité | Paiement | Rôles concernés | Service externe |
+|---|---|---|---|
+| Chantiers, clients, stock, scan | non | selon rôle (voir 2) | — (caméra du téléphone) |
+| Devis, ouvrages types | non | chef, secrétaire, chargé d'affaire | — |
+| Facture papier / PDF | non | chef, secrétaire | — |
+| **Facturation électronique** | **oui** — abonnement | chef, secrétaire | **PDP agréée** (3.5) |
+| Envoi des devis et factures par mail | **oui** — au volume | chef, secrétaire | **service d'envoi d'e-mails** |
+| Rattachement des mails reçus | selon la voie retenue | secrétaire, chef | **boîte mail existante** (3.7) |
+| **Encaissement par lien de paiement** | **oui** — commission | chef, secrétaire ; technicien déclenche | **Stripe ou équivalent** + compte bancaire (3.11) |
+| **Catalogues et tarifs fournisseurs** | **probablement** — contrat | acheteur, chef | **Rexel, Sonepar…** (3.4) |
+| **Agent IA, dictée de chantier** | **oui** — par appel au modèle | hérite du rôle de l'utilisateur | **API d'un modèle de langage** (3.8) |
+| Saisie vocale | non si clavier du téléphone | tous | service de transcription **si** côté serveur |
+| **Application mobile installable** | **oui** — comptes développeur | tous les rôles terrain | **App Store, Play Store** (3.10) |
+| Notifications push | non | terrain | **APNs / FCM** (Apple, Google) |
+| Photos de chantier | **oui** — stockage | technicien, ouvrier ; chef en lecture | **stockage de fichiers** |
+| Planning | non | chef, chef de chantier ; terrain en lecture | — |
+| Espace client | non | **client externe** | — |
+| Export comptable | non | chef, secrétaire | le cabinet (destinataire) |
+| Authentification | selon la solution | tous | éventuel fournisseur d'identité (3.9) |
+| Hébergement de l'ensemble | **oui** — mensuel | — | hébergeur |
+
+Trois lectures à tirer de ce tableau :
+
+- **Six dépendances externes sont sur le chemin critique** : PDP, envoi de
+  mails, prestataire de paiement, catalogues fournisseurs, modèle de langage,
+  stores Apple et Google. Chacune peut bloquer une fonctionnalité entière pour
+  une raison qui n'a rien à voir avec le code — un contrat non signé, une
+  validation refusée, une API fermée. Trois d'entre elles sont à sourcer avant
+  le PRD (voir 9).
+- **Les coûts récurrents commencent dès le premier jour** : hébergement,
+  comptes développeur Apple et Google, stockage des photos, envoi de mails, et
+  les appels au modèle de langage dès que l'agent sert. S'y ajoutent, plus
+  tard, l'abonnement PDP et la commission sur les encaissements. **Aucun de ces
+  montants n'est chiffré ici** — c'est un travail de PRD, et plusieurs
+  dépendent de contrats à négocier.
+- **La colonne « rôles » confirme le besoin de permissions fines.** Le
+  technicien doit pouvoir déclencher un encaissement sans voir les marges ni la
+  compta ; le client externe accède au même objet « facture » que la secrétaire
+  mais avec une vue radicalement différente. Un système à rôles figés tiendra
+  mal : c'est la question déjà posée en section 2.
