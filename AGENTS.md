@@ -441,22 +441,11 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ## Project conventions
 
-### Consignes du PO (reprises de ses anciennes instructions)
+### Langue du produit
 
-Règles de travail, valables pour tout agent intervenant sur ce projet :
-
-- **Le PO n'est pas développeur.** Tout passe par l'IA. Le code doit rester lisible,
-  modulaire et testé : un ERP illisible devient immaintenable.
-- **Français** pour l'interface, la documentation et les échanges.
-- **Gestionnaire de paquets : `pnpm`.** (La stack n'est pas encore choisie — si
-  `/ztp-architect` retient un écosystème non-Node, cette ligne est à corriger.)
-- **Lire le code existant avant de proposer une modification.**
-- **Ne jamais commiter ni pousser sans que le PO le demande.**
-- **Aucun secret dans un fichier versionné** : les clés vont dans `.env.local`.
-- **Respecter les principes SOLID à la lettre.**
-- **Jamais de god file ni de god route.**
-- Réponses courtes et directes. Quand plusieurs options existent, en recommander une.
-  Dire explicitement quand un fait n'est pas sûr, au lieu de deviner.
+- **L'interface, la documentation produit et les messages d'erreur sont en français.**
+  C'est une règle produit, pas une préférence de conversation : une TPE du bâtiment lit
+  des devis en français.
 
 ### Workflow git
 
