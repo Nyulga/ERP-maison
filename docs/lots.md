@@ -1,21 +1,23 @@
 # Lots — ERP maison
 
-Source : `docs/stories.md` (15 stories), `docs/chiffrage.md` (42 à 78 jours).
-Les 15 stories du backlog sont réparties ici, **chacune dans un lot et un seul**.
+Source : `docs/stories.md` (16 stories), `docs/chiffrage.md` (46 à 85 jours).
+Les 16 stories du backlog sont réparties ici, **chacune dans un lot et un seul**.
 
 ---
 
 ## Lot 1 — Le devis envoyé (lot initial)
 
-**Stories** : `s01-connexion-equipe`, `s02-gerer-clients`, `s03-gerer-chantiers`,
-`s04-catalogue-produits`, `s05-ouvrages-types`, `s06-devis-depuis-ouvrage`,
-`s07-devis-pdf-mail`, `s08-devis-statuts`.
+**Stories** : `s01-connexion-equipe`, `s16-administration-equipe`, `s02-gerer-clients`,
+`s03-gerer-chantiers`, `s04-catalogue-produits`, `s05-ouvrages-types`,
+`s06-devis-depuis-ouvrage`, `s07-devis-pdf-mail`, `s08-devis-statuts`.
 
 **Dépendances** : aucune dépendance externe au lot. L'enchaînement interne est
-`s01 → s02 → s03`, `s01 → s04 → s05`, puis `s03 + s05 → s06 → s07 → s08`. La **Fondation**
-du chiffrage est consommée ici, avant `s01`.
+`s01 → s16`, `s01 → s02 → s03`, `s01 → s04 → s05`, puis `s03 + s05 → s06 → s07 → s08`. La
+**Fondation** du chiffrage est consommée ici, avant `s01`. `s16` porte un numéro élevé
+parce qu'elle est née de la revue du découpage, mais elle se livre en deuxième : sans
+elle, l'entreprise reste au compte unique créé à l'installation.
 
-**Chiffrage** : 20 à 38 jours (16–30 de stories + 4–8 de Fondation).
+**Chiffrage** : 24 à 45 jours (20–37 de stories + 4–8 de Fondation).
 
 ### Pourquoi ce lot
 
@@ -98,7 +100,7 @@ paiement sans intervention manuelle sur le statut. Critère de succès 6 du PRD.
 
 ## Ordre et marge de manœuvre
 
-Ordre retenu : **lot 1 → lot 2 → lot 3 → lot 4**, pour 42 à 78 jours au total, ce qui
+Ordre retenu : **lot 1 → lot 2 → lot 3 → lot 4**, pour 46 à 85 jours au total, ce qui
 recoupe le total de `docs/chiffrage.md`.
 
 Une seule souplesse existe, et elle est utile à connaître : le **lot 4 ne dépend que du
@@ -106,5 +108,5 @@ lot 1**. Si l'encaissement devenait urgent — un client qui paie mal, de la tr�
 rentrer — il peut passer avant les lots 2 et 3 sans rien casser. Les lots 2 et 3, eux, ne
 peuvent pas être interchangés : le lot 3 a besoin du stock livré par le lot 2.
 
-Vérification de couverture : 8 + 3 + 2 + 2 = **15 stories**, soit tout le backlog, sans
+Vérification de couverture : 9 + 3 + 2 + 2 = **16 stories**, soit tout le backlog, sans
 doublon et sans story orpheline.

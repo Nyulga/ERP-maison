@@ -81,16 +81,16 @@ confronté au stock → un devis chiffré avec sa marge → envoyé au client**.
 
 | Feature | Complexity (1-5) | Why this score |
 |---|---|---|
-| Authentification et rôles de bureau | 4 | Permissions **côté serveur**, jamais côté interface seule — exigence de fond du brief. Tout le reste s'appuie dessus et aucune donnée d'entreprise ne peut être exposée sans. Gagne sa place parce qu'elle est le socle, pas une fonctionnalité parmi d'autres. |
+| Authentification et rôles de bureau | 4 | Permissions **côté serveur**, jamais côté interface seule. Couvre l'accès (connexion, session, cloisonnement par entreprise) et l'**administration** réservée au chef d'entreprise : créer un membre, lui attribuer un rôle, fixer les réglages de l'entreprise (taux horaire de main d'œuvre, taux de TVA). Tout le reste s'appuie dessus et aucune donnée d'entreprise ne peut être exposée sans. Gagne sa place parce qu'elle est le socle, pas une fonctionnalité parmi d'autres. |
 | Clients | 2 | Formulaire, persistance, liste, recherche. Pas de segmentation, pas d'historique relationnel. |
 | Chantiers | 2 | Un client, une adresse, une période. Formulaire et liste. Ni phases, ni lots, ni pointage. |
 | Catalogue produits et stock | 3 | Logique métier et plusieurs états : quantité en stock, entrées et sorties tracées (qui, quand, pour quel chantier), confrontation d'un devis au stock disponible. Pas de réservation de stock par un devis — hors périmètre. Prix de vente saisis à la main, prix d'achat alimentés par l'import de tarifs ou saisis. |
 | Bibliothèque d'ouvrages types | 3 | Les modèles de chantier — nomenclature de matériel et temps de pose — que l'entreprise paramètre. Logique de composition et de duplication. C'est la brique qui rend le devis reproductible. |
-| Devis depuis un ouvrage type, relié au stock, avec marge | 3 | Le cœur : choisir l'ouvrage, ajuster les quantités, confronter au stock, chiffrer matériel et main d'œuvre, calculer la marge. Plusieurs états (brouillon, envoyé, accepté, refusé). |
+| Devis depuis un ouvrage type, relié au stock, avec marge | 3 | Le cœur : choisir l'ouvrage, ajuster les quantités, ajouter une ligne libre, confronter au stock, chiffrer matériel et main d'œuvre, appliquer **un taux de TVA unique** pour obtenir un total TTC, calculer la marge. Plusieurs états (brouillon, envoyé, accepté, refusé) et un comptage des devis envoyés et acceptés sur une période, qui sert la mesure du critère de succès 4. Le taux horaire de main d'œuvre et le taux de TVA sont des **réglages de l'entreprise**. |
 | PDF du devis et envoi par mail | 4 | Dépendance externe sur le chemin critique : un service d'envoi d'e-mails, avec un coût au volume. Gagne sa place parce qu'un devis qui ne part pas chez le client ne prouve rien — le signal d'hypothèse se mesure sur les devis **envoyés**. |
-| Serveur MCP sur les domaines de l'ERP | 4 | Signal le plus fort : une intégration doublée de rôles. Expose chantiers, clients, catalogue, stock, ouvrages types et devis à l'agent du client, en lecture puis en écriture. Accès **limité au rôle de l'utilisateur** qui l'a branché, jeton révocable, trace de chaque action. Gagne sa place parce que c'est l'identité du produit (arbitrage 16 du brief) et que l'agent vit hors de l'ERP : c'est une porte d'entrée sur toutes les données de l'entreprise. |
+| Serveur MCP sur les domaines de l'ERP | 4 | Signal le plus fort : une intégration doublée de rôles. Expose **en lecture** chantiers, clients, catalogue, stock, ouvrages types et devis à l'agent du client, et **en écriture le seul chemin du scénario cible** : créer un chantier et préparer un devis brouillon (voir le critère de succès 5). L'écriture sur les autres domaines reste dehors. Accès **limité au rôle de l'utilisateur** qui l'a branché — aucun outil d'administration n'est exposé —, jeton révocable, trace de chaque action. Gagne sa place parce que c'est l'identité du produit (arbitrage 16 du brief) et que l'agent vit hors de l'ERP : c'est une porte d'entrée sur toutes les données de l'entreprise. |
 | Encaissement d'un devis accepté par lien de paiement | 4 | Signal le plus fort : un paiement. Un prestataire de paiement externe, un lien envoyé au client, une notification de paiement à vérifier et à rapprocher du devis. Gagne sa place parce qu'elle raccourcit le délai d'encaissement — la seule fonctionnalité du périmètre qui rapporte de l'argent directement. |
-| Catalogue fournisseur par import d'un fichier de tarifs | 3 | Déposer un fichier CSV ou Excel et mettre à jour les prix d'achat du catalogue : correspondance des références, création des produits absents, rejet des lignes illisibles, rapport d'import. **Aucune dépendance externe** — la fonctionnalité accepte un fichier, quelle qu'en soit l'origine, y compris un fichier monté à la main. C'est ce qui la rend constructible alors que l'accès aux catalogues des distributeurs n'est pas confirmé. |
+| Catalogue fournisseur par import d'un fichier de tarifs | 3 | Déposer un fichier **CSV** et mettre à jour les prix d'achat du catalogue : correspondance des références, création des produits absents, rejet des lignes illisibles, rapport d'import. **Aucune dépendance externe** — la fonctionnalité accepte un fichier, quelle qu'en soit l'origine, y compris un fichier monté à la main. C'est ce qui la rend constructible alors que l'accès aux catalogues des distributeurs n'est pas confirmé. |
 
 Scale: 1 trivial CRUD · 2 form + persistence + list · 3 business logic / several states · 4 integrations, payments, roles · 5 real-time, migrations, external systems. A 5 is an out-of-scope candidate — keep it only if it IS the core value.
 
@@ -121,6 +121,8 @@ Exhaustivement, et chaque ligne est un choix, pas un oubli :
 - Comptabilité générale — définitivement hors produit.
 
 **Intelligence artificielle**
+- **Écriture par l'agent** sur les clients, le catalogue, les ouvrages types et les
+  mouvements de stock : l'agent lit ces domaines, il n'y écrit pas.
 - Agent **intégré à l'ERP** : fenêtre de chat contextuelle, dictée de chantier dans la
   fenêtre projet, saisie vocale. L'agent vit dans l'application cliente de l'utilisateur,
   branchée sur le serveur MCP.
@@ -133,6 +135,7 @@ Exhaustivement, et chaque ligne est un choix, pas un oubli :
 - **Connexion directe** aux catalogues fournisseurs (Rexel, Sonepar…) : API, EDI,
   punch-out, disponibilité des références en temps réel. Seul l'import d'un fichier de
   tarifs est dans le périmètre.
+- **Lecture d'un classeur Excel** à l'import : le format retenu est le CSV.
 - Commandes fournisseur, accusés de réception, réception en stock, remises négociées par
   fournisseur.
 - Rattachement des mails reçus à un chantier ou à un client.
@@ -189,8 +192,9 @@ cloisonnement physique des données plutôt qu'une place dans une base partagée
 - **Prix d'achat par import d'un fichier de tarifs**, ou saisis à la main. Aucune
   connexion directe aux catalogues des distributeurs dans ce périmètre, et cet accès
   n'est pas acquis pour la suite (API, EDI ou punch-out à confirmer auprès d'eux).
-  L'import ne suppose rien de leur part : il accepte un CSV ou un Excel, d'où qu'il
-  vienne. **Ce qui reste à confirmer, c'est que ton distributeur fournisse un tel
+  L'import ne suppose rien de leur part : il accepte un **CSV**, d'où qu'il vienne — un
+  tarif reçu en Excel s'exporte en CSV en deux clics, et le produit n'embarque pas de
+  lecteur de classeur dans ce périmètre. **Ce qui reste à confirmer, c'est que ton distributeur fournisse un tel
   fichier** — s'il n'en fournit aucun, l'import ne sert qu'à des tarifs montés à la main.
 
 **Réglementaire**

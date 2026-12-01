@@ -7,20 +7,26 @@ Source de ce découpage : `docs/prd.md` (périmètre de 10 fonctionnalités, 202
 
 Ordre de livraison, et il est voulu :
 
-- `s01` → `s08` amènent la boucle complète **jusqu'au devis envoyé**. C'est le plus court
-  chemin vers le signal d'hypothèse du PRD, et à partir de `s07` il devient mesurable.
+- `s01`, puis `s16`, puis `s02` → `s08` amènent la boucle complète **jusqu'au devis
+  envoyé**. C'est le plus court chemin vers le signal d'hypothèse du PRD, et à partir de
+  `s07` il devient mesurable.
 - `s09` → `s11` ajoutent le stock et l'import de tarifs : ils enrichissent une boucle qui
   tourne déjà.
 - `s12` → `s13` ouvrent le serveur MCP, quand il y a enfin des données à exposer.
 - `s14` → `s15` encaissent le devis accepté.
 
-15 stories, **aucune notée 5**, six notées 4 : `s01`, `s07`, `s12`, `s13`, `s14`, `s15`.
+`s16` est **écrite en fin de fichier mais livrée en deuxième** : elle est née de la revue
+du découpage, donc elle prend le prochain numéro libre plutôt que de décaler quinze ids
+déjà posés. Elle ne dépend que de `s01`, et sans elle l'entreprise reste à un seul compte.
+
+16 stories, **aucune notée 5**, sept notées 4 : `s01`, `s07`, `s12`, `s13`, `s14`, `s15`,
+`s16`.
 
 **Rôles et acteurs** : le tableau *Target users* du PRD est **descriptif** — il dit qui
 fait quoi d'habitude, pas qui en a le droit. Aucune action de bureau n'est restreinte par
-rôle dans ce périmètre, à **une exception près** : l'administration (créer un membre,
-changer un rôle, fixer les réglages de l'entreprise) appartient au chef d'entreprise seul,
-et c'est `s01` qui la porte. L'acteur nommé dans chaque story est donc l'utilisateur
+rôle dans ce périmètre, à **une exception près** : l'administration — créer un membre,
+changer un rôle, fixer les réglages de l'entreprise — appartient au chef d'entreprise
+seul, et c'est `s16` qui la porte. L'acteur nommé dans chaque story est donc l'utilisateur
 typique, pas une permission.
 
 **Contrainte transverse à toutes les stories** : chaque donnée créée porte son entreprise
@@ -50,13 +56,6 @@ et à rien d'autre.
 - [ ] AC4 — Un membre ne peut lire ni écrire aucune donnée rattachée à une autre
   entreprise que la sienne, même en fournissant son identifiant directement.
 - [ ] AC5 — La déconnexion invalide la session : réutiliser l'ancienne session est refusé.
-- [ ] AC6 — Le chef d'entreprise crée un membre en lui attribuant un rôle — chef
-  d'entreprise, chargé d'affaire ou secrétaire — et ce membre peut ensuite se connecter.
-- [ ] AC7 — Un chargé d'affaire ou une secrétaire qui tente de créer un membre ou de
-  modifier le rôle d'un membre est refusé **côté serveur**.
-- [ ] AC8 — Le chef d'entreprise fixe les réglages de l'entreprise — taux horaire de main
-  d'œuvre et taux de TVA — et leurs valeurs courantes sont affichées ; un autre rôle qui
-  tente de les modifier est refusé côté serveur.
 
 ### Dependencies
 Aucune — première story.
@@ -69,22 +68,19 @@ pièges :
 - **Le rattachement à l'entreprise doit exister dès cette story**, même avec une seule
   entreprise en base. Le rajouter après coup imposerait une reprise de tout le modèle de
   données (contrainte PRD « horizon SaaS »). AC4 est le test qui le prouve.
-- **Les rôles doivent faire quelque chose de vérifiable.** Dans ce périmètre, les trois
-  rôles de bureau accèdent tous aux marges : la seule frontière réelle est
-  l'**administration** — créer un membre, changer un rôle, fixer les réglages de
-  l'entreprise. Elle appartient au chef d'entreprise seul, et c'est ce que testent AC7 et
-  AC8. Aucune autre restriction fine n'est à construire : les rôles terrain sont hors
-  périmètre.
+- **Le rôle est enregistré et vérifié, mais il ne restreint rien ici.** Les trois rôles de
+  bureau accèdent tous aux marges. La seule frontière réelle du périmètre est
+  l'**administration**, et elle est livrée par `s16` — pas ici. Aucune restriction fine à
+  construire : les rôles terrain sont hors périmètre.
 
-Pas d'inscription en ligne (hors périmètre PRD) : les comptes sont créés par le chef
-d'entreprise. Le tout premier compte est créé à l'installation, pas par l'interface.
+**Ce qui est créé à l'installation, et pas par l'interface** : la première entreprise, son
+premier compte (un chef d'entreprise), et les deux réglages d'entreprise — taux horaire de
+main d'œuvre et taux de TVA — avec une valeur par défaut. `s06` consomme ces valeurs ;
+`s16` donne les écrans pour les changer. Pas d'inscription en ligne (hors périmètre PRD).
 
-Les deux réglages d'AC8 vivent ici parce qu'ils sont administratifs, et parce que `s06` en
-a besoin pour chiffrer la main d'œuvre et la TVA.
-
-**Taille à surveiller** : c'est la story la plus lourde du backlog. Si le plan dépasse dix
-tâches, la scinder en deux — l'accès (AC1 à AC5) puis l'administration (AC6 à AC8) — plutôt
-que de l'étirer.
+Cette story livre l'**accès** et rien d'autre : l'administration des membres et des
+réglages est une tranche séparée (`s16`), parce qu'elle a sa propre valeur et ses propres
+tests.
 
 ---
 
@@ -163,6 +159,8 @@ d'achat et de vente **so that** un devis puisse être chiffré et sa marge calcu
   entreprise : la seconde création est refusée.
 - [ ] AC3 — Un prix négatif est refusé avec une erreur sur le champ.
 - [ ] AC4 — Le catalogue est consultable et filtrable par référence ou désignation.
+- [ ] AC5 — Modifier le prix de vente ou le prix d'achat d'un produit est persisté et
+  visible au catalogue.
 
 ### Dependencies
 s01-connexion-equipe
@@ -195,6 +193,8 @@ matériel et mes temps de pose pour un chantier courant — **so that** un devis
   refusé.
 - [ ] AC4 — Dupliquer un ouvrage type crée une copie indépendante : modifier la copie ne
   modifie pas l'original.
+- [ ] AC5 — Modifier un ouvrage type — ajouter une ligne, en retirer une, changer une
+  quantité ou le temps de pose — est persisté.
 
 ### Dependencies
 s04-catalogue-produits
@@ -245,9 +245,13 @@ s03-gerer-chantiers, s05-ouvrages-types
   lignes du devis portent leurs propres montants.
 - **La marge a besoin du prix d'achat**, qui est donc copié sur la ligne de devis lui
   aussi, et ne sort jamais vers le client (voir `s07`).
-- **Le taux horaire et le taux de TVA viennent des réglages de l'entreprise** (`s01`,
-  AC8) : ils ne se saisissent pas dans le devis. Un seul taux de TVA — le PRD exclut la
-  TVA multiple et l'autoliquidation au titre de la facturation.
+- **Le taux horaire et le taux de TVA viennent des réglages de l'entreprise** : ils ne se
+  saisissent pas dans le devis. Leurs valeurs existent dès l'installation (`s01`) et
+  deviennent modifiables en `s16`. Un seul taux de TVA — le PRD exclut la TVA multiple et
+  l'autoliquidation au titre de la facturation.
+- La **ligne libre** d'AC5 est explicitement au périmètre (feature devis du PRD) : un
+  chantier réel comporte toujours une fourniture ou une prestation qui n'est pas dans
+  l'ouvrage type.
 
 Le stock n'intervient pas encore : `s10` ajoutera la confrontation.
 
@@ -319,8 +323,10 @@ s07-devis-pdf-mail
 Les états sont ceux du PRD : brouillon → envoyé → accepté ou refusé. Les transitions
 interdites doivent être refusées côté serveur (AC2), pas seulement absentes de l'interface.
 
-AC4 sert directement la mesure du critère de succès n°4 du PRD. Aucune relance, aucun
-rappel automatique : hors périmètre.
+**AC4 existe pour une raison précise, et c'est la seule** : sans ce comptage, le signal
+d'hypothèse du PRD — 8 devis sur 10 envoyés depuis l'ERP — n'est pas mesurable. Ce n'est
+pas un tableau de bord, c'est l'instrument de mesure du critère de succès n°4. Aucune
+relance, aucun rappel automatique, aucune autre statistique : hors périmètre.
 
 ---
 
@@ -407,8 +413,8 @@ Source: docs/prd.md
 3
 
 ### Acceptance criteria
-- [ ] AC1 — Déposer un fichier CSV valide met à jour le prix d'achat des produits dont la
-  référence existe déjà au catalogue.
+- [ ] AC1 — Déposer un fichier **CSV** valide met à jour le prix d'achat des produits dont
+  la référence existe déjà au catalogue.
 - [ ] AC2 — Les références absentes du catalogue sont créées en produits, avec leur prix
   d'achat.
 - [ ] AC3 — Une ligne illisible (référence vide, prix non numérique) est rejetée sans
@@ -426,6 +432,11 @@ s04-catalogue-produits
 y compris un fichier monté à la main. C'est ce qui la rend constructible alors que
 l'accès aux catalogues des distributeurs n'est pas confirmé — le PRD l'inscrit dans ses
 contraintes.
+
+**Le format est le CSV, et lui seul.** Aucun classeur Excel n'est lu dans ce périmètre :
+le PRD l'exclut explicitement. Un tarif reçu en `.xlsx` s'exporte en CSV en deux clics, et
+le produit n'embarque pas de lecteur de classeur pour autant. Si ce choix devait changer,
+c'est une décision de périmètre, pas un détail d'implémentation.
 
 Deux pièges :
 - **AC6** : un tarif fournisseur ne contient que des prix d'achat. Écraser un prix de
@@ -463,6 +474,10 @@ ouvrir l'application.
   outil appelé, et l'enregistrement est consultable.
 - [ ] AC6 — Les outils exposés par cette story sont **sans effet de bord** : après une
   série d'appels de lecture, l'état des données de l'entreprise est inchangé.
+- [ ] AC7 — Un utilisateur crée un jeton depuis l'application, sa valeur ne lui est
+  montrée **qu'une seule fois**, et il peut le révoquer depuis la liste de ses jetons.
+- [ ] AC8 — Le serveur MCP n'expose **aucun outil d'administration** : ni création de
+  membre, ni changement de rôle, ni modification des réglages de l'entreprise.
 
 ### Dependencies
 s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements
@@ -506,13 +521,23 @@ que je n'aie plus qu'à relire.
 - [ ] AC5 — Toute écriture faite par un agent est tracée et identifiée comme telle dans
   l'application, distinctement d'une saisie humaine.
 - [ ] AC6 — Une écriture refusée pour cause de droits ne laisse aucune donnée partielle.
+- [ ] AC7 — Les **seuls** outils d'écriture exposés sont la création d'un chantier et la
+  préparation d'un devis brouillon : créer un client, un produit, un ouvrage type ou un
+  mouvement de stock n'est pas possible par l'agent.
 
 ### Dependencies
 s12-mcp-lecture-domaine, s08-devis-statuts
 
 ### Agentic notes
 **Complexité 4 — le risque est qu'une décision d'IA parte chez un client.** La règle du
-PRD est non négociable : **l'agent propose, un humain valide**. Son critère de succès 5 ne
+PRD est non négociable : **l'agent propose, un humain valide**.
+
+**La surface d'écriture est volontairement étroite** (AC7), et c'est une décision de
+périmètre, pas un oubli : le PRD n'ouvre l'écriture que sur le chemin de son critère de
+succès 5 — un chantier et un devis brouillon. L'agent lit les six domaines (`s12`), il
+n'écrit que sur deux. Ouvrir l'écriture sur les clients, le catalogue, les ouvrages types
+ou le stock multiplierait la surface d'erreur d'un agent non relu, pour un gain que le PRD
+ne réclame pas. Son critère de succès 5 ne
 confie à l'agent qu'un devis **brouillon**. AC3 est le test qui
 l'impose — l'envoi, l'acceptation et l'encaissement restent des gestes humains.
 
@@ -603,3 +628,55 @@ pas du confort :
 - **Ne jamais ajuster un montant en silence** (AC4) : un écart se signale à un humain.
 
 Une fois cette story livrée, le critère de succès n°6 du PRD devient vérifiable.
+
+---
+
+## Story s16-administration-equipe — Administrer l'équipe et les réglages
+Source: docs/prd.md
+
+**As a** chef d'entreprise **I want** créer les comptes de mon équipe avec leur rôle et
+fixer les réglages de l'entreprise **so that** mes collaborateurs travaillent dans l'ERP
+et que mes devis soient chiffrés à mes taux.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Le chef d'entreprise crée un membre en lui attribuant un rôle — chef
+  d'entreprise, chargé d'affaire ou secrétaire — et ce membre peut ensuite se connecter.
+- [ ] AC2 — Un chargé d'affaire ou une secrétaire qui tente de créer un membre ou de
+  modifier le rôle d'un membre est refusé **côté serveur**.
+- [ ] AC3 — Le chef d'entreprise modifie le rôle d'un membre, et le nouveau rôle
+  s'applique dès la requête suivante de ce membre.
+- [ ] AC4 — Le chef d'entreprise modifie le taux horaire de main d'œuvre et le taux de
+  TVA de l'entreprise, et leurs valeurs courantes sont affichées.
+- [ ] AC5 — Un chargé d'affaire ou une secrétaire qui tente de modifier un réglage de
+  l'entreprise est refusé **côté serveur**.
+- [ ] AC6 — Désactiver un membre l'empêche de se connecter, sans supprimer les devis ni
+  les mouvements de stock qu'il a créés.
+
+### Dependencies
+s01-connexion-equipe
+
+### Agentic notes
+**Complexité 4 — le risque est celui de toute frontière de rôle : elle doit tenir côté
+serveur.** C'est la **seule** permission par rôle du périmètre, donc la seule chose qui
+rend les rôles de `s01` vérifiables. AC2 et AC5 sont les tests qui comptent : un écran
+masqué n'est pas une permission, et un chargé d'affaire qui appelle directement
+l'opération doit être refusé.
+
+Trois pièges :
+- **Ne pas casser l'historique** (AC6) : un membre qui quitte l'entreprise est désactivé,
+  jamais supprimé. Ses devis et ses mouvements de stock restent attribués. Une suppression
+  casserait des données déjà facturées au client.
+- **Le dernier chef d'entreprise ne doit pas pouvoir se retirer ses propres droits** ni se
+  désactiver : l'entreprise deviendrait inadministrable.
+- **Les réglages existent déjà** à l'installation, avec une valeur par défaut (`s01`).
+  Cette story livre les écrans pour les changer, pas leur création.
+
+Changer le taux horaire ou la TVA ne doit **jamais** modifier un devis déjà créé : les
+devis figent leurs montants à la création (`s06`, AC4). C'est le même invariant, vu de
+l'autre côté.
+
+Livrée en deuxième malgré son numéro : sans elle, l'entreprise reste au compte unique créé
+à l'installation.
