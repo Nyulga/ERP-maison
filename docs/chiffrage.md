@@ -173,6 +173,15 @@ les sous-totaux par note :
 lots vaut le total : 27 + 6 + 8 + 8 = 49 j sans IA · 10,75 + 2,25 + 3 + 3 = 19 j avec IA ·
 20,5 + 4,5 + 6 + 6 = 37 jours de forfait.
 
+**Troisième chemin, à l'aveugle et par un tiers** (2026-12-01) : un sous-agent en contexte
+neuf a reçu la seule section *Grille*, a lu `docs/stories.md`, et n'a eu accès ni à ce
+fichier, ni à `docs/lots.md`, ni à un chiffrage de l'historique git. Il rend **43 j** sans
+IA sur les 16 stories, et les 16 lignes à la valeur attendue. Écart avec le sous-total
+ci-dessus : **0 j, soit 0 %** — seuil fixé à 5 % (2,15 j). Au-delà, c'est la story
+divergente qu'on corrige, jamais la grille. La ligne **Fondation** n'est pas recalculable
+par ce chemin : elle ne figure pas dans `docs/stories.md`, et elle reste une estimation
+assumée.
+
 Distribution des notes recoupée avec l'en-tête de `docs/stories.md` : trois notées 2, six
 notées 3, sept notées 4, aucune notée 5 — 16 stories, aucune story sans ligne.
 
