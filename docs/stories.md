@@ -308,8 +308,9 @@ d'envoi d'e-mails, avec un coût au volume. La seconde est le prestataire de pai
 PDF client est une faute commerciale, pas un bug d'affichage. Le document client se
 construit à partir d'une vue explicite du devis, pas de l'objet complet.
 
-Une fois cette story livrée, le signal d'hypothèse du PRD devient mesurable : les devis
-envoyés depuis l'ERP sont comptables.
+Une fois cette story livrée, les devis envoyés depuis l'ERP **existent** — mais ils ne sont
+pas encore comptés. L'instrument de mesure du signal d'hypothèse du PRD est `s08` AC4 : le
+signal ne devient mesurable qu'avec elle.
 
 ---
 
@@ -703,13 +704,19 @@ communiqué hors de l'ERP.** Aucune invitation par mail : `s16` est livrée en d
 avant `s07`, donc le service d'envoi d'e-mails n'existe pas encore. Lier cette story à lui
 casserait l'ordre de livraison.
 
-Deux pièges :
+Trois pièges :
 - **Ne pas casser l'historique** (AC6) : un membre qui quitte l'entreprise est désactivé,
   jamais supprimé. Ses devis et ses mouvements de stock restent attribués. Une suppression
   casserait des données déjà facturées au client. La désactivation va au-delà du texte de
   la feature 1 du PRD, qui parle de créer un membre et de lui attribuer un rôle : c'est un
   ajout assumé, parce qu'une équipe de dix personnes connaît des départs et que
   l'alternative — supprimer — détruit des données.
+- **Le dernier chef d'entreprise actif est protégé** (AC7) : sans ce garde-fou, une
+  entreprise peut se retrouver sans personne pour créer un membre ou changer un réglage,
+  et plus aucun chemin dans le produit pour en sortir. Comme AC6, cela va au-delà du texte
+  de la feature 1 du PRD — qui parle de créer un membre et de lui attribuer un rôle : c'est
+  un **ajout assumé**, parce qu'une frontière d'administration qui peut se détruire
+  elle-même n'est pas une frontière.
 - **Les réglages existent déjà** à l'installation, avec une valeur par défaut (`s01`,
   AC6). Cette story livre les écrans pour les changer, pas leur création.
 
