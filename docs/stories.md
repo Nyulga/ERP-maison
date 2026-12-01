@@ -16,6 +16,13 @@ Ordre de livraison, et il est voulu :
 
 15 stories, **aucune notée 5**, six notées 4 : `s01`, `s07`, `s12`, `s13`, `s14`, `s15`.
 
+**Rôles et acteurs** : le tableau *Target users* du PRD est **descriptif** — il dit qui
+fait quoi d'habitude, pas qui en a le droit. Aucune action de bureau n'est restreinte par
+rôle dans ce périmètre, à **une exception près** : l'administration (créer un membre,
+changer un rôle, fixer les réglages de l'entreprise) appartient au chef d'entreprise seul,
+et c'est `s01` qui la porte. L'acteur nommé dans chaque story est donc l'utilisateur
+typique, pas une permission.
+
 **Contrainte transverse à toutes les stories** : chaque donnée créée porte son entreprise
 (contrainte PRD « horizon SaaS »), et aucune lecture ne suppose qu'il n'y en a qu'une.
 La stack n'est pas encore choisie — `/ztp-architect` passe après la revue de ce découpage,
@@ -43,6 +50,13 @@ et à rien d'autre.
 - [ ] AC4 — Un membre ne peut lire ni écrire aucune donnée rattachée à une autre
   entreprise que la sienne, même en fournissant son identifiant directement.
 - [ ] AC5 — La déconnexion invalide la session : réutiliser l'ancienne session est refusé.
+- [ ] AC6 — Le chef d'entreprise crée un membre en lui attribuant un rôle — chef
+  d'entreprise, chargé d'affaire ou secrétaire — et ce membre peut ensuite se connecter.
+- [ ] AC7 — Un chargé d'affaire ou une secrétaire qui tente de créer un membre ou de
+  modifier le rôle d'un membre est refusé **côté serveur**.
+- [ ] AC8 — Le chef d'entreprise fixe les réglages de l'entreprise — taux horaire de main
+  d'œuvre et taux de TVA — et leurs valeurs courantes sont affichées ; un autre rôle qui
+  tente de les modifier est refusé côté serveur.
 
 ### Dependencies
 Aucune — première story.
@@ -50,17 +64,27 @@ Aucune — première story.
 ### Agentic notes
 **Complexité 4 — le risque est ici le socle de sécurité de tout le produit.** Trois
 pièges :
-- **Permissions côté serveur, jamais côté interface seule** : c'est une exigence de fond
-  du brief. Cacher un bouton n'est pas une permission.
+- **Permissions côté serveur, jamais côté interface seule** : exigence du PRD, qui note
+  la feature 4 pour cette raison. Cacher un bouton n'est pas une permission.
 - **Le rattachement à l'entreprise doit exister dès cette story**, même avec une seule
   entreprise en base. Le rajouter après coup imposerait une reprise de tout le modèle de
-  données (contrainte PRD). AC4 est le test qui le prouve.
-- Les rôles de ce périmètre (chef d'entreprise, chargé d'affaire, secrétaire) ont tous
-  accès aux marges. Le rôle est **enregistré et vérifié**, mais aucune restriction fine
-  n'est à construire ici : les rôles terrain sont hors périmètre.
+  données (contrainte PRD « horizon SaaS »). AC4 est le test qui le prouve.
+- **Les rôles doivent faire quelque chose de vérifiable.** Dans ce périmètre, les trois
+  rôles de bureau accèdent tous aux marges : la seule frontière réelle est
+  l'**administration** — créer un membre, changer un rôle, fixer les réglages de
+  l'entreprise. Elle appartient au chef d'entreprise seul, et c'est ce que testent AC7 et
+  AC8. Aucune autre restriction fine n'est à construire : les rôles terrain sont hors
+  périmètre.
 
-La création des comptes est administrative (pas d'inscription en ligne — hors périmètre
-PRD). Un mécanisme de création par un administrateur suffit.
+Pas d'inscription en ligne (hors périmètre PRD) : les comptes sont créés par le chef
+d'entreprise. Le tout premier compte est créé à l'installation, pas par l'interface.
+
+Les deux réglages d'AC8 vivent ici parce qu'ils sont administratifs, et parce que `s06` en
+a besoin pour chiffrer la main d'œuvre et la TVA.
+
+**Taille à surveiller** : c'est la story la plus lourde du backlog. Si le plan dépasse dix
+tâches, la scinder en deux — l'accès (AC1 à AC5) puis l'administration (AC6 à AC8) — plutôt
+que de l'étirer.
 
 ---
 
@@ -114,9 +138,9 @@ adresse et sa période **so that** je puisse ensuite y chiffrer un devis.
 s02-gerer-clients
 
 ### Agentic notes
-Un seul niveau d'objet : pas de phases, pas de lots, pas d'affaire parente — le brief
-laissait la question ouverte, le PRD a tranché pour un objet unique. Ni équipe affectée,
-ni pointage d'heures, ni rentabilité : hors périmètre.
+Un seul niveau d'objet : pas de phases, pas de lots, pas d'affaire parente — le PRD
+tranche pour un objet unique. Ni équipe affectée, ni pointage d'heures, ni rentabilité :
+hors périmètre.
 
 L'adresse du chantier est distincte de l'adresse du client (un chantier peut être ailleurs
 que chez lui).
@@ -169,24 +193,22 @@ matériel et mes temps de pose pour un chantier courant — **so that** un devis
 - [ ] AC2 — Ajouter un temps de pose à l'ouvrage type (en heures) le persiste.
 - [ ] AC3 — Un ouvrage type dont une ligne référence un produit absent du catalogue est
   refusé.
-- [ ] AC4 — Le taux horaire de main d'œuvre de l'entreprise est paramétrable et affiché
-  avec sa valeur courante.
-- [ ] AC5 — Dupliquer un ouvrage type crée une copie indépendante : modifier la copie ne
+- [ ] AC4 — Dupliquer un ouvrage type crée une copie indépendante : modifier la copie ne
   modifie pas l'original.
 
 ### Dependencies
 s04-catalogue-produits
 
 ### Agentic notes
-C'est **la brique qui rend le devis vérifiable et reproductible** (arbitrage 8 du brief,
-différenciation du PRD). L'agent IA, plus tard, remplira ces modèles — il ne les inventera
-pas.
+C'est **la brique qui rend le devis vérifiable et reproductible** — c'est la
+différenciation revendiquée par le PRD. L'agent, plus tard, remplira ces modèles ; il ne
+les inventera pas.
 
-Deux pièges :
-- Un ouvrage type est un **modèle**, pas un devis. Modifier un ouvrage type ne doit jamais
-  modifier un devis déjà produit à partir de lui (voir `s06`, AC4).
-- Le taux horaire vit au niveau de l'entreprise, pas de l'ouvrage type : un seul taux dans
-  ce périmètre, pas de grille par qualification.
+Un piège : un ouvrage type est un **modèle**, pas un devis. Modifier un ouvrage type ne
+doit jamais modifier un devis déjà produit à partir de lui (voir `s06`, AC4).
+
+Le taux horaire de main d'œuvre n'est **pas** ici : c'est un réglage de l'entreprise, posé
+en `s01` (AC8), et consommé par `s06`.
 
 ---
 
@@ -223,8 +245,9 @@ s03-gerer-chantiers, s05-ouvrages-types
   lignes du devis portent leurs propres montants.
 - **La marge a besoin du prix d'achat**, qui est donc copié sur la ligne de devis lui
   aussi, et ne sort jamais vers le client (voir `s07`).
-- Un **taux de TVA unique paramétrable** suffit : le PRD exclut la TVA multiple et
-  l'autoliquidation au titre de la facturation.
+- **Le taux horaire et le taux de TVA viennent des réglages de l'entreprise** (`s01`,
+  AC8) : ils ne se saisissent pas dans le devis. Un seul taux de TVA — le PRD exclut la
+  TVA multiple et l'autoliquidation au titre de la facturation.
 
 Le stock n'intervient pas encore : `s10` ajoutera la confrontation.
 
@@ -233,8 +256,9 @@ Le stock n'intervient pas encore : `s10` ajoutera la confrontation.
 ## Story s07-devis-pdf-mail — Envoyer le devis au client
 Source: docs/prd.md
 
-**As a** chargé d'affaire **I want** envoyer le devis au client par mail, en PDF **so that**
-il reçoive une proposition présentable sans que je repasse par un autre logiciel.
+**As a** chef d'entreprise **I want** envoyer le devis au client par mail, en PDF
+**so that** il reçoive une proposition présentable sans que je repasse par un autre
+logiciel.
 
 ### Complexity
 4
@@ -303,7 +327,7 @@ rappel automatique : hors périmètre.
 ## Story s09-stock-et-mouvements — Connaître et mouvementer le stock
 Source: docs/prd.md
 
-**As a** chef de chantier **I want** voir les quantités en stock et enregistrer les
+**As a** chef d'entreprise **I want** voir les quantités en stock et enregistrer les
 entrées et les sorties pour un chantier **so that** le stock reflète la réalité du dépôt.
 
 ### Complexity
@@ -324,6 +348,12 @@ entrées et les sorties pour un chantier **so that** le stock reflète la réali
 s04-catalogue-produits, s03-gerer-chantiers
 
 ### Agentic notes
+**L'acteur est un rôle de bureau, pas un rôle terrain.** Le PRD ne sert que le bureau :
+chef de chantier, technicien et ouvrier sont hors périmètre et n'ont aucun compte (voir
+`s01`). Le mouvement de stock est donc **enregistré par le bureau pour le compte d'un
+chantier** — la saisie par le terrain arrive avec l'application mobile, hors périmètre.
+Ne créer aucun rôle terrain ici.
+
 La saisie est **manuelle** : le scan de code-barres est hors périmètre (PRD). Un seul
 dépôt, pas de stock camion, pas d'inventaire, pas de numéro de série, pas de seuil de
 réapprovisionnement.
@@ -362,8 +392,8 @@ C'est la seconde moitié de l'hypothèse du PRD : « depuis la bibliothèque d'o
 Piège principal, et c'est AC5 : la disponibilité est une **information**, pas un prix. Elle
 ne touche ni les totaux ni la marge figés en `s06`.
 
-Pas de réservation de stock par le devis dans ce périmètre : le brief la demandait, le PRD
-ne l'a pas retenue — une story ultérieure, pas un ajout silencieux ici.
+Pas de réservation de stock par le devis : le PRD l'exclut explicitement de son périmètre.
+Ce sera une story ultérieure, pas un ajout silencieux ici.
 
 ---
 
@@ -394,7 +424,8 @@ s04-catalogue-produits
 ### Agentic notes
 **Aucune dépendance externe** : la story accepte un fichier, quelle qu'en soit l'origine —
 y compris un fichier monté à la main. C'est ce qui la rend constructible alors que
-l'accès aux catalogues des distributeurs n'est pas confirmé (section 9 de `docs/brief.md`).
+l'accès aux catalogues des distributeurs n'est pas confirmé — le PRD l'inscrit dans ses
+contraintes.
 
 Deux pièges :
 - **AC6** : un tarif fournisseur ne contient que des prix d'achat. Écraser un prix de
@@ -421,7 +452,8 @@ ouvrir l'application.
 
 ### Acceptance criteria
 - [ ] AC1 — Un agent muni d'un jeton valide obtient la liste des chantiers, des clients,
-  des produits du catalogue, des ouvrages types et des devis de l'entreprise du jeton.
+  des produits du catalogue, **des quantités en stock**, des ouvrages types et des devis
+  de l'entreprise du jeton.
 - [ ] AC2 — Une requête sans jeton, ou avec un jeton inconnu, est refusée sans révéler
   aucune donnée.
 - [ ] AC3 — Un jeton révoqué par son propriétaire est refusé dès la requête suivante.
@@ -429,8 +461,8 @@ ouvrir l'application.
   de l'utilisateur qui l'a émis.
 - [ ] AC5 — Chaque requête de l'agent est tracée : date, utilisateur porteur du jeton,
   outil appelé, et l'enregistrement est consultable.
-- [ ] AC6 — Les prix d'achat et les marges ne sont exposés qu'aux rôles qui y ont accès
-  dans l'application.
+- [ ] AC6 — Les outils exposés par cette story sont **sans effet de bord** : après une
+  série d'appels de lecture, l'état des données de l'entreprise est inchangé.
 
 ### Dependencies
 s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements
@@ -468,8 +500,8 @@ que je n'aie plus qu'à relire.
   existant, et le chantier apparaît dans l'application.
 - [ ] AC2 — Un agent crée un devis **brouillon** sur ce chantier depuis un ouvrage type,
   et le devis apparaît dans l'application avec ses lignes et ses totaux.
-- [ ] AC3 — Un agent ne peut **pas** envoyer un devis au client, ni le marquer accepté,
-  refusé ou payé : ces appels sont refusés.
+- [ ] AC3 — Un agent ne peut **pas** envoyer un devis au client, ni le marquer accepté ou
+  refusé : ces appels sont refusés.
 - [ ] AC4 — Un agent ne peut pas modifier un devis déjà envoyé.
 - [ ] AC5 — Toute écriture faite par un agent est tracée et identifiée comme telle dans
   l'application, distinctement d'une saisie humaine.
@@ -480,7 +512,8 @@ s12-mcp-lecture-domaine, s08-devis-statuts
 
 ### Agentic notes
 **Complexité 4 — le risque est qu'une décision d'IA parte chez un client.** La règle du
-brief est non négociable : **l'agent propose, un humain valide**. AC3 est le test qui
+PRD est non négociable : **l'agent propose, un humain valide**. Son critère de succès 5 ne
+confie à l'agent qu'un devis **brouillon**. AC3 est le test qui
 l'impose — l'envoi, l'acceptation et l'encaissement restent des gestes humains.
 
 Deux pièges :
@@ -508,8 +541,8 @@ Source: docs/prd.md
   TTC du devis, et pas d'un autre montant.
 - [ ] AC2 — Le lien est envoyé au client par mail, et la date d'envoi est enregistrée sur
   le devis.
-- [ ] AC3 — Un devis brouillon, envoyé, refusé ou déjà payé ne permet pas de générer un
-  lien de paiement.
+- [ ] AC3 — Un devis brouillon, envoyé ou refusé ne permet pas de générer un lien de
+  paiement.
 - [ ] AC4 — Un échec du prestataire de paiement n'enregistre aucun lien sur le devis et
   affiche l'erreur.
 - [ ] AC5 — Générer un second lien sur le même devis invalide le premier, pour qu'un client
@@ -553,8 +586,7 @@ Source: docs/prd.md
 - [ ] AC3 — La même notification reçue deux fois ne produit qu'un seul encaissement.
 - [ ] AC4 — Une notification dont le montant diffère du total du devis est enregistrée mais
   ne marque pas le devis payé : elle est signalée comme à vérifier.
-- [ ] AC5 — La liste des devis affiche, pour une période, le montant encaissé et le montant
-  accepté non encore encaissé.
+- [ ] AC5 — Un devis déjà payé ne permet pas de générer un nouveau lien de paiement.
 
 ### Dependencies
 s14-lien-paiement-envoye
