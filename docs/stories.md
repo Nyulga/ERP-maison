@@ -30,7 +30,8 @@ et aucune n'a été ajustée pour arranger un chiffrage.
 **Rôles et acteurs** : le tableau *Target users* du PRD est **descriptif** — il dit qui
 fait quoi d'habitude, pas qui en a le droit. Aucune action de bureau n'est restreinte par
 rôle dans ce périmètre, à **une exception près** : l'administration — créer un membre,
-changer un rôle, fixer les réglages de l'entreprise — appartient au chef d'entreprise
+changer un rôle, désactiver un membre, fixer les réglages de l'entreprise — appartient au
+chef d'entreprise
 seul, et c'est `s16` qui la porte. L'acteur nommé dans chaque story est donc l'utilisateur
 typique, pas une permission.
 
@@ -251,7 +252,8 @@ sans tout ressaisir.
   **aucun** montant ni la marge de ce devis.
 
 ### Dependencies
-s03-gerer-chantiers, s05-ouvrages-types
+s03-gerer-chantiers, s05-ouvrages-types, s16-administration-equipe (AC7 modifie le taux
+horaire et la TVA)
 
 ### Agentic notes
 **Le cœur du produit et de l'hypothèse à vérifier.** Trois pièges :
@@ -461,7 +463,7 @@ Source: docs/prd.md
   marge d'un devis déjà créé.
 
 ### Dependencies
-s04-catalogue-produits
+s04-catalogue-produits, s06-devis-depuis-ouvrage (AC8 vérifie un devis déjà créé)
 
 ### Agentic notes
 **Aucune dépendance externe** : la story accepte un fichier, quelle qu'en soit l'origine —
@@ -525,7 +527,8 @@ ouvrir l'application.
   sans révéler aucune donnée.
 
 ### Dependencies
-s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements
+s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements,
+s16-administration-equipe (AC9 s'appuie sur la désactivation d'un membre)
 
 ### Agentic notes
 **Complexité 4 — le risque est une porte d'entrée sur toutes les données de
@@ -707,6 +710,11 @@ et que mes devis soient chiffrés à mes taux.
   aucune des données qu'il a créées.
 - [ ] AC7 — Le dernier chef d'entreprise actif ne peut ni se désactiver, ni se retirer son
   propre rôle : l'opération est refusée côté serveur.
+- [ ] AC8 — La session déjà ouverte d'un membre désactivé est refusée dès sa requête
+  suivante, côté serveur.
+- [ ] AC9 — Un chargé d'affaire ou une secrétaire qui tente de désactiver un membre — y
+  compris le seul chef d'entreprise actif — est refusé **côté serveur**, et le membre reste
+  actif.
 
 ### Dependencies
 s01-connexion-equipe
@@ -714,7 +722,7 @@ s01-connexion-equipe
 ### Agentic notes
 **Complexité 4 — le risque est celui de toute frontière de rôle : elle doit tenir côté
 serveur.** C'est la **seule** permission par rôle du périmètre, donc la seule chose qui
-rend les rôles de `s01` vérifiables. AC2 et AC5 sont les tests qui comptent : un écran
+rend les rôles de `s01` vérifiables. AC2, AC5 et AC9 sont les tests qui comptent : un écran
 masqué n'est pas une permission, et un chargé d'affaire qui appelle directement
 l'opération doit être refusé.
 
@@ -727,7 +735,8 @@ Trois pièges :
 - **Ne pas casser l'historique** (AC6) : un membre qui quitte l'entreprise est désactivé,
   jamais supprimé. Ses devis et ses mouvements de stock restent attribués. Une suppression
   casserait des devis déjà envoyés au client. La désactivation est inscrite à la feature 1
-  du PRD depuis sa **révision 3**. Elle coupe aussi l'accès MCP du membre (`s12`, AC9).
+  du PRD depuis sa **révision 3**. Elle coupe la session déjà ouverte (AC8), pas seulement
+  la prochaine connexion, et aussi l'accès MCP du membre (`s12`, AC9).
 - **Le dernier chef d'entreprise actif est protégé** (AC7) : sans ce garde-fou, une
   entreprise peut se retrouver sans personne pour créer un membre ou changer un réglage,
   et plus aucun chemin dans le produit pour en sortir. Comme AC6, cette règle est inscrite
