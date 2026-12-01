@@ -13,7 +13,8 @@ Deux colonnes, en **jours-homme** :
   agent. C'est la colonne que le client peut comparer au marché, donc **c'est elle qui
   fait le prix**.
 - **Avec IA** — mon temps réel, agents et Zero to Prod compris : décider, briefer, relire,
-  corriger, livrer. C'est la colonne qui **fait la marge**, et elle ne sort pas du dépôt.
+  corriger, livrer. C'est la colonne qui **fait la marge**. Elle est **publique** : ce
+  dépôt est ouvert, donc ce fichier est lisible par n'importe qui, client compris.
 
 Base de prix de la colonne sans IA : **450 € / jour**, le tarif d'un dev solo sur ce type
 de projet.
@@ -145,8 +146,11 @@ conséquences concrètes :
 
 - **Ne jamais contracter sur la colonne avec IA.** Un forfait calé sur 19 jours
   n'absorberait aucun aléa et rendrait toute remontée impossible à défendre.
-- **Ne pas publier cette colonne.** Elle est pour moi. Le client achète un produit livré,
-  pas un décompte de mes journées.
+- **Cette colonne est publiée, donc elle doit être défendable à voix haute.** Le dépôt est
+  public (choix assumé le 2026-12-01) : écrire ici un chiffre qu'on ne dirait pas au client
+  serait une faute. Ce qui se défend : le forfait achète un produit livré, testé, revu et
+  déployé — pas un décompte de journées — et l'écart paie l'outillage, les cycles ratés et
+  le risque du forfait, qui reste de mon côté.
 - **Quand le marché rattrape, c'est la grille qui bouge, pas le prix qu'on défend.** Le
   jour où un dev solo outillé fait une note 3 en 1 jour, c'est la colonne *sans IA* qui
   baisse — et le prix avec elle. Mieux vaut l'avoir vu venir dans ce fichier que dans une
