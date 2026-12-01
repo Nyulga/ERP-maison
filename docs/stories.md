@@ -9,8 +9,9 @@ Source de ce découpage : `docs/prd.md` **révision 2** (périmètre de 10 fonct
 Ordre de livraison, et il est voulu :
 
 - `s01`, puis `s16`, puis `s02` → `s08` amènent la boucle complète **jusqu'au devis
-  envoyé**. C'est le plus court chemin vers le signal d'hypothèse du PRD, et à partir de
-  `s07` il devient mesurable.
+  envoyé**. C'est le plus court chemin vers le signal d'hypothèse du PRD : `s07` rend les
+  devis envoyés *existants*, `s08` les rend *comptés*, donc le signal devient mesurable
+  à `s08`.
 - `s09` → `s11` ajoutent le stock et l'import de tarifs : ils enrichissent une boucle qui
   tourne déjà.
 - `s12` → `s13` ouvrent le serveur MCP, quand il y a enfin des données à exposer.
@@ -20,8 +21,11 @@ Ordre de livraison, et il est voulu :
 du découpage, donc elle prend le prochain numéro libre plutôt que de décaler quinze ids
 déjà posés. Elle ne dépend que de `s01`, et sans elle l'entreprise reste à un seul compte.
 
-16 stories, **aucune notée 5**, sept notées 4 : `s01`, `s07`, `s12`, `s13`, `s14`, `s15`,
-`s16`.
+16 stories, **aucune notée 5**. Distribution : trois notées 2 (`s02`, `s03`, `s04`), six
+notées 3 (`s05`, `s06`, `s08`, `s09`, `s10`, `s11`), sept notées 4 (`s01`, `s07`, `s12`,
+`s13`, `s14`, `s15`, `s16`). Chaque note suit le signal de l'échelle du PRD — 2 formulaire,
+persistance, liste · 3 logique métier, plusieurs états · 4 intégrations, paiement, rôles —
+et aucune n'a été ajustée pour arranger un chiffrage.
 
 **Rôles et acteurs** : le tableau *Target users* du PRD est **descriptif** — il dit qui
 fait quoi d'habitude, pas qui en a le droit. Aucune action de bureau n'est restreinte par
@@ -316,7 +320,7 @@ Source: docs/prd.md
 sache où en est mon carnet et ce qui a été gagné.
 
 ### Complexity
-2
+3
 
 ### Acceptance criteria
 - [ ] AC1 — Un devis envoyé peut être marqué **accepté** ou **refusé**, avec la date de la
@@ -330,6 +334,11 @@ sache où en est mon carnet et ce qui a été gagné.
 s07-devis-pdf-mail
 
 ### Agentic notes
+**Complexité 3 — logique métier et plusieurs états.** Ce n'est pas un formulaire avec sa
+liste : quatre états, une transition interdite à refuser côté serveur (AC2) et un comptage
+agrégé sur une période (AC4). C'est le signal de la note 3 de l'échelle, pas celui de la
+note 2 — et il ne dépend pas de ce que la story coûte.
+
 Les états sont ceux du PRD : brouillon → envoyé → accepté ou refusé. Les transitions
 interdites doivent être refusées côté serveur (AC2), pas seulement absentes de l'interface.
 
@@ -556,9 +565,9 @@ périmètre, pas un oubli : le PRD n'ouvre l'écriture que sur le chemin de son 
 succès 5 — un chantier et un devis brouillon. L'agent lit les six domaines (`s12`), il
 n'écrit que sur deux. Ouvrir l'écriture sur les clients, le catalogue, les ouvrages types
 ou le stock multiplierait la surface d'erreur d'un agent non relu, pour un gain que le PRD
-ne réclame pas. Son critère de succès 5 ne
-confie à l'agent qu'un devis **brouillon**. AC3 est le test qui
-l'impose — l'envoi, l'acceptation et l'encaissement restent des gestes humains.
+ne réclame pas : son critère de succès 5 ne confie à l'agent qu'un devis **brouillon**, et
+AC3 est le test qui l'impose — l'envoi, l'acceptation et l'encaissement restent des gestes
+humains.
 
 Deux pièges :
 - **Un devis produit par un agent doit être reconnaissable** (AC5). Sans ça, personne ne
@@ -583,8 +592,9 @@ Source: docs/prd.md
 ### Acceptance criteria
 - [ ] AC1 — Un devis **accepté** permet de générer un lien de paiement du montant du total
   TTC du devis, et pas d'un autre montant.
-- [ ] AC2 — Le lien est envoyé au client par mail, et la date d'envoi est enregistrée sur
-  le devis.
+- [ ] AC2 — Le lien est envoyé au client par mail, et la **date d'envoi du lien de
+  paiement** est enregistrée sur le devis, sans modifier la date d'envoi du devis lui-même
+  (`s07` AC3), qui sert le comptage de `s08` AC4.
 - [ ] AC3 — Un devis brouillon, envoyé ou refusé ne permet pas de générer un lien de
   paiement.
 - [ ] AC4 — Un échec du prestataire de paiement n'enregistre aucun lien sur le devis et
@@ -631,6 +641,8 @@ Source: docs/prd.md
 - [ ] AC4 — Une notification dont le montant diffère du total du devis est enregistrée mais
   ne marque pas le devis payé : elle est signalée comme à vérifier.
 - [ ] AC5 — Un devis déjà payé ne permet pas de générer un nouveau lien de paiement.
+- [ ] AC6 — Un devis payé reste retrouvable dans la liste des devis : **payé** est un
+  état du filtre de `s08` AC3, au même titre que brouillon, envoyé, accepté et refusé.
 
 ### Dependencies
 s14-lien-paiement-envoye
@@ -671,8 +683,8 @@ et que mes devis soient chiffrés à mes taux.
   TVA de l'entreprise, et leurs valeurs courantes sont affichées.
 - [ ] AC5 — Un chargé d'affaire ou une secrétaire qui tente de modifier un réglage de
   l'entreprise est refusé **côté serveur**.
-- [ ] AC6 — Désactiver un membre l'empêche de se connecter, sans supprimer les devis ni
-  les mouvements de stock qu'il a créés.
+- [ ] AC6 — Désactiver un membre l'empêche de se connecter, sans supprimer le membre ni
+  aucune des données qu'il a créées.
 - [ ] AC7 — Le dernier chef d'entreprise actif ne peut ni se désactiver, ni se retirer son
   propre rôle : l'opération est refusée côté serveur.
 
