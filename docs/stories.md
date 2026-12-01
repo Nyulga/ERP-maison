@@ -3,7 +3,7 @@
 > One story = one shippable slice, written to be executed by an agent.
 > Id format: `s<number>-<short-slug>` — reused in every pipeline file and in the branch name.
 
-Source de ce découpage : `docs/prd.md` **révision 2** (périmètre de 10 fonctionnalités,
+Source de ce découpage : `docs/prd.md` **révision 3** (périmètre de 10 fonctionnalités,
 2026-12-01).
 
 Ordre de livraison, et il est voulu :
@@ -236,13 +236,19 @@ sans tout ressaisir.
   ses lignes de matériel, leurs quantités et son temps de pose.
 - [ ] AC2 — Le devis affiche le total matériel (quantité × prix de vente), le total main
   d'œuvre (temps de pose × taux horaire), le total HT, la TVA et le total TTC.
-- [ ] AC3 — Le devis affiche sa **marge** : total de vente moins total des prix d'achat du
-  matériel, en euros et en pourcentage.
+- [ ] AC3 — Le devis affiche sa **marge** : total HT (matériel + main d'œuvre) moins le
+  coût d'achat du matériel (quantité × prix d'achat, lignes libres comprises), en euros et
+  en **pourcentage du total HT** (taux de marque). Une ligne libre porte un prix d'achat
+  saisi, **0 € par défaut**. Exemple : total HT 1 000 €, coût d'achat 600 € → marge
+  400 €, soit 40 %.
 - [ ] AC4 — Modifier l'ouvrage type après la création du devis ne change aucun montant du
   devis déjà créé.
 - [ ] AC5 — Ajuster la quantité d'une ligne, ajouter une ligne libre ou en supprimer une
   recalcule immédiatement tous les totaux et la marge.
 - [ ] AC6 — Un devis créé est à l'état **brouillon**.
+- [ ] AC7 — Après la création d'un devis, modifier le prix d'achat ou de vente d'un produit
+  du catalogue, le taux horaire de main d'œuvre ou le taux de TVA de l'entreprise ne change
+  **aucun** montant ni la marge de ce devis.
 
 ### Dependencies
 s03-gerer-chantiers, s05-ouvrages-types
@@ -250,8 +256,9 @@ s03-gerer-chantiers, s05-ouvrages-types
 ### Agentic notes
 **Le cœur du produit et de l'hypothèse à vérifier.** Trois pièges :
 - **Le devis doit figer ses prix à la création.** Un prix catalogue qui bouge, ou un
-  ouvrage type modifié, ne doit pas réécrire un devis existant — AC4 est ce test. Les
-  lignes du devis portent leurs propres montants.
+  ouvrage type modifié, ne doit pas réécrire un devis existant — AC4 (ouvrage type) et
+  AC7 (catalogue, taux horaire, TVA) sont ces tests ; l'import de tarifs a le sien
+  (`s11`, AC8). Les lignes du devis portent leurs propres montants.
 - **La marge a besoin du prix d'achat**, qui est donc copié sur la ligne de devis lui
   aussi, et ne sort jamais vers le client (voir `s07`).
 - **Le taux horaire et le taux de TVA viennent des réglages de l'entreprise** : ils ne se
@@ -328,8 +335,8 @@ sache où en est mon carnet et ce qui a été gagné.
   décision.
 - [ ] AC2 — Un devis brouillon ne peut pas être marqué accepté ni refusé.
 - [ ] AC3 — La liste des devis est filtrable par état (brouillon, envoyé, accepté, refusé).
-- [ ] AC4 — La liste affiche, pour une période donnée, le nombre de devis envoyés et le
-  nombre d'acceptés.
+- [ ] AC4 — La liste affiche, pour une période donnée, le nombre de devis envoyés (comptés
+  à leur date d'envoi) et le nombre d'acceptés (comptés à leur date d'acceptation).
 
 ### Dependencies
 s07-devis-pdf-mail
@@ -380,7 +387,9 @@ chef de chantier, technicien et ouvrier sont hors périmètre et n'ont aucun com
 chantier** — la saisie par le terrain arrive avec l'application mobile, hors périmètre.
 Ne créer aucun rôle terrain ici.
 
-La saisie est **manuelle** : le scan de code-barres est hors périmètre (PRD). Un seul
+La saisie est **manuelle** : le scan de code-barres est hors périmètre (PRD). Une
+**entrée** est une saisie libre de quantité, sans lien avec une commande fournisseur : les
+commandes et la réception en stock sont hors périmètre (PRD). Un seul
 dépôt, pas de stock camion, pas d'inventaire, pas de numéro de série, pas de seuil de
 réapprovisionnement.
 
@@ -418,6 +427,9 @@ C'est la seconde moitié de l'hypothèse du PRD : « depuis la bibliothèque d'o
 Piège principal, et c'est AC5 : la disponibilité est une **information**, pas un prix. Elle
 ne touche ni les totaux ni la marge figés en `s06`.
 
+Les « quantités à acheter » d'AC2 sont un **affichage**, pas le début d'une commande
+fournisseur : les commandes sont hors périmètre (PRD).
+
 Pas de réservation de stock par le devis : le PRD l'exclut explicitement de son périmètre.
 Ce sera une story ultérieure, pas un ajout silencieux ici.
 
@@ -445,6 +457,8 @@ Source: docs/prd.md
 - [ ] AC6 — Les prix de vente existants ne sont **jamais** écrasés par l'import.
 - [ ] AC7 — Un produit créé par l'import n'a pas de prix de vente : il est compté comme
   **incomplet** dans le rapport d'import, et il est signalé comme tel au catalogue.
+- [ ] AC8 — Un import qui met à jour des prix d'achat ne change **aucun** montant ni la
+  marge d'un devis déjà créé.
 
 ### Dependencies
 s04-catalogue-produits
@@ -507,6 +521,8 @@ ouvrir l'application.
   montrée **qu'une seule fois**, et il peut le révoquer depuis la liste de ses jetons.
 - [ ] AC8 — Le serveur MCP n'expose **aucun outil d'administration** : ni création de
   membre, ni changement de rôle, ni modification des réglages de l'entreprise.
+- [ ] AC9 — Le jeton d'un membre désactivé (`s16`, AC6) est refusé dès la requête suivante,
+  sans révéler aucune donnée.
 
 ### Dependencies
 s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements
@@ -518,7 +534,9 @@ l'utilisateur : on ne contrôle ni son code, ni ce qu'il fait des données lues.
 conséquences non négociables, et ce sont AC2 à AC5 qui les testent :
 
 - Le jeton **porte le périmètre de l'utilisateur** qui l'a émis — jamais un accès global.
-- Le jeton est **révocable**, et la révocation est immédiate.
+- Le jeton est **révocable**, et la révocation est immédiate. Désactiver un membre
+  (`s16`) coupe aussi ses jetons (AC9) : un collaborateur parti ne garde pas l'accès par
+  son agent.
 - Chaque appel est **tracé**, sans quoi un incident est inexplicable après coup.
 
 Cette story est en **lecture seule** : aucune écriture, pour que la surface de risque soit
@@ -558,8 +576,9 @@ que je n'aie plus qu'à relire.
 s12-mcp-lecture-domaine, s08-devis-statuts
 
 ### Agentic notes
-**Complexité 4 — le risque est qu'une décision d'IA parte chez un client.** La règle du
-PRD est non négociable : **l'agent propose, un humain valide**.
+**Complexité 4 — le risque est qu'une décision d'IA parte chez un client.** Le PRD ne
+confie à l'agent qu'un chantier et un devis **brouillon** (feature 8, critère de succès 5) :
+l'agent prépare, un humain relit et envoie.
 
 **La surface d'écriture est volontairement étroite** (AC7), et c'est une décision de
 périmètre, pas un oubli : le PRD n'ouvre l'écriture que sur le chemin de son critère de
@@ -707,22 +726,18 @@ casserait l'ordre de livraison.
 Trois pièges :
 - **Ne pas casser l'historique** (AC6) : un membre qui quitte l'entreprise est désactivé,
   jamais supprimé. Ses devis et ses mouvements de stock restent attribués. Une suppression
-  casserait des données déjà facturées au client. La désactivation va au-delà du texte de
-  la feature 1 du PRD, qui parle de créer un membre et de lui attribuer un rôle : c'est un
-  ajout assumé, parce qu'une équipe de dix personnes connaît des départs et que
-  l'alternative — supprimer — détruit des données.
+  casserait des devis déjà envoyés au client. La désactivation est inscrite à la feature 1
+  du PRD depuis sa **révision 3**. Elle coupe aussi l'accès MCP du membre (`s12`, AC9).
 - **Le dernier chef d'entreprise actif est protégé** (AC7) : sans ce garde-fou, une
   entreprise peut se retrouver sans personne pour créer un membre ou changer un réglage,
-  et plus aucun chemin dans le produit pour en sortir. Comme AC6, cela va au-delà du texte
-  de la feature 1 du PRD — qui parle de créer un membre et de lui attribuer un rôle : c'est
-  un **ajout assumé**, parce qu'une frontière d'administration qui peut se détruire
-  elle-même n'est pas une frontière.
+  et plus aucun chemin dans le produit pour en sortir. Comme AC6, cette règle est inscrite
+  à la feature 1 du PRD depuis sa **révision 3**.
 - **Les réglages existent déjà** à l'installation, avec une valeur par défaut (`s01`,
   AC6). Cette story livre les écrans pour les changer, pas leur création.
 
 Changer le taux horaire ou la TVA ne doit **jamais** modifier un devis déjà créé : les
-devis figent leurs montants à la création (`s06`, AC4). C'est le même invariant, vu de
-l'autre côté.
+devis figent leurs montants à la création, et c'est `s06` AC7 qui le teste. C'est le même
+invariant, vu de l'autre côté.
 
 Livrée en deuxième malgré son numéro : sans elle, l'entreprise reste au compte unique créé
 à l'installation.
