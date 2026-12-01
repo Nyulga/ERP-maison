@@ -1,155 +1,161 @@
 # Stories Review — ERP maison
 
-**Revue n°2**, le 2026-12-01, déléguée à un sous-agent en contexte neuf
-(`stories-reviewer`), distinct de celui de la revue n°1.
+**Revue n°3**, le 2026-12-01, déléguée à un sous-agent en contexte neuf
+(`stories-reviewer`), distinct des relecteurs des revues n°1 et n°2.
 
-> La revue n°1 (`Max severity: critical`) n'est pas écrasée sans trace : elle est
-> conservée dans l'historique git, au commit `43f3a95`. Ses neuf constats ont été corrigés
-> en `473eee9`, et le relecteur de ce tour a vérifié un par un qu'ils sont tous traités.
+> Les revues précédentes ne sont pas écrasées sans trace : revue n°1
+> (`Max severity: critical`) au commit `43f3a95`, revue n°2 (`Max severity: major`) au
+> commit `56b7304`. Leurs constats ont été corrigés en `473eee9` puis `802145a`, et le
+> relecteur de ce tour a vérifié un par un qu'ils sont tous traités.
 
-**Sources revues** (aucun intent lié : `docs/intents/` n'existe pas, les 15 stories
-déclarent toutes `Source: docs/prd.md` — le périmètre approuvé est le PRD seul, aucun
-export tracker à fournir) :
+**Sources revues** — identifiées par leur contenu : le relecteur n'a ni shell ni git, il
+**n'a donc pas pu vérifier les SHA** `43f3a95`, `56b7304`, `802145a` ; il les prend comme
+contexte, pas comme preuve.
 
 - `docs/prd.md` — en-tête « Cadré le 2026-12-01 à partir de `docs/brief.md` », 10 features
-  dans « In scope (core loop) ».
-- `docs/stories.md` — en-tête « périmètre de 10 fonctionnalités, 2026-12-01 », 15 stories
-  `s01` → `s15`. Révision postérieure à celle de la revue n°1 (`b355be7`) ; le relecteur
-  n'ayant pas d'outil shell, il l'identifie par son contenu et non par son SHA. Elle
-  correspond au commit `473eee9`.
+  dans « In scope (core loop) », *Out of scope* exhaustif.
+- `docs/stories.md` — en-tête « périmètre de 10 fonctionnalités, 2026-12-01 », 16 stories
+  `s01` → `s16`, toutes `Source: docs/prd.md`. Correspond au commit `802145a`.
 - `templates/stories-review-checklist.md`.
-- `docs/chiffrage.md` et `docs/lots.md` sont des dérivés aval : hors périmètre de cette
-  revue.
+- **Aucun intent lié** : `docs/intents/` n'existe pas (constaté par recherche, pas
+  supposé). Périmètre approuvé = le PRD seul, aucun export tracker à exiger.
+- `docs/reviews/stories.md` (revue n°2) lu comme contexte ; `docs/chiffrage.md` et
+  `docs/lots.md` sont des dérivés aval (ils consomment bien 16 stories) — hors périmètre
+  de cette revue.
+- Les trois majeurs de la revue n°2 sont traités : M1 → PRD + `s13` AC7 et notes ;
+  M2 → PRD (CSV seul) + `s11` ; M3 → `s01` scindée, `s16` créée. Les cinq mineurs aussi
+  (`s04` AC5, `s05` AC5, `s12` AC7, `s12` AC8, revendications de `s06` AC5 et `s08` AC4
+  désormais inscrites au PRD).
 
 ## Perimeter coverage
 
-| PRD feature (In scope) | Covered by | OK ? |
+| PRD feature (In scope) | Portée par | OK ? |
 |---|---|---|
-| Authentification et rôles de bureau (4) | s01-connexion-equipe (AC1–AC7) | ✅ |
-| Clients (2) | s02-gerer-clients | ✅ |
-| Chantiers (2) | s03-gerer-chantiers | ✅ |
-| Catalogue produits et stock (3) | s04-catalogue-produits, s09-stock-et-mouvements, s10-devis-confronte-stock | ✅ |
-| Bibliothèque d'ouvrages types (3) | s05-ouvrages-types | ✅ |
-| Devis depuis un ouvrage type, relié au stock, avec marge (3) | s06-devis-depuis-ouvrage, s10, s08-devis-statuts (états) | ✅ |
-| PDF du devis et envoi par mail (4) | s07-devis-pdf-mail | ✅ |
-| Serveur MCP sur les domaines de l'ERP (4) | s12-mcp-lecture-domaine (lecture, 6 domaines), s13-mcp-ecriture-devis (écriture, 2 domaines) | ⚠️ partiel (M1) |
-| Encaissement d'un devis accepté par lien de paiement (4) | s14-lien-paiement-envoye, s15-paiement-encaisse | ✅ |
-| Catalogue fournisseur par import d'un fichier de tarifs (3) | s11-import-tarifs | ⚠️ partiel (M2) |
+| Authentification et rôles de bureau (4) — accès + administration + réglages | s01 (AC1–AC5 : accès, session, cloisonnement) + s16 (AC1/AC3 membre et rôle, AC4 réglages) | ✅ |
+| Clients (2) | s02 (AC1–AC4, recherche incluse) | ✅ |
+| Chantiers (2) | s03 (client, adresse, période, liste) | ✅ |
+| Catalogue produits et stock (3) | s04 (prix saisis, AC5 modif) + s09 (quantité, entrées/sorties tracées qui/quand/chantier) + s10 (confrontation) + s11 (prix d'achat par import) | ✅ |
+| Bibliothèque d'ouvrages types (3) | s05 (composition AC1/AC5, duplication AC4, temps de pose AC2) | ✅ |
+| Devis depuis ouvrage type, stock, marge (3) | s06 (ouvrage, ligne libre, TVA unique, TTC, marge, brouillon) + s10 (stock) + s07 (envoyé) + s08 (accepté/refusé + comptage AC4) | ✅ |
+| PDF du devis et envoi par mail (4) | s07 (AC1–AC5) | ✅ |
+| Serveur MCP (4) | s12 (lecture des 6 domaines AC1, jeton AC7, révocation AC3, trace AC5, aucun outil d'admin AC8) + s13 (écriture limitée au chemin cible AC1/AC2/AC7) | ✅ |
+| Encaissement par lien de paiement (4) | s14 (lien, montant dérivé, échec) + s15 (notification vérifiée, rapprochement, payé) | ✅ |
+| Catalogue fournisseur par import CSV (3) | s11 (AC1–AC6 : correspondance, création, rejet, rapport) | ✅ |
 
-- [x] Chaque feature du tableau « In scope » est portée par au moins une story (deux
-  couvertures incomplètes : M1, M2)
-- [x] Aucun intent lié ; rien à vérifier côté tracker (absence de `docs/intents/`
-  constatée, pas supposée)
+Critères de succès : n°4 → `s08` AC4 ; n°5 → `s13` ; n°6 → `s15`. Les n°1, 2 et 3 sont de
+livraison et d'usage, pas de découpage.
+
+- [x] Chaque feature du tableau « In scope » est portée par au moins une story
+- [x] Aucun intent lié ; absence de `docs/intents/` constatée, aucun pointeur tracker
+  invoqué
 
 ## Scope
 
-- [x] Aucune exclusion du PRD n'est réintroduite : réservation de stock (s10 l'écarte),
-  facturation (s14 l'assume comme limite), scan code-barres et rôles terrain (s09 les
-  écarte explicitement), connexion directe distributeurs (s11), agent intégré à l'ERP
-  (s12/s13 gardent l'agent dehors), espace client externe (aucune story) — tous
-  correctement tenus dehors.
-- [ ] Aucune story ne dépasse le périmètre → **presque** : trois ajouts modestes non
-  promis par le PRD (m1, m2), à acter plutôt qu'à laisser passer en silence.
+- [x] Aucune exclusion du PRD réintroduite. Vérifié ligne à ligne sur les exclusions qui
+  *ressemblent* à une fuite : l'entrée de stock de `s09` AC2 n'est pas la « réception en
+  stock » exclue (aucune commande fournisseur, aucun accusé de réception) ; le lien de
+  paiement de `s14` n'ouvre aucun espace client (le client ne se connecte à rien) ; `s11`
+  tient le CSV seul et écarte le classeur Excel ; `s13` AC7 referme l'écriture agent sur
+  clients, catalogue, ouvrages types et stock ; `s09` ne crée aucun rôle terrain ; aucune
+  facturation, aucun planning, aucun multi-dépôt, aucune inscription en ligne.
+- [x] Aucune story ne dépasse le périmètre — une seule addition non promise, modeste et
+  argumentée (m5).
 
 ## Story quality
 
-- [x] Chaque story est une tranche livrable de bout en bout : aucune story « base de
-  données », « API » ou « couche auth ». Le socle technique est absorbé dans s01, qui
-  livre une connexion réelle.
-- [x] Chaque critère d'acceptation est transformable en test (formulations à cas négatif
-  explicite, y compris s07 AC4 et s15 AC2/AC3)
-- [x] Agentic notes présentes et utiles sur les 15 stories (pièges nommés, aucun nom de
-  fichier ni de framework — correct avant `/ztp-architect`)
-- [x] Complexité notée partout, aucun 5, et les six 4 (s01, s07, s12, s13, s14, s15)
-  énoncent chacun leur risque
+- [x] 16 tranches de bout en bout, aucune couche technique (`s01` livre une connexion
+  réelle, pas « l'auth » ; aucune story « base de données » ni « API »)
+- [x] Chaque critère est transformable en test, cas négatif explicite compris (`s07` AC4,
+  `s11` AC5, `s12` AC6, `s15` AC2/AC3, `s16` AC2/AC5)
+- [x] Agentic notes présentes et utiles sur les 16 stories, sans nom de fichier ni de
+  framework — correct avant `/ztp-architect`
+- [x] Aucune note 5 ; sept notes 4 (`s01`, `s07`, `s12`, `s13`, `s14`, `s15`, `s16`) et
+  chacune énonce son risque (décompte de l'en-tête vérifié story par story)
 
 ## The list as a whole
 
-- [x] Ordre exécutable : toutes les dépendances pointent vers un numéro inférieur, aucun
-  cycle. Vérifié une par une (s01 ∅ · s02→s01 · s03→s02 · s04→s01 · s05→s04 · s06→s03,s05
+- [x] Ordre exécutable, **dans les deux lectures** : l'ordre de livraison annoncé
+  (`s01` → `s16` → `s02`…`s08` → `s09`…`s11` → `s12`/`s13` → `s14`/`s15`) et l'ordre du
+  fichier sont tous deux exécutables, car toute dépendance de `s16` tient en `s01`. Deps
+  vérifiées une par une : s01 ∅ · s02→s01 · s03→s02 · s04→s01 · s05→s04 · s06→s03,s05
   · s07→s06,s02 · s08→s07 · s09→s04,s03 · s10→s06,s09 · s11→s04 · s12→s05,s06,s09
-  · s13→s12,s08 · s14→s07,s08 · s15→s14).
-- [x] Aucune référence avant : l'état « payé » est bien introduit par s15 seul (le défaut
-  M3 de la revue n°1 est corrigé).
-- [x] Ids conformes `s<number>-<slug>`, uniques, courts, stables.
-- [ ] Pas de chevauchement → **un cumul de valeurs dans s01** (M3).
+  · s13→s12,s08 · s14→s07,s08 · s15→s14 · s16→s01. Aucun cycle.
+- [x] Aucune référence avant : les renvois vers `s10`, `s11`, `s16` sont informatifs et
+  formulés au futur ; l'état « payé » n'apparaît que dans `s15`.
+- [x] Ids `s<number>-<slug>`, 16 uniques, stables ; `s16` prend le prochain numéro libre
+  plutôt que de décaler quinze ids — bon réflexe, et l'en-tête l'explique.
+- [x] Aucun chevauchement : `s01`/`s16` nettement séparées (accès vs administration),
+  `s04`/`s09`/`s10` distinctes (ce qui existe / combien / ce qui manque), `s07`/`s14`
+  envoient deux objets différents.
 
 ## Findings
 
-**major (M1) — s12 / s13, écriture MCP limitée à 2 domaines sur 6.** Le PRD écrit :
-« Expose chantiers, clients, catalogue, stock, ouvrages types et devis à l'agent du
-client, **en lecture puis en écriture** ». s12 couvre la lecture des six domaines, mais
-s13 ne couvre l'écriture que sur chantier et devis brouillon. Aucune story ne permet à
-l'agent de créer un client, un produit, un ouvrage type ou un mouvement de stock, et
-**aucune note n'enregistre ce rétrécissement**. Le critère de succès n°5 du PRD, lui, ne
-demande que chantier + devis brouillon : la réduction est probablement la bonne décision,
-mais elle doit être écrite — soit un AC d'écriture par domaine, soit une ligne qui acte que
-l'écriture MCP se limite au scénario cible du critère 5.
+**minor (m1) — `s05`, renvoi mort vers `s01` (AC8).** Les notes de `s05` disent « c'est un
+réglage de l'entreprise, posé en `s01` (AC8) » ; depuis la scission, `s01` n'a plus que
+AC1–AC5. Un agent qui exécute `s05` ira chercher un critère qui n'existe pas. Pointer
+`s16` AC4, ou `s01` sans numéro comme le fait déjà `s06`.
 
-**major (M2) — s11-import-tarifs, le format Excel n'est couvert par aucun AC.** Le PRD
-promet deux fois « un fichier **CSV ou Excel** » (tableau In scope, feature 10 ; et
-*Constraints* → « il accepte un CSV ou un Excel, d'où qu'il vienne »). Les six AC de s11
-ne parlent que de CSV (AC1 : « Déposer un fichier CSV valide »), et les notes renvoient le
-format « au moment du design ». En l'état, un Excel refusé par l'implémentation passerait
-tous les tests de la story. Soit un AC couvre le `.xlsx`, soit le découpage acte
-explicitement que seul le CSV est livré dans ce périmètre.
+**minor (m2) — l'existence des deux réglages à l'installation n'est portée par aucun AC.**
+`s01` ne la décrit qu'en prose, alors que `s06` AC2 calcule avec le taux horaire et le taux
+de TVA. Dans l'ordre de livraison annoncé, `s16` AC4 passe avant `s06`, donc rien ne
+casse ; dans l'ordre du fichier, `s06` arrive avant `s16` et repose sur un prérequis non
+testé. Un AC dans `s01` (« après installation, les deux réglages existent avec une valeur
+par défaut, affichée ») ferme le trou dans les deux lectures.
 
-**major (M3) — s01-connexion-equipe cumule trois valeurs, et délègue sa propre scission au
-plan.** La story porte l'accès (AC1–AC5), l'administration des membres et des rôles
-(AC6–AC7) et les réglages d'entreprise (AC8) — 8 AC, la plus lourde du backlog. Les notes
-le reconnaissent et renvoient la décision à l'étape suivante : « Si le plan dépasse dix
-tâches, la scinder en deux ». C'est précisément la décision que le découpage doit prendre
-maintenant : un `/ztp-plan` n'a pas mandat pour créer une story. Les deux moitiés sont
-chacune livrables et testables seules (l'accès d'abord, l'administration ensuite) ; s02 et
-s04 ne dépendent que de la première. À trancher ici, pas plus tard.
+**minor (m3) — `s11` AC2 crée des produits sans prix de vente, et personne ne dit ce
+qu'ils font dans un devis.** Le PRD assume ce cas (« prix de vente saisis à la main, prix
+d'achat alimentés par l'import »), donc ce n'est pas une promesse trahie — mais `s04` ne
+déclare aucun champ obligatoire, et un produit créé par import peut entrer dans un ouvrage
+type (`s05` AC1) puis dans un devis : ligne à 0 €, marge négative, en silence, sans
+qu'aucun AC de `s04`, `s05`, `s06` ou `s11` ne l'attrape. C'est le mineur le plus coûteux
+de la liste : une ligne de note ou un AC (produit importé non chiffré = visiblement
+incomplet, ou signalé au rapport d'import) suffit.
 
-**minor (m1) — s01 AC8 / s06 AC2 / s07 AC1, TVA et réglages d'entreprise ne sont promis
-par aucune ligne du PRD.** Le tableau In scope décrit le devis comme « chiffrer matériel
-et main d'œuvre, calculer la marge » — ni TVA, ni total TTC, et les réglages d'entreprise
-(taux horaire, taux de TVA) n'apparaissent dans aucune feature. Rien ne les interdit non
-plus (l'exclusion ne porte que sur « TVA multiple, autoliquidation » au titre de la
-facturation) et un devis sans TTC serait inutilisable : l'ajout est juste, mais c'est un
-ajout au périmètre, à assumer d'une ligne.
+**minor (m4) — `s07`, fait faux dans une note de risque.** « seule dépendance externe du
+périmètre » : le PRD en compte deux et `s14` se présente elle-même comme « deuxième
+intégration externe ». Écrire « première des deux dépendances externes ».
 
-**minor (m2) — s08 AC4 et s06 AC5, deux petits ajouts hors promesse.** s08 AC4 (« nombre
-de devis envoyés et acceptés pour une période ») est une vue de comptage que le PRD ne
-demande pas dans sa feature devis — elle sert la mesure du critère de succès n°4, donc
-elle se défend, mais elle doit être revendiquée comme telle. s06 AC5 introduit la « ligne
-libre », au-delà du « ajuster les quantités » du PRD.
+**minor (m5) — `s16` AC6 (désactiver un membre) va au-delà du texte de la feature 1**
+(« créer un membre, lui attribuer un rôle, fixer les réglages »). Aucune exclusion ne
+l'interdit et les notes le justifient bien (ne pas casser l'historique) : c'est juste, mais
+à revendiquer d'une ligne, comme le fichier le fait déjà pour `s08` AC4.
 
-**minor (m3) — s05-ouvrages-types n'a aucun AC de modification, alors que s06 AC4 teste
-cette modification.** s06 AC4 dit « Modifier l'ouvrage type après la création du devis ne
-change aucun montant du devis déjà créé » : il teste le comportement d'une capacité
-qu'aucun AC de s05 ne livre (s05 couvre créer, ajouter un temps de pose, refuser un
-produit absent, dupliquer). Même trou plus léger sur s04, qui n'a pas d'AC de mise à jour
-d'un prix à la main alors que le PRD dit « Prix de vente saisis à la main ». Un AC
-d'édition dans s05 (et s04) ferme la boucle.
+**minor (m6) — `s16`, le garde-fou du dernier chef d'entreprise est un piège sans AC.**
+« Ne doit pas pouvoir se retirer ses propres droits ni se désactiver » est parfaitement
+testable et vit à côté de deux frontières de rôle qui, elles, ont leurs tests (AC2, AC5).
+En faire un AC.
 
-**minor (m4) — s12, l'émission du jeton n'a pas d'AC.** AC3 (« un jeton révoqué par son
-propriétaire ») et AC4 (« l'utilisateur qui l'a émis ») présupposent une création de jeton
-par l'utilisateur, mais aucun critère ne la couvre. Sans elle, la story n'est pas livrable
-seule : un AC « l'utilisateur crée un jeton, le voit une fois, et peut le révoquer »
-manque.
+**minor (m7) — `s16` AC1 ne dit pas comment le mot de passe initial est posé.** « Ce
+membre peut ensuite se connecter » reste testable, mais si la réponse est « invitation par
+mail », `s16` — livrée en deuxième — dépend du service d'envoi introduit par `s07`, et
+l'ordre annoncé tombe. Une ligne de note tranche (mot de passe initial fixé par le chef
+d'entreprise, aucun mail) et protège l'ordre.
 
-**minor (m5) — s12 / s13, la limite par rôle exigée par le PRD n'a pas de test.** Le PRD
-écrit, pour la feature MCP : « Accès **limité au rôle de l'utilisateur** qui l'a branché ».
-s12 AC4 ne teste que le cloisonnement par entreprise, pas par rôle. Dans ce périmètre la
-seule frontière de rôle est l'administration (s01), et aucun outil MCP d'administration
-n'est listé : la contrainte est donc quasi vide — mais il faut l'écrire (« le serveur MCP
-n'expose aucun outil d'administration »), sinon la phrase du PRD reste sans vérification.
+**minor (m8) — traçabilité du périmètre, hors `stories.md`.** Le PRD a été resserré après
+la revue n°2 — Excel retiré du scope et versé en *Out of scope*, écriture MCP réduite au
+chemin du critère 5 avec exclusion explicite de l'écriture agent, TVA/TTC et réglages
+d'entreprise ajoutés aux features 1 et 6. Deux des trois majeurs de la revue n°2 sont donc
+résolus en **rétrécissant le périmètre**, pas le découpage. C'est légitime (le PRD est le
+document du PO, et aucun intent n'est requis quand c'est lui qui le réécrit), mais rien ne
+le date : l'en-tête lit toujours « Cadré le 2026-12-01 », identique à la version revue au
+tour 2, et aucune ligne de révision ne distingue les deux. Ajouter un marqueur de révision
+au PRD rendrait les revues suivantes comparables.
 
 ## Ce qui est juste, et à ne pas casser en corrigeant
 
-Le gel des prix sur la ligne de devis (s06 AC4), l'exclusion des prix d'achat et de la
-marge du PDF client (s07 AC2), la non-écrasure des prix de vente à l'import (s11 AC6),
-l'atomicité de l'import (s11 AC5), la lecture sans effet de bord du MCP (s12 AC6),
-l'interdiction faite à l'agent d'envoyer ou d'accepter un devis (s13 AC3), l'invalidation
-du lien précédent (s14 AC5), la signature et l'idempotence de la notification de paiement
-(s15 AC2/AC3) : ce sont exactement les pièges qu'un découpage rate d'habitude, et ils sont
-tous posés.
+La scission `s01`/`s16` est propre : deux tranches livrables, deux jeux de tests, et les
+permissions réelles (AC2, AC5) atterrissent dans celle qui les porte. Le gel des montants
+à la création du devis, vu des deux côtés (`s06` AC4 et la dernière note de `s16`), est
+l'invariant le mieux tenu du découpage. Restent également posés : l'exclusion des prix
+d'achat et de la marge du PDF client (`s07` AC2), la non-écrasure des prix de vente à
+l'import (`s11` AC6), l'atomicité de l'import (`s11` AC5), la lecture sans effet de bord
+et l'absence d'outil d'administration côté MCP (`s12` AC6/AC8), l'interdiction faite à
+l'agent d'envoyer ou d'accepter (`s13` AC3/AC7), l'invalidation du lien précédent (`s14`
+AC5), signature et idempotence de la notification (`s15` AC2/AC3).
 
-**Fichier à corriger** : `docs/stories.md` — M1 → s13 ; M2 → s11 ; M3 → s01 ; m1 à m5
-ponctuels.
+**Fichiers concernés** : `docs/stories.md` (m1 → `s05`, m2 → `s01`, m3 → `s11`,
+m4 → `s07`, m5/m6/m7 → `s16`) et `docs/prd.md` (m8, marqueur de révision). **Aucun de ces
+huit points ne bloque le démarrage de `s01`.**
 
-Max severity: major
-Stories ready: no
+Max severity: minor
+Stories ready: yes
