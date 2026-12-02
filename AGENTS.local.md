@@ -163,6 +163,19 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ## Project conventions
 
+### Langue du produit
+
+- **L'interface, la documentation produit et les messages d'erreur sont en français.**
+  C'est une règle produit, pas une préférence de conversation : une TPE du bâtiment lit
+  des devis en français.
+
+### Workflow git
+
+- Les stories atterrissent sur `dev` (`Merge mode: local`, `Target branch: dev`).
+- **`main` ne s'atteint que par pull request**, jamais par un push direct.
+
+### Structure, stack, patterns, nommage
+
 << structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
 
 ### Zone rules
