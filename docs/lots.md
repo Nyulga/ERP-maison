@@ -32,23 +32,17 @@ Fondation comprise (6 j / 2,5 j).
 
 ### Pourquoi ce lot
 
-Parce que c'est le seul lot qui met l'hypothèse du PRD à l'épreuve. Tant qu'un devis n'est
-pas parti chez un vrai client depuis l'ERP, je ne sais pas si ce produit remplace le
-logiciel de devis existant — et c'est la seule question qui décide si la suite vaut d'être
-construite. Tout le reste du backlog enrichit une boucle dont je n'ai pas encore prouvé
-qu'elle tenait.
+Pour ce lot initial, j’ai sélectionné ces user stories car elles représentent le cœur de l’application que je souhaite développer. Mon objectif principal est, dans un premier temps, de pouvoir gérer, suivre et contrôler efficacement les chantiers et les projets.
 
-C'est aussi le lot qui porte le risque le plus structurel du projet : `s01` installe les
-permissions côté serveur et le rattachement de chaque donnée à une entreprise. Ce choix-là
-ne se rattrape pas plus tard sans reprendre tout le modèle de données.
+Mon logiciel actuel n’intègre pas de fonctionnalités de gestion de projet ou de stock. Étant utilisé par plusieurs collaborateurs, ce manque de centralisation entraîne parfois une perte d’informations et des difficultés à identifier à quel projet certaines données sont rattachées.
+
+J’ai également choisi d’intégrer l’agent IA dès le premier lot afin d’évaluer la pertinence de son assistance dans la création de projets. Cela me permettra de tester son fonctionnement, de commencer à cadrer son comportement et de l’améliorer progressivement pour qu’il soit cohérent avec les besoins métier.
+
+Enfin, l’intégration du paiement dès cette première phase répond à un besoin opérationnel. Si je souhaite commencer à utiliser le logiciel avant qu’il atteigne sa version finale, il est indispensable de pouvoir encaisser les paiements et ainsi exploiter l’application dans des conditions réelles.
 
 ### Sortie du lot
 
-Un devis complet part chez un client, en PDF, par mail, depuis l'ERP : chantier créé,
-ouvrage type appliqué, quantités ajustées, marge calculée, devis envoyé puis marqué
-accepté ou refusé. À ce moment-là, le compteur du signal d'hypothèse — 8 devis sur 10
-envoyés depuis l'ERP — commence à tourner, et les critères de succès 2, 3 et 4 du PRD
-deviennent mesurables.
+J'attends en sortie qu'une fois mon projet créé, je puisse ou non demander l'assistance à mon IA pour m'aider sur ce projet si besoin, puis avec ça faire un devis et pouvoir l'envoyer directement au bon client. Enfin, pour le paiement, c'est qu'une fois l'intervention réalisée, il faut bien que le client puisse payer le devis (une facture sera éditée par un autre logiciel pour l'instant).
 
 ---
 
