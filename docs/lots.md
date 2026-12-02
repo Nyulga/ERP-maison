@@ -7,19 +7,27 @@ Les 16 stories du backlog sont réparties ici, **chacune dans un lot et un seul*
 
 ---
 
-## Lot 1 — Le devis envoyé (lot initial)
+## Lot 1 — Le devis envoyé, l'agent branché, l'encaissement (lot initial)
 
 **Stories** : `s01-connexion-equipe`, `s16-administration-equipe`, `s02-gerer-clients`,
 `s03-gerer-chantiers`, `s04-catalogue-produits`, `s05-ouvrages-types`,
-`s06-devis-depuis-ouvrage`, `s07-devis-pdf-mail`, `s08-devis-statuts`.
+`s06-devis-depuis-ouvrage`, `s07-devis-pdf-mail`, `s08-devis-statuts`,
+`s09-stock-et-mouvements`, `s12-mcp-lecture-domaine`, `s13-mcp-ecriture-devis`,
+`s14-lien-paiement-envoye`, `s15-paiement-encaisse`.
 
 **Dépendances** : aucune dépendance externe au lot. L'enchaînement interne est
-`s01 → s16`, `s01 → s02 → s03`, `s01 → s04 → s05`, puis `s03 + s05 → s06 → s07 → s08`. La
-**Fondation** du chiffrage est consommée ici, avant `s01`. `s16` porte un numéro élevé
-parce qu'elle est née de la revue du découpage, mais elle se livre en deuxième : sans
-elle, l'entreprise reste au compte unique créé à l'installation.
+`s01 → s16`, `s01 → s02 → s03`, `s01 → s04 → s05`, puis `s03 + s05 + s16 → s06 → s07 → s08` ;
+`s03 + s04 → s09` ; `s05 + s06 + s09 + s16 → s12`, puis `s08 + s12 → s13` ; et
+`s07 + s08 → s14 → s15`. La **Fondation** du chiffrage est consommée ici, avant `s01`.
+`s16` porte un numéro élevé parce qu'elle est née de la revue du découpage, mais elle se
+livre en deuxième : sans elle, l'entreprise reste au compte unique créé à l'installation.
 
-**Chiffrage** : **27 j sans IA · 10,75 j avec IA · forfait 20,5 j** (9 225 € HT),
+**Agrandi le 2026-12-02** : l'encaissement (`s14`, `s15`) et le serveur MCP (`s12`, `s13`)
+viennent des anciens lots 4 et 3. `s09-stock-et-mouvements` les accompagne parce que
+`s12` en dépend (l'agent lit les quantités en stock). Le lot compte ainsi **7 stories
+notées 4** sur 14.
+
+**Chiffrage** : **45 j sans IA · 17,5 j avec IA · forfait 34 j** (15 300 € HT),
 Fondation comprise (6 j / 2,5 j).
 
 ### Pourquoi ce lot
@@ -44,72 +52,29 @@ deviennent mesurables.
 
 ---
 
-## Lot 2 — Le stock et les tarifs
+## Lot 2 — Le stock confronté au devis, et les tarifs
 
-**Stories** : `s09-stock-et-mouvements`, `s10-devis-confronte-stock`, `s11-import-tarifs`.
+**Stories** : `s10-devis-confronte-stock`, `s11-import-tarifs`.
 
-**Dépendances** : lot 1 — `s09` a besoin de `s03` et `s04`, `s10` de `s06` et `s09`,
-`s11` de `s04`.
+**Dépendances** : lot 1 — `s10` a besoin de `s06` et `s09`, `s11` de `s04` et `s06`.
 
-**Chiffrage** : **6 j sans IA · 2,25 j avec IA · forfait 4,5 j** (2 025 € HT).
+**Chiffrage** : **4 j sans IA · 1,5 j avec IA · forfait 3 j** (1 350 € HT).
 
 **Pourquoi** : l'hypothèse du PRD parle du devis produit « depuis la bibliothèque
-d'ouvrages types **et le stock** ». Le lot 1 n'en couvre que la première moitié. Ce lot
-ferme l'écart, et l'import de tarifs rend les prix d'achat — donc la marge — tenables sans
-retaper le catalogue à la main.
+d'ouvrages types **et le stock** ». Le lot 1 livre le stock (`s09`) mais ne le confronte
+pas encore au devis. Ce lot ferme l'écart, et l'import de tarifs rend les prix d'achat —
+donc la marge — tenables sans retaper le catalogue à la main.
 
 **Sortie** : un devis affiche ce qui est en stock et ce qu'il faut acheter, et les prix
 d'achat se mettent à jour par import d'un fichier.
 
 ---
 
-## Lot 3 — L'agent branché
+## Ordre
 
-**Stories** : `s12-mcp-lecture-domaine`, `s13-mcp-ecriture-devis`.
+Ordre retenu : **lot 1 → lot 2**, pour 49 j sans IA et 19 j avec IA, soit les 37 jours de
+forfait de `docs/chiffrage.md`. Le lot 2 ne peut pas passer avant : `s10` a besoin du devis
+(`s06`) et du stock (`s09`) livrés par le lot 1.
 
-**Dépendances** : lots 1 et 2 — `s12` a besoin de `s05`, `s06` et `s09` ; `s13` de `s12`
-et `s08`.
-
-**Chiffrage** : **8 j sans IA · 3 j avec IA · forfait 6 j** (2 700 € HT).
-
-**Pourquoi** : c'est l'identité du produit, et c'est aussi pour ça qu'il arrive en
-troisième. Un serveur MCP branché sur un ERP vide ne sert à rien : il lui faut un
-catalogue, des ouvrages types, du stock et des devis à exposer. Le mettre avant, ce serait
-le brancher sur du vide — le brief le disait déjà.
-
-**Sortie** : le scénario cible du brief s'exécute depuis l'agent du client — un chantier
-créé et un devis brouillon préparé sans ouvrir l'ERP, avec l'envoi au client qui reste un
-geste humain. Critère de succès 5 du PRD.
-
----
-
-## Lot 4 — L'encaissement
-
-**Stories** : `s14-lien-paiement-envoye`, `s15-paiement-encaisse`.
-
-**Dépendances** : lot 1 seulement — `s14` a besoin de `s07` et `s08`, `s15` de `s14`.
-
-**Chiffrage** : **8 j sans IA · 3 j avec IA · forfait 6 j** (2 700 € HT).
-
-**Pourquoi** : c'est le seul lot qui rapporte directement de l'argent, en raccourcissant
-le délai d'encaissement. Il est placé en quatrième parce qu'il porte un risque comptable —
-double paiement, montant erroné, notification non vérifiée — qu'il vaut mieux affronter
-sur un produit déjà utilisé quotidiennement que sur un produit qu'on découvre.
-
-**Sortie** : un devis accepté est payé par le client via un lien, et l'ERP constate le
-paiement sans intervention manuelle sur le statut. Critère de succès 6 du PRD.
-
----
-
-## Ordre et marge de manœuvre
-
-Ordre retenu : **lot 1 → lot 2 → lot 3 → lot 4**, pour 49 j sans IA et 19 j avec IA, soit
-les 37 jours de forfait de `docs/chiffrage.md`.
-
-Une seule souplesse existe, et elle est utile à connaître : le **lot 4 ne dépend que du
-lot 1**. Si l'encaissement devenait urgent — un client qui paie mal, de la trésorerie à
-rentrer — il peut passer avant les lots 2 et 3 sans rien casser. Les lots 2 et 3, eux, ne
-peuvent pas être interchangés : le lot 3 a besoin du stock livré par le lot 2.
-
-Vérification de couverture : 9 + 3 + 2 + 2 = **16 stories**, soit tout le backlog, sans
-doublon et sans story orpheline.
+Vérification de couverture : 14 + 2 = **16 stories**, soit tout le backlog, sans doublon et
+sans story orpheline.

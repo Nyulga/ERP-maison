@@ -121,13 +121,11 @@ sans IA, arrondi au demi-jour) :
 
 | Lot | Sans IA (j) | Avec IA (j) | Forfait (j) | Forfait (€ HT) | Écart (j) |
 |---|---|---|---|---|---|
-| Lot 1 — le devis envoyé (9 stories + Fondation) | 27 | 10,75 | 20,5 | 9 225 | 9,75 |
-| Lot 2 — stock et tarifs (3 stories) | 6 | 2,25 | 4,5 | 2 025 | 2,25 |
-| Lot 3 — l'agent branché (2 stories) | 8 | 3 | 6 | 2 700 | 3 |
-| Lot 4 — l'encaissement (2 stories) | 8 | 3 | 6 | 2 700 | 3 |
+| Lot 1 — lot initial (14 stories + Fondation) | 45 | 17,5 | 34 | 15 300 | 16,5 |
+| Lot 2 — stock confronté au devis et tarifs (2 stories) | 4 | 1,5 | 3 | 1 350 | 1,5 |
 | **Total** | **49** | **19** | **37** | **16 650** | **18** |
 
-Le lot 1 concentre plus de la moitié du forfait **et** plus de la moitié de la marge. C'est
+Le lot 1 concentre 34 des 37 jours du forfait **et** 16,5 des 18 jours de marge. C'est
 aussi le seul lot qui met l'hypothèse du PRD à l'épreuve : s'il n'y en avait qu'un à
 vendre, c'est celui-là.
 
@@ -173,9 +171,9 @@ les sous-totaux par note :
 - sous-total : 3 + 12 + 28 = **43 j** · 1,5 + 4,5 + 10,5 = **16,5 j**
 - Fondation : **6 j** · **2,5 j** → total **49 j** · **19 j**
 
-**Écart entre les deux chemins : 0 jour sur les deux colonnes.** Et la somme des quatre
-lots vaut le total : 27 + 6 + 8 + 8 = 49 j sans IA · 10,75 + 2,25 + 3 + 3 = 19 j avec IA ·
-20,5 + 4,5 + 6 + 6 = 37 jours de forfait.
+**Écart entre les deux chemins : 0 jour sur les deux colonnes.** Et la somme des deux
+lots vaut le total : 45 + 4 = 49 j sans IA · 17,5 + 1,5 = 19 j avec IA ·
+34 + 3 = 37 jours de forfait.
 
 **Troisième chemin, à l'aveugle et par un tiers** (2026-12-01) : un sous-agent en contexte
 neuf a reçu la seule section *Grille*, a lu `docs/stories.md`, et n'a eu accès ni à ce
@@ -193,9 +191,9 @@ notées 3, sept notées 4, aucune notée 5 — 16 stories, aucune story sans lig
 
 La colonne avec IA n'a aucune mesure derrière elle aujourd'hui. Ce qui la rendra vraie :
 `docs/verif/<id>.md` et l'historique des cycles donnent, story après story, le temps réel
-d'un `/ztp-flow` ou d'un cycle complet. **Après le lot 1 — neuf stories et la Fondation,
-soit plus de la moitié du forfait — ce fichier est à reprendre** : si la colonne avec IA
-dérape, le lot suivant se négocie sur des chiffres mesurés, pas sur cette grille. La
+d'un `/ztp-flow` ou d'un cycle complet. **Après le lot 1 — quatorze stories et la Fondation,
+soit plus de 90 % du forfait — ce fichier est à reprendre** : si la colonne avec IA
+dérape, le lot 2 se négocie sur des chiffres mesurés, pas sur cette grille. La
 colonne sans IA, elle, ne bouge pas : elle décrit un travail que personne ne fera ici.
 
 ---
