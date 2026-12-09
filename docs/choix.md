@@ -100,3 +100,35 @@ Options écartées :
 Risques à cadrer : une migration qui supprime une colonne ou des données ;
                   le retour arrière d'une migration au déploiement.
 Justification complète : docs/decisions/003-base-de-donnees.md
+
+## Service d'envoi d'e-mails
+Besoin réel : de l'e-mail transactionnel (déclenché par une action dans l'appli),
+              en petit volume (quelques dizaines par mois).
+              Maintenant, dans le lot initial :
+              - le lien de paiement au client (s14) — le besoin principal ;
+              - le devis au client, PDF en pièce jointe (s07).
+              Peut-être plus tard, hors du périmètre actuel :
+              - la facture au client, PDF en pièce jointe ;
+              - du marketing (raison du choix de Brevo, voir plus bas).
+              Pas de mot de passe oublié : il est fixé par le chef d'entreprise (s16).
+Choix : Brevo (ex-Sendinblue), via son API transactionnelle.
+        Contenu des e-mails : dépend de la stack choisie à /ztp-architect —
+        stack en React → React Email ; sinon → l'outil de gabarits d'e-mail
+        équivalent de la stack retenue (ou un simple gabarit HTML).
+        Derrière la prise remplaçable prévue en Architecture : les tests n'envoient
+        aucun vrai e-mail, et changer de service ne touche qu'un seul endroit.
+        Clé d'API dans l'environnement (.env.local), jamais dans un fichier suivi par Git.
+Raison : entreprise française, données hébergées dans l'UE (France et Allemagne
+         selon Brevo) ; offre gratuite (300 e-mails par jour) largement suffisante ;
+         permet d'ajouter du marketing plus tard sans changer d'outil.
+Options écartées :
+  - Scaleway TEM (tout à Paris, facturé à l'envoi, mais transactionnel seulement :
+    il faudrait un deuxième outil le jour où on fait du marketing)
+  - Mailjet (données dans l'UE, mais maison mère américaine, Sinch)
+  - Resend (très simple, mais sa doc indique que les données du compte restent
+    aux États-Unis : contraire à la contrainte d'hébergement du PRD)
+Risques à cadrer : authentifier le domaine d'envoi (SPF, DKIM : les réglages DNS qui
+                  prouvent que l'e-mail vient bien de l'entreprise) pour ne pas finir
+                  en spam ; le plafond de 300 par jour, à surveiller si le marketing
+                  arrive ; tarifs et conditions à revérifier sur brevo.com avant
+                  la mise en production.
