@@ -22,3 +22,40 @@ Options écartées :
     contraire à s01 AC5, s12 AC9, s16 AC8)
 Risques à cadrer : fuite entre entreprises, MCP qui recalcule un devis à sa façon,
                   module devis qui avale tout.
+
+## Authentification
+Choix : écrans — identifiant + mot de passe, puis une session gardée côté serveur,
+        en base, supprimable à tout moment.
+        MCP — jetons opaques (valeur au hasard), propres à un utilisateur, stockés
+        hachés en base, montrés une seule fois, révocables.
+        Un membre désactivé perd ses sessions et ses jetons dès sa requête suivante.
+        Mot de passe initial fixé par le chef d'entreprise, communiqué hors de l'ERP.
+Raison : la déconnexion, la révocation et la désactivation doivent couper l'accès
+         tout de suite (s01 AC5, s12 AC3 et AC9, s16 AC8) : il faut un état
+         côté serveur qu'on peut effacer.
+Options écartées :
+  - JWT sans état (impossible à couper avant expiration : contraire aux mêmes AC)
+  - fournisseur externe — Google, Microsoft, Auth0 (service tiers en plus,
+    hébergement en France à vérifier, coupure immédiate hors de notre main)
+  - invitation par e-mail (écartée par s16 : livrée avant l'envoi de mails)
+Justification complète : docs/decisions/001-authentification.md
+
+## Autorisation
+Choix : RBAC simple — les droits dépendent du rôle. Trois rôles : chef d'entreprise,
+        chargé d'affaire, secrétaire.
+        Une seule permission par rôle : l'administration (créer un membre, changer
+        un rôle, désactiver, régler taux horaire et TVA) est réservée au chef
+        d'entreprise. Tout le reste est ouvert aux trois rôles.
+        Toujours vérifié côté serveur, dans la couche commune, jamais par l'écran seul.
+        Cloisonnement par entreprise sur chaque lecture et chaque écriture, en plus du rôle.
+        Un jeton MCP porte les droits de son utilisateur, sans aucun outil d'administration.
+        Garde-fou : jamais zéro chef d'entreprise actif.
+Raison : le découpage dit qu'aucune action de bureau n'est restreinte par rôle,
+         sauf l'administration (s16) ; 3 rôles et une règle tiennent dans un RBAC.
+Options écartées :
+  - ACL, des droits posés sur chaque donnée (aucune story ne restreint une donnée
+    précise : trop lourd)
+  - ABAC, des règles qui combinent des attributs (surdimensionné pour une règle)
+Risques à cadrer : une route oubliée sans vérification de rôle ou d'entreprise,
+                  un rôle changé qui ne s'applique qu'à la prochaine connexion.
+Justification complète : docs/decisions/002-autorisation.md
