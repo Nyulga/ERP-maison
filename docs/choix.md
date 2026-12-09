@@ -59,3 +59,44 @@ Options écartées :
 Risques à cadrer : une route oubliée sans vérification de rôle ou d'entreprise,
                   un rôle changé qui ne s'applique qu'à la prochaine connexion.
 Justification complète : docs/decisions/002-autorisation.md
+
+## Base de données
+Choix : PostgreSQL, une base dédiée à l'instance de l'entreprise, hébergée en France,
+        idéalement en service géré par l'hébergeur (sauvegardes comprises).
+        Chaque table de données d'entreprise porte l'entreprise.
+Raison : données très liées (devis → lignes → produits → stock) ; besoin de
+         transactions « tout ou rien » (s13 AC6) ; sessions et jetons en base
+         (ADR 001) ; tient l'horizon SaaS sans changer de base.
+Options écartées :
+  - SQLite (un seul fichier : suffisant pour 4 utilisateurs, mais moins adapté à
+    l'horizon SaaS et sans sauvegarde gérée par l'hébergeur)
+  - MySQL / MariaDB (fonctionnerait, aucun avantage pour ce projet)
+  - MongoDB (données relationnelles : liens et transactions à refaire à la main)
+Risques à cadrer : offre PostgreSQL gérée en France à vérifier au choix de l'hébergeur.
+Justification complète : docs/decisions/003-base-de-donnees.md
+
+## ORM
+Choix : Drizzle (TypeScript) — l'outil qui fait parler le code à la base.
+        Schéma écrit en TypeScript, requêtes proches du SQL.
+        Le filtre par entreprise est posé une seule fois, dans la couche commune.
+Raison : peu de « magie », un agent et un relecteur voient le SQL qui part ;
+         les types vérifient les colonnes ; un seul langage avec le reste de l'app.
+Options écartées :
+  - Prisma (bonne alternative, plus lourd, son propre langage de schéma)
+  - SQL écrit à la main (aucune vérification de type, plus d'erreurs possibles)
+Prérequis : la stack choisie à /ztp-architect est en TypeScript.
+Justification complète : docs/decisions/003-base-de-donnees.md
+
+## Migrations
+Choix : fichiers SQL générés par drizzle-kit (generate), versionnés dans Git,
+        relus en revue, appliqués au déploiement (migrate).
+        Jamais de synchronisation directe (push) sur la base de production.
+        Une migration = un commit séparé dans la story (règle de la méthode).
+Raison : chaque changement de structure est lisible, relu et appliqué une seule
+         fois ; la même suite de migrations reconstruit une base de test vide.
+Options écartées :
+  - push direct du schéma (aucune trace, aucune relecture, risque de perte de données)
+  - modifications à la main sur la base (impossible à rejouer ni à relire)
+Risques à cadrer : une migration qui supprime une colonne ou des données ;
+                  le retour arrière d'une migration au déploiement.
+Justification complète : docs/decisions/003-base-de-donnees.md
