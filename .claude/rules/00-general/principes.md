@@ -6,7 +6,8 @@ paths:
 ---
 # Principes communs — s'appliquent à tout le code, à chaque tâche
 
-Cette règle complète les règles de zone (`core`, `ecrans`, `tests`…), qui précisent ce
+Cette règle complète les règles de zone (`core`, `ecrans`, `tests`…, listées dans
+`.claude/rules/RULES-INDEX.md`), qui précisent ce
 qu'elle impose dans leur couche. Les sources de vérité restent `docs/prd.md`, la story en
 cours (`docs/stories.md`), son plan `docs/plans/<id>.md` et les ADR `docs/decisions/`.
 Décision : ADR 010.

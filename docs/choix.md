@@ -135,7 +135,7 @@ Risques à cadrer : authentifier le domaine d'envoi (SPF, DKIM : les réglages D
 Justification complète : docs/decisions/004-envoi-e-mails.md
 
 ## Principes de code
-Choix : une règle commune à tout le code (`.claude/rules/principes.md`), adaptée de la
+Choix : une règle commune à tout le code (`.claude/rules/00-general/principes.md`), adaptée de la
         « Règle 00 » du PO : SOLID, limites chiffrées, anti-patterns, sobriété, nommage,
         commentaires en français.
         Limites : 250 lignes par fichier, 60 par fonction, 3 paramètres, complexité

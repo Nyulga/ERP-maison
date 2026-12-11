@@ -455,7 +455,7 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 ### Structure, stack, patterns, nommage
 
 Stack : TypeScript, Next.js 16 (App Router), Drizzle + PostgreSQL, Zod, Vitest,
-Playwright, Biome, dependency-cruiser, jscpd. Décisions : `docs/decisions/` (ADR 001 à 010),
+Playwright, Biome, dependency-cruiser, jscpd. Décisions : `docs/decisions/` (ADR 001 à 016),
 synthèse : `docs/architecture.md`.
 
 - **Structure** (ADR 008) : `src/app/` = écrans ; `src/modules/<domaine>/` = métier ;
@@ -524,12 +524,29 @@ synthèse : `docs/architecture.md`.
 
 ### Zone rules
 
+Rangées par couche ; `.claude/rules/RULES-INDEX.md` dit ce que couvre chaque règle, quand
+la lire, et l'état de chaque piste du cours AG-99. Conventions de flux, validation,
+erreurs, journal, cache et routes : ADR 015 ; sécurité, tests et qualité : ADR 016.
+
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| principes | `**/src/**`, `**/e2e/**`, `**/scripts/**` | .claude/rules/principes.md | SOLID, limites chiffrées (`pnpm verifier`), anti-patterns, sobriété, nommage, commentaires en français |
-| core | `**/src/core/**` | .claude/rules/core.md | couche commune : n'importe aucun module ; seul `lireEnvironnement()` lit l'environnement |
-| ecrans | `**/src/app/**` | .claude/rules/ecrans.md | pages et actions minces, appellent l'`index.ts` d'un module, textes en français |
-| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests.md | `.test.ts`, `.int.test.ts` sur vraie base, `e2e/*.spec.ts`, nom `AC<n> — …` |
+| principes | `**/src/**`, `**/e2e/**`, `**/scripts/**` | .claude/rules/00-general/principes.md | SOLID, limites chiffrées (`pnpm verifier`), anti-patterns, sobriété, nommage, commentaires en français |
+| ecrans | `**/src/app/**` | .claude/rules/01-ecrans/ecrans.md | pages et actions minces, appellent l'`index.ts` d'un module, textes en français |
+| flux-et-formulaires | `**/src/app/**` | .claude/rules/01-ecrans/flux-et-formulaires.md | lecture par la page serveur, écriture formulaire → action → service, routes HTTP MCP et paiement seulement, aucun cache, routes françaises au pluriel |
+| formulaires-accessibles | `**/src/app/**` | .claude/rules/01-ecrans/formulaires-accessibles.md | label relié, erreur reliée (`aria-describedby`) et annoncée, clavier, champs obligatoires marqués |
+| validation-et-erreurs | `**/src/modules/**` | .claude/rules/02-modules/validation-et-erreurs.md | Zod dans `<domaine>.validation.ts` appelé par le service, résultat `{ ok, valeur }` / `{ ok: false, erreur }` |
+| montants-et-dates | `**/src/modules/**`, `**/src/core/**` | .claude/rules/02-modules/montants-et-dates.md | centimes entiers, une seule fonction d'arrondi, unités explicites, UTC stocké / Europe/Paris affiché, horloge injectée |
+| base-et-performance | `**/src/modules/**`, `**/src/core/db/**` | .claude/rules/02-modules/base-et-performance.md | pas de N+1, listes paginées, index entreprise et clés étrangères, transaction, migration destructive en deux livraisons |
+| core | `**/src/core/**` | .claude/rules/03-core/core.md | couche commune : n'importe aucun module ; seul `lireEnvironnement()` lit l'environnement |
+| journal | `**/src/core/**` | .claude/rules/03-core/journal.md | journal maison `src/core/journal.ts`, JSON sur la console, rien de sensible, aucune dépendance |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/tests.md | `.test.ts`, `.int.test.ts` sur vraie base, `e2e/*.spec.ts`, nom `AC<n> — …` |
+| tests-par-couche | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/tests-par-couche.md | service avec faux repository en mémoire, repository en transaction annulée avec cas « autre entreprise », calculs en tableau de cas |
+| donnees-de-test | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/donnees-de-test.md | fabriques par domaine, aucune donnée aléatoire, horloge injectée, données fictives |
+| cloisonnement-et-roles | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | .claude/rules/securite/cloisonnement-et-roles.md | entreprise de la session, jamais de la saisie ; rôle vérifié côté serveur (ADR 002) |
+| entrees-et-sorties | `**/src/**` | .claude/rules/securite/entrees-et-sorties.md | Zod à chaque entrée, pas de SQL concaténé ni `dangerouslySetInnerHTML`, document client sans prix d'achat ni marge, erreurs sans détail interne |
+| secrets-et-donnees-sensibles | `**/src/**` | .claude/rules/securite/secrets-et-donnees-sensibles.md | `server-only`, pas de secret en `NEXT_PUBLIC_*`, ni secret ni donnée client vers le navigateur ou le journal |
+| sessions-et-jetons | `**/src/core/**`, `**/src/modules/**` | .claude/rules/securite/sessions-et-jetons.md | ADR 001 et 006 : argon2id, SHA-256, temps constant, cookie, session neuve, essais limités ; limité à `equipe/` dans les modules |
+| points-d-entree-externes | `**/src/app/**` | .claude/rules/securite/points-d-entree-externes.md | MCP et paiement : authentifier d'abord, idempotence, trace sans secret ; limité à `src/app/api/` |
 
 <!-- Les deux blocs ci-dessous sont écrits par `next dev` dans AGENTS.md. Les garder ici
      les fait survivre à install.sh, et `next dev` ne modifie plus AGENTS.md. -->

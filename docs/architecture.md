@@ -58,7 +58,7 @@ et dans les règles de zone `.claude/rules/`.
   tables. Vérifié par `pnpm boundaries`.
 - Un service reçoit son repository et ses adaptateurs en paramètre ; ils sont créés dans
   `src/assemblage/` (ADR 010).
-- Principes communs et limites chiffrées : `.claude/rules/principes.md`, vérifiés par
+- Principes communs et limites chiffrées : `.claude/rules/00-general/principes.md`, vérifiés par
   `pnpm verifier`.
 - Hooks git (Husky) : `pnpm verifier`, `pnpm typecheck` et gitleaks avant chaque commit,
   commitlint sur le message, `pnpm build` et `pnpm test` avant chaque push (ADR 011) ;
