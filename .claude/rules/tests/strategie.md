@@ -1,0 +1,84 @@
+# Stratégie de tests · ERP maison
+
+## Définition de fini
+
+Une story est finie quand :
+
+| Contrôle | Commande | Quand |
+|---|---|---|
+| Tests unitaires et d'intégration | `pnpm test` (`Test` du manifeste ; intégration : `docker compose up -d`) | à la fin de la story (`Full suite: execute-end`), et avant chaque push (hook) |
+| Typage | `pnpm typecheck` (`Typecheck` du manifeste) | à la fin de la story, et avant chaque commit (hook) |
+| Lint | `pnpm verifier` — Biome, frontières, duplication, désactivations. Pas de ligne `Lint` dans le bloc des commandes du manifeste : déclaré dans ses conventions (« Avant le commit ») | avant chaque commit (hook git) |
+| Build de production | `pnpm build` (`Build` du manifeste) | avant la livraison, si une route bouge (`Build stage: ship-if-route`) ; avant chaque push (hook) |
+| E2E de la story | `pnpm test:e2e <spec de la story>` (`E2E` du manifeste), base `erp_e2e` remise à zéro par `Sandbox reset` | rouge une fois avant le code, en mode tests (règle `tests.md`) ; vert avant la livraison (`E2E stage: ship`, `E2E scope: story`) |
+
+Et quand :
+- la revue ne laisse aucun défaut critique ouvert ;
+- l'écran a été regardé (contrôle visuel), avec ses captures ;
+- le test humain est fait pour toute story avec un écran (section « Test humain »).
+
+## Règles à protéger
+
+Une règle, un seul niveau. Au plus un scénario E2E par story. La matrice des rôles vit dans un
+seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
+
+| # | Règle | Si elle casse | Niveau | Fichier de test | État |
+|---|---|---|---|---|---|
+| 1 | Chaque requête est filtrée par l'entreprise de la session | fuite de données entre entreprises | Intégration, repository (un test par module) | `src/modules/equipe/equipe.repository.int.test.ts` (AC4), `src/modules/equipe/session-cloisonnee.repository.int.test.ts`, `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` (AC3, AC4) | existe ; à refaire dans chaque nouveau repository |
+| 2 | Sans session valide, refus côté serveur | accès sans être connecté | Intégration | `src/assemblage/session.int.test.ts` | existe |
+| 3 | La déconnexion tue la session | une session volée reste utilisable | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC5) | existe |
+| 4 | Mauvais mot de passe et e-mail inconnu donnent le même refus | on devine quels comptes existent | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC2) | existe |
+| 5 | 5 échecs en 15 min → verrou de 15 min, même pendant une rafale ; des échecs espacés de plus de 15 min ne s'additionnent pas (ADR 022) | attaque par essais répétés, ou identifiant verrouillé par des échecs anciens | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC7), `src/modules/equipe/equipe.connexion.test.ts` (F1), `src/modules/equipe/equipe.verrou.test.ts` (s17 AC1), `src/modules/equipe/fenetre-echecs.test.ts` (s18 AC3), `src/modules/equipe/compteur-echecs.repository.int.test.ts` (`poserVerrouSiAbsent`) | existe |
+| 6 | Le rang d'un essai est réservé de façon atomique, avec sa fenêtre : chaque essai écrit son instant, jamais de remise à 1 sous un verrou en cours | des essais simultanés ou espacés contournent le verrou | Intégration | `src/modules/equipe/compteur-echecs.repository.int.test.ts`, `src/modules/equipe/purge.repository.int.test.ts` (`reserverEssai — …`) | existe |
+| 6 bis | Une connexion réussie purge les sessions expirées de l'entreprise du membre (jamais d'une autre) et les tentatives périmées (jamais un verrou en cours) | tables sans limite, ou fuite entre entreprises, ou verrou effacé | Intégration | `src/modules/equipe/purge.repository.int.test.ts` (s18 AC1, AC2) | existe |
+| 7 | Installation une seule fois, avec les réglages par défaut | deux entreprises, ou un mauvais taux | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC6) | existe |
+| 8 | Un client sans nom ou sans e-mail est refusé | devis impossible à envoyer | Unitaire, service | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` (AC2) | existe |
+| 9 | E-mail client unique par entreprise | devis envoyé au mauvais client | Intégration | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | existe |
+| 10 | Normalisation sans casse ni accents | client introuvable | Unitaire, tableau de cas | `src/core/recherche.test.ts` | existe |
+| 11 | Les listes sont paginées | lenteur avec beaucoup de clients | Intégration | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | existe |
+| 12 | Boucle « se connecter → accueil » | plus personne ne peut entrer | E2E, 1 scénario | `e2e/connexion.spec.ts` | existe |
+| 13 | Boucle « créer un client → le voir dans la liste » | CRUD de référence cassé | E2E, 1 scénario | `e2e/clients.spec.ts` | existe |
+| 14 | Calculs du devis : totaux, TVA, marge, arrondi unique | devis faux, argent perdu | Unitaire, tableau de cas | s06 | à écrire |
+| 15 | Prix figés : modifier un ouvrage ou un produit ne change pas un devis existant | un devis envoyé change tout seul | Intégration | s06 | à écrire |
+| 16 | Le PDF client n'a ni prix d'achat ni marge | faute commerciale grave | Unitaire, vue client du devis | s07 | à écrire |
+| 17 | Un échec d'envoi laisse le devis en brouillon | devis « envoyé » jamais reçu | Unitaire, service avec faux e-mail | s07 | à écrire |
+| 18 | États du devis : brouillon → envoyé → accepté/refusé → payé, et les transitions interdites (y compris pour l'agent) | lien de paiement sur un brouillon, devis envoyé modifié | Unitaire, un seul tableau de transitions | s08, s13, s14, s15 | à écrire |
+| 19 | Le stock est la somme des mouvements ; une sortie au-delà du disponible est refusée | stock négatif, matériel fantôme | Intégration (accès simultanés) | s09 | à écrire |
+| 20 | La confrontation au stock ne change aucun montant | devis modifié en douce | Unitaire | s10 | à écrire |
+| 21 | L'import CSV n'écrase jamais un prix de vente ; un fichier illisible ne change rien | catalogue abîmé | Intégration (transaction) | s11 | à écrire |
+| 22 | Matrice des rôles : administration réservée au chef, aucun outil d'administration par le MCP | un salarié se donne les droits | Unitaire, un seul test de politique d'accès | s16, s12 | à écrire |
+| 23 | Jamais zéro chef d'entreprise actif | entreprise bloquée sans issue | Unitaire, service | s16 | à écrire |
+| 24 | Désactiver un membre coupe sa session et ses jetons | un ancien salarié garde l'accès | Intégration | s16, s12 | à écrire |
+| 25 | Jeton MCP inconnu ou révoqué refusé, cloisonné par entreprise | porte ouverte sur toutes les données | Intégration | s12 | à écrire |
+| 26 | Une écriture MCP refusée ne laisse aucune donnée partielle | données à moitié créées | Intégration | s13 | à écrire |
+| 27 | Lien de paiement = total TTC exact du devis | mauvais montant encaissé | Unitaire | s14 | à écrire |
+| 28 | Notification de paiement : signature vérifiée, traitée une seule fois | faux paiement, double encaissement | Intégration | s15 | à écrire |
+| 29 | Rendu de chaque écran | gêne visuelle, écran cassé | Contrôle visuel | — | à chaque story avec écran |
+
+## Ce qu'on ne teste pas, et pourquoi
+
+- Rendu des pages et des composants : pas de test unitaire (règle `adapters.md`) ;
+  couvert par l'E2E de la story et le contrôle visuel.
+- Formatage des euros et des pourcentages (`src/app/affichage.ts`) : couvert par
+  `e2e/connexion.spec.ts` (65,00 €, 20 %).
+- Le journal (`src/core/journal.ts`) : risque faible, aucune règle métier.
+- Les vrais envois (Brevo, prestataire de paiement) : jamais en test ; un faux adaptateur
+  les remplace (prise remplaçable, `docs/choix.md`).
+- Firefox et Safari : Chromium seulement (`E2E targets: chromium`), postes de bureau.
+
+## Données de test
+
+- Base de test : PostgreSQL 18 en local (`docker compose up -d`) ; `erp_test` pour
+  l'intégration, chaque test dans une transaction annulée ; `erp_e2e` pour l'E2E. Jamais une
+  base distante.
+- Réinitialisation : `pnpm exec tsx scripts/reinitialiser-base-e2e.ts` (`Sandbox reset`,
+  refuse toute autre base que `erp_e2e`).
+- Comptes de test : `COMPTE_E2E` (`e2e/compte-e2e.ts`), installé une seule fois par
+  `e2e/installation.setup.ts` ; fabriques fictives de chaque module
+  (`src/modules/<domaine>/test/fabriques.ts`, domaine `example.com`).
+
+## Test humain
+
+- Avant de livrer une story avec un écran : faire le parcours soi-même (créer, se tromper,
+  corriger) et relire les textes affichés.
+- À partir de s07 : relire un vrai PDF de devis avant chaque livraison qui le touche.

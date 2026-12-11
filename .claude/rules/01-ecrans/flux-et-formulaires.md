@@ -16,4 +16,4 @@ paths:
 - **Routes en français, au pluriel** : `/clients`, `/clients/[id]`, `/chantiers`,
   `/devis/[id]`, `/catalogue`, `/equipe`, `/reglages` ; les routes techniques sous `/api/`.
 
-Anchor: docs/decisions/015-conventions-de-code.md (ancre de code posée par s02)
+Anchor: src/app/clients/page.tsx, src/app/clients/actions.ts

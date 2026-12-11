@@ -46,6 +46,11 @@ tourner si `DATABASE_URL` ne désigne pas `erp_e2e`.
    `Sandbox reset` dans `AGENTS.local.md`.
 4. `DATABASE_URL=postgres://erp:erp@localhost:5432/erp_e2e PORT=3001 pnpm test:e2e e2e/connexion.spec.ts`
 
+Note (chore e2e-installation-unique) : ce spec figé a été repris après sa livraison. Il
+n'installe plus l'entreprise : le projet `setup` de Playwright (`e2e/installation.setup.ts`)
+l'installe une fois pour toute la suite, avec le compte de `e2e/compte-e2e.ts`. Une seule
+séquence (reset, puis `pnpm test:e2e`, filtré ou non) ; les assertions sont inchangées.
+
 Rejouable : l'étape 3 précède chaque passage.
 
 ## Frozen files

@@ -1,0 +1,174 @@
+// Tests du repository `clients-chantiers` sur la vraie base de test (`DATABASE_URL_TEST`,
+// `docker compose up -d`), chaque test dans une transaction annulée, avec deux entreprises
+// installées par le repository `equipe` : modification sans doublon et cloisonnée (AC3),
+// recherche sans casse ni accents, cloisonnée (AC4) ; puis deux tests de couche décidés
+// par le PO : e-mail unique par entreprise, liste paginée par 50 et triée par nom.
+import { afterAll, expect, it, vi } from "vitest";
+import { creerBase, type Transaction } from "@/core/db/client";
+import { dansUneTransactionAnnulee } from "@/core/db/test/transaction-annulee";
+import { lireEnvironnement } from "@/core/env";
+import { creerRepositoryEquipe } from "@/modules/equipe";
+import { creerRepositoryClients } from "./clients-chantiers.repository";
+import { creerServiceClients } from "./clients-chantiers.service";
+import type { PageDeClients } from "./clients-chantiers.types";
+import { unClient, unContexte, uneSaisieClient } from "./test/fabriques";
+
+vi.mock("server-only", () => ({}));
+
+const { db, fermer } = creerBase(lireEnvironnement().DATABASE_URL);
+afterAll(fermer);
+
+const TOUS = { q: "", page: 1 };
+
+/** Installe une entreprise fictive et renvoie son identifiant. */
+async function installerEntreprise(tx: Transaction, nom: string) {
+  const { entrepriseId } = await creerRepositoryEquipe(tx).installer({
+    entreprise: { nom },
+    reglages: { tauxHoraireCentimes: 6500, tauxTvaPointsBase: 2000 },
+    chef: {
+      nom: `Chef ${nom}`,
+      email: `chef-${nom.toLowerCase().replace(/\W+/g, "-")}@example.com`,
+      role: "chef_entreprise",
+      empreinteMotDePasse: "empreinte-fictive",
+    },
+  });
+  return entrepriseId;
+}
+
+const noms = (page: PageDeClients) => page.clients.map(({ nom }) => nom);
+
+it("AC3 — modifier met à jour la fiche sans doublon, jamais celle d'une autre entreprise", async () => {
+  await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryClients(tx);
+    const a = await installerEntreprise(tx, "Studio A Démo");
+    const b = await installerEntreprise(tx, "Studio B Démo");
+    const cree = await repository.creer(a, unClient({ nom: "Atelier Démo" }));
+    const id = cree.ok ? cree.client.id : "";
+    // E-mails tous distincts : aucun refus pour doublon ne peut masquer la clause
+    // d'entreprise testée plus bas.
+    await repository.creer(
+      b,
+      unClient({ nom: "Témoin B Démo", email: "temoin-b@example.com" }),
+    );
+
+    const modification = await repository.modifier(
+      a,
+      id,
+      unClient({ nom: "Atelier Rénové Démo", ville: "Villeurbanne" }),
+    );
+
+    expect(modification.ok).toBe(true);
+    // Une seule fiche, la même, mise à jour : aucune seconde ligne.
+    expect((await repository.lister(a, TOUS)).clients).toEqual([
+      expect.objectContaining({
+        id,
+        nom: "Atelier Rénové Démo",
+        ville: "Villeurbanne",
+      }),
+    ]);
+    // Le nom de recherche suit le nouveau nom.
+    expect(noms(await repository.lister(a, { q: "renove", page: 1 }))).toEqual([
+      "Atelier Rénové Démo",
+    ]);
+
+    // Une autre entreprise ne modifie ni ne lit la fiche de A par son identifiant.
+    const intrusion = await repository.modifier(
+      b,
+      id,
+      unClient({ nom: "Intrusion Démo", email: "intrusion@example.com" }),
+    );
+    expect(intrusion.ok).toBe(false);
+    expect(await repository.lire(a, id)).toMatchObject({
+      nom: "Atelier Rénové Démo",
+    });
+    expect(await repository.lire(b, id)).toBeNull();
+    expect(noms(await repository.lister(b, TOUS))).toEqual(["Témoin B Démo"]);
+  });
+});
+
+it("AC4 — la recherche par nom ignore casse et accents et ne voit que mon entreprise", async () => {
+  await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryClients(tx);
+    const a = await installerEntreprise(tx, "Studio A Démo");
+    const b = await installerEntreprise(tx, "Studio B Démo");
+    const clientsDeA = [
+      ["Paul Benoit Démo", "paul@example.com"],
+      ["Claire Petit Démo", "claire@example.com"],
+      ["Benoît Martin Démo", "benoit@example.com"],
+    ];
+    for (const [nom, email] of clientsDeA) {
+      await repository.creer(a, unClient({ nom, email }));
+    }
+    await repository.creer(b, unClient({ nom: "Benoît Leroy Démo" }));
+
+    const attendus = ["Benoît Martin Démo", "Paul Benoit Démo"];
+    expect(noms(await repository.lister(a, { q: "benoit", page: 1 }))).toEqual(
+      attendus,
+    );
+    expect(noms(await repository.lister(a, { q: "BENOÎT", page: 1 }))).toEqual(
+      attendus,
+    );
+    // `%` et `_` sont cherchés tels quels, jamais lus comme des jokers.
+    expect(noms(await repository.lister(a, { q: "%", page: 1 }))).toEqual([]);
+    expect(noms(await repository.lister(a, { q: "_", page: 1 }))).toEqual([]);
+    // Témoin : B trouve bien son propre client par la même recherche.
+    expect(noms(await repository.lister(b, { q: "benoit", page: 1 }))).toEqual([
+      "Benoît Leroy Démo",
+    ]);
+  });
+});
+
+it("e-mail en double refusé dans la même entreprise, permis dans une autre", async () => {
+  await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryClients(tx);
+    const service = creerServiceClients({ repository });
+    const a = await installerEntreprise(tx, "Studio A Démo");
+    const b = await installerEntreprise(tx, "Studio B Démo");
+    const saisie = uneSaisieClient({ email: "contact@example.com" });
+
+    const premier = await service.creerClient(unContexte(a), saisie);
+    const autreEntreprise = await service.creerClient(unContexte(b), saisie);
+    const doublon = await service.creerClient(
+      unContexte(a),
+      uneSaisieClient({ nom: "Autre Démo", email: "Contact@Example.com" }),
+    );
+
+    expect(premier.ok).toBe(true);
+    expect(autreEntreprise.ok).toBe(true);
+    expect(doublon).toMatchObject({
+      ok: false,
+      erreur: { champs: { email: "Un client utilise déjà cet e-mail." } },
+    });
+    expect((await repository.lister(a, TOUS)).clients).toHaveLength(1);
+    expect((await repository.lister(b, TOUS)).clients).toHaveLength(1);
+  });
+});
+
+it("la liste est paginée par 50, triée par nom", async () => {
+  await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryClients(tx);
+    const a = await installerEntreprise(tx, "Studio A Démo");
+    const numeros = Array.from({ length: 51 }, (_, i) =>
+      String(51 - i).padStart(2, "0"),
+    );
+    // Créés du dernier au premier : l'ordre de la liste vient du tri, pas de l'insertion.
+    for (const numero of numeros) {
+      await repository.creer(
+        a,
+        unClient({
+          nom: `Client ${numero} Démo`,
+          email: `client-${numero}@example.com`,
+        }),
+      );
+    }
+    const attendus = [...numeros].reverse().map((n) => `Client ${n} Démo`);
+
+    const premiere = await repository.lister(a, { q: "", page: 1 });
+    const seconde = await repository.lister(a, { q: "", page: 2 });
+
+    expect(noms(premiere)).toEqual(attendus.slice(0, 50));
+    expect(premiere).toMatchObject({ page: 1, suivante: true });
+    expect(noms(seconde)).toEqual(["Client 51 Démo"]);
+    expect(seconde).toMatchObject({ page: 2, suivante: false });
+  });
+});

@@ -5,7 +5,8 @@ fichier de ses chemins est lu ; **avant d'écrire dans une couche, lire ses règ
 tableau « Zone rules » d'`AGENTS.local.md` (mêmes chemins) reste l'index de la méthode,
 celui que lit Codex. Pas de dossier `04-adapters/` : aucun code ni aucune règle propre aux
 adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s02
-(clients)**, après s01 ; il posera les ancres de code des règles ADR 015 et 016.
+(clients)** — `src/modules/clients-chantiers/` et `src/app/clients/` — ancre des règles
+ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 
 | Règle | Couvre | Chemins | Quand la lire |
 |---|---|---|---|
@@ -18,8 +19,13 @@ adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s
 | `02-modules/base-et-performance.md` | pas de N+1, pagination, index, transaction, migration en deux temps | `**/src/modules/**`, `**/src/core/db/**` | avant d'écrire un repository, une table ou une migration |
 | `03-core/core.md` | couche commune, environnement, connexion sans instance | `**/src/core/**` | avant de toucher `src/core/` |
 | `03-core/journal.md` | journal maison en JSON, rien de sensible | `**/src/core/**` | avant d'écrire ou d'appeler le journal |
+| `tests/strategie.md` | définition de fini (commandes), règles à protéger et leur niveau de test, ce qu'on ne teste pas | toujours chargée | avant de planifier ou d'écrire un test |
 | `tests/tests.md` | où vit chaque test, comment le lancer | `**/src/**/*.test.ts`, `**/e2e/**` | avant d'écrire ou de lancer un test |
-| `tests/tests-par-couche.md` | forme du test par couche : faux repository, transaction annulée, tableau de cas, e2e | `**/src/**/*.test.ts`, `**/e2e/**` | avant d'écrire un test |
+| `tests/autorisation.md` | la session et la matrice des rôles | `**/src/assemblage/session*.test.ts`, `**/src/modules/**/politique*.test.ts` | avant d'écrire un test de cette couche |
+| `tests/services.md` | faux repository, tableau de cas | `**/src/modules/**/*.test.ts`, `**/src/core/**/*.test.ts` | avant d'écrire un test de cette couche |
+| `tests/donnees.md` | transaction annulée, cas « autre entreprise » | `**/*.int.test.ts`, `**/src/core/db/test/**` | avant d'écrire un test de cette couche |
+| `tests/adapters.md` | action, route, composant | `**/src/app/**/*.test.ts`, `**/src/adapters/**/*.test.ts` | avant d'écrire un test de cette couche |
+| `tests/e2e.md` | parcours de bout en bout | `**/e2e/**` | avant d'écrire un test de cette couche |
 | `tests/donnees-de-test.md` | fabriques par domaine, pas d'aléatoire, horloge injectée, données fictives | `**/src/**/*.test.ts`, `**/e2e/**` | avant de créer des données de test |
 | `securite/cloisonnement-et-roles.md` | entreprise de la session, rôle vérifié côté serveur | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | avant toute lecture, écriture, action ou route |
 | `securite/entrees-et-sorties.md` | Zod à chaque entrée, pas de SQL concaténé ni de HTML brut, document client sans marge, erreurs muettes | `**/src/**` | avant d'écrire une entrée, une requête ou un document client |
@@ -44,7 +50,7 @@ adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s
 | Qualité | validation | couverte — `validation-et-erreurs` |
 | Qualité | erreurs | couverte — `validation-et-erreurs`, `flux-et-formulaires` |
 | Qualité | logger | couverte — `journal` |
-| Qualité | tests par couche | couverte — `tests`, `tests-par-couche`, `donnees-de-test` |
+| Qualité | tests par couche | couverte — `tests`, `autorisation`, `services`, `donnees`, `adapters`, `e2e`, `donnees-de-test` |
 | Qualité | cache | couverte — `flux-et-formulaires` (aucun cache) |
 | Qualité | traductions | non concerné — produit en français seulement |
 | Patterns | repository | couverte — ancre `src/modules/equipe/equipe.repository.ts` (s01, ADR 008) |

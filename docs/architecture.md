@@ -33,12 +33,14 @@ src/
   app/                  porte « écrans » : pages et actions serveur, minces
   modules/<domaine>/    equipe, clients-chantiers, catalogue-stock, ouvrages, devis,
                         paiement — créés par la première story qui en a besoin
-  core/                 couche commune : env.ts, db/ (client),
-                        horloge.ts, journal.ts, crypto/ (argon2id, jeton, SHA-256)
+  core/                 couche commune : env.ts, db/ (client, table entreprises),
+                        resultat.ts (résultat typé), recherche.ts (sans casse ni
+                        accents), horloge.ts, journal.ts, crypto/ (argon2id, jeton,
+                        SHA-256)
   adapters/             prises remplaçables : e-mail (s07), paiement (s14)
   assemblage/           création et assemblage des dépendances : base.ts (connexion
                         unique), schema.ts (schéma agrégé pour drizzle-kit),
-                        equipe.ts (service equipe), session.ts
+                        equipe.ts, clients-chantiers.ts (services), session.ts
                         (exigerSession, cookie) ; importé seulement par app/ et les tests
 scripts/                installer.ts (installation de l'entreprise),
                         reinitialiser-base-e2e.ts (base erp_e2e), contrôles
@@ -77,7 +79,9 @@ et dans les règles de zone `.claude/rules/`.
 Le modèle naît story par story ; chaque table de données d'entreprise porte l'entreprise
 (PRD, ADR 003).
 
-Tables posées par s01 (`src/modules/equipe/equipe.schema.ts`, ADR 018) :
+Tables posées par s01 (`src/modules/equipe/equipe.schema.ts`, ADR 018) ; `entreprises`,
+unité du cloisonnement, vit depuis s02 dans `src/core/db/entreprises.schema.ts` (ADR 019),
+seul le module `equipe` l'écrit :
 
 | Table | Contenu | Clés |
 |---|---|---|
@@ -85,7 +89,13 @@ Tables posées par s01 (`src/modules/equipe/equipe.schema.ts`, ADR 018) :
 | `reglages` | taux horaire en centimes HT, TVA en points de base | `entreprise_id` (1-1) |
 | `membres` | e-mail (minuscules, unique sur l'instance), nom, rôle (3), empreinte argon2id, actif | `id`, index sur `entreprise_id` |
 | `sessions` | empreinte SHA-256 du jeton, membre, entreprise, expiration (8 h glissantes) | `empreinte`, index sur `membre_id` et `entreprise_id` |
-| `tentatives_connexion` | e-mail normalisé, échecs, verrouillé jusqu'à (AC7) | `email`, sans clé étrangère |
+| `tentatives_connexion` | e-mail normalisé, échecs, verrouillé jusqu'à (AC7), dernier essai (fenêtre de 15 min, purge à la connexion, ADR 022) | `email`, sans clé étrangère |
+
+Table posée par s02 (`src/modules/clients-chantiers/clients-chantiers.schema.ts`) :
+
+| Table | Contenu | Clés |
+|---|---|---|
+| `clients` | nom, `nom_recherche` (minuscules, sans accents, ADR 020), e-mail (minuscules), téléphone, rue, code postal, ville | `id`, `entreprise_id` (cascade), index sur `entreprise_id`, unique `(entreprise_id, email)`, index `(entreprise_id, nom_recherche)` |
 
 **Installation** : `pnpm exec tsx scripts/installer.ts` crée l'entreprise, ses réglages
 par défaut (65 € HT de l'heure, TVA 20 %) et le chef d'entreprise, à partir des variables

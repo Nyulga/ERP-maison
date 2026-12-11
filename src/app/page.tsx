@@ -1,5 +1,7 @@
 // Accueil (s01 AC1, AC6) : réservé à une session valide, relue en base à chaque requête ;
-// affiche le membre, son entreprise et ses réglages. Sans style jusqu'au cours DS-06.
+// affiche le membre, son entreprise et ses réglages, et mène à la liste des clients (s02).
+// Sans style jusqu'au cours DS-06.
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { serviceEquipe } from "@/assemblage/equipe";
 import { exigerSession } from "@/assemblage/session";
@@ -24,6 +26,11 @@ export default async function Accueil() {
         {" — "}
         <span data-testid="membre-role">{libelleDuRole(membre.role)}</span>
       </p>
+      <nav aria-label="Menu principal">
+        <Link href="/clients" data-testid="lien-clients">
+          Clients
+        </Link>
+      </nav>
       <h2>Réglages</h2>
       <dl>
         <dt>Taux horaire HT</dt>

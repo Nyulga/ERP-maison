@@ -14,6 +14,7 @@ paths:
   fictifs.
 - Chaque test crée les données qu'il lit ; il ne dépend ni de l'ordre des tests ni de
   données laissées par un autre.
-- L'emplacement des fabriques est fixé par s02.
+- Les fabriques d'un domaine vivent dans `src/modules/<domaine>/test/fabriques.ts`, à côté
+  de son faux repository (`test/faux-repository.ts`).
 
-Anchor: docs/decisions/016-regles-securite-tests-qualite.md (ancre de code posée par s02)
+Anchor: src/modules/clients-chantiers/test/fabriques.ts
