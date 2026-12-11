@@ -55,6 +55,16 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | 28 | Notification de paiement : signature vérifiée, traitée une seule fois | faux paiement, double encaissement | Intégration | s15 | à écrire |
 | 29 | Rendu de chaque écran | gêne visuelle, écran cassé | Contrôle visuel | — | à chaque story avec écran |
 
+## Contrôles par neutralisation (leçon ST-06)
+
+| Date | Règle neutralisée | Changement | Fichier lancé | Rouges | Restauré |
+|---|---|---|---|---|---|
+| 2026-12-11 | 8 — un client sans nom est refusé | `.min(1` → `.min(0` dans `src/modules/clients-chantiers/clients-chantiers.validation.ts:18`, par le PO | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` | 1 (AC2, `:35`) | oui, `git diff` vide, test repassé au vert |
+
+Grille « tests qui mentent » passée le même jour sur les 14 fichiers : aucun test ne ment sur une
+règle de ce tableau. Point faible noté : `e2e/accueil.spec.ts` vérifie en réalité la page de
+connexion (redirection sans session), pas l'accueil.
+
 ## Ce qu'on ne teste pas, et pourquoi
 
 - Rendu des pages et des composants : pas de test unitaire (règle `adapters.md`) ;
