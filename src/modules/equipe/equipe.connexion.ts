@@ -134,9 +134,11 @@ export async function seConnecter(
   const maintenant = horloge.maintenant();
   const essai = await repository.reserverEssai(email, maintenant);
   if (estRefuseSansVerifier(essai, maintenant)) {
-    // Au-delà du 5e rang sans verrou, l'essai du 5e rang s'est interrompu avant d'écrire
-    // le sien : ce refus le pose, sinon rien ne remettrait le compteur à zéro et
-    // l'identifiant serait refusé pour toujours (s17, ADR 021).
+    // Au-delà du 5e rang et sans verrou, deux cas réels : une rafale en cours, dont le 5e
+    // essai n'a pas encore écrit le sien, ou un 5e essai interrompu qui ne l'écrira jamais.
+    // Ce refus pose le verrou dans les deux cas, sans jamais remplacer un verrou existant :
+    // dans le second, rien d'autre ne remettrait le compteur à zéro et l'identifiant serait
+    // refusé pour toujours (s17, ADR 021).
     if (essai.verrouilleJusqua == null) {
       await verrouiller(repository, email, maintenant);
     }

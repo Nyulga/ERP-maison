@@ -24,11 +24,11 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 
 | # | Règle | Si elle casse | Niveau | Fichier de test | État |
 |---|---|---|---|---|---|
-| 1 | Chaque requête est filtrée par l'entreprise de la session | fuite de données entre entreprises | Intégration, repository (un test par module) | `src/modules/equipe/equipe.repository.int.test.ts` (AC4), `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` (AC3, AC4) | existe ; à refaire dans chaque nouveau repository |
+| 1 | Chaque requête est filtrée par l'entreprise de la session | fuite de données entre entreprises | Intégration, repository (un test par module) | `src/modules/equipe/equipe.repository.int.test.ts` (AC4), `src/modules/equipe/session-cloisonnee.repository.int.test.ts`, `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` (AC3, AC4) | existe ; à refaire dans chaque nouveau repository |
 | 2 | Sans session valide, refus côté serveur | accès sans être connecté | Intégration | `src/assemblage/session.int.test.ts` | existe |
 | 3 | La déconnexion tue la session | une session volée reste utilisable | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC5) | existe |
 | 4 | Mauvais mot de passe et e-mail inconnu donnent le même refus | on devine quels comptes existent | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC2) | existe |
-| 5 | 5 échecs → verrou de 15 min, même pendant une rafale | attaque par essais répétés | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC7), `src/modules/equipe/equipe.connexion.test.ts` (F1) | existe |
+| 5 | 5 échecs → verrou de 15 min, même pendant une rafale | attaque par essais répétés | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC7), `src/modules/equipe/equipe.connexion.test.ts` (F1), `src/modules/equipe/equipe.verrou.test.ts` (s17 AC1), `src/modules/equipe/compteur-echecs.repository.int.test.ts` (`poserVerrouSiAbsent`) | existe |
 | 6 | Le rang d'un essai est réservé de façon atomique | des essais simultanés contournent le verrou | Intégration | `src/modules/equipe/compteur-echecs.repository.int.test.ts` | existe |
 | 7 | Installation une seule fois, avec les réglages par défaut | deux entreprises, ou un mauvais taux | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC6) | existe |
 | 8 | Un client sans nom ou sans e-mail est refusé | devis impossible à envoyer | Unitaire, service | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` (AC2) | existe |
