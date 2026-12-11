@@ -81,8 +81,12 @@ export type EntrepriseAvecReglages = { nom: string; reglages: Reglages };
 /** Accès aux données dont le service `equipe` a besoin. */
 export interface RepositoryEquipe {
   trouverMembreParEmail(email: string): Promise<MembreAuthentifiable | null>;
-  lireTentatives(email: string): Promise<TentativesConnexion | null>;
-  enregistrerTentatives(tentatives: TentativesConnexion): Promise<void>;
+  /**
+   * Pose le verrou de cet identifiant jusqu'à `verrouilleJusqua`, **seulement s'il n'en a
+   * aucun** : un verrou existant n'est jamais remplacé, donc jamais prolongé (s17).
+   * Sans ligne de tentatives, rien n'est écrit. La durée reste au service.
+   */
+  poserVerrouSiAbsent(email: string, verrouilleJusqua: Date): Promise<void>;
   /**
    * Réserve, en une seule opération atomique, le rang de cet essai de connexion **avant**
    * toute vérification du mot de passe (revue F1) : des essais simultanés reçoivent chacun

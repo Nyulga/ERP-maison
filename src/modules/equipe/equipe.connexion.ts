@@ -1,7 +1,8 @@
-// Connexion d'un membre (s01 AC1, AC2, AC7) : réservation atomique du rang de l'essai par
-// e-mail normalisé, verrouillage, vérification du mot de passe, ouverture d'une session
+// Connexion d'un membre (s01 AC1, AC2, AC7 ; s17) : réservation atomique du rang de l'essai
+// par e-mail normalisé, verrouillage, vérification du mot de passe, ouverture d'une session
 // neuve. Toujours le même refus, que l'e-mail existe ou non, verrouillé ou non (règle
-// `sessions-et-jetons`).
+// `sessions-et-jetons`). Le verrou est posé par une écriture conditionnelle qui ne
+// remplace jamais un verrou existant (ADR 021).
 import "server-only";
 import { empreinteDuJeton, genererJeton } from "@/core/crypto/jeton";
 import {
@@ -17,6 +18,7 @@ import type {
   DependancesEquipe,
   EssaiReserve,
   MembreAuthentifiable,
+  RepositoryEquipe,
   SessionOuverte,
 } from "./equipe.types";
 import { schemaConnexion } from "./equipe.validation";
@@ -47,7 +49,7 @@ const echec = (): Resultat<SessionOuverte> => ({
  * Un essai est refusé sans vérifier le mot de passe quand l'identifiant est verrouillé, ou
  * quand il arrive au-delà du 5e dans la fenêtre : dans une rafale simultanée, les essais
  * suivants n'atteignent jamais argon2, même avec le bon mot de passe (revue F1, décision
- * du PO du 2026-12-11).
+ * du PO du 2026-12-11, ADR 021).
  */
 const estRefuseSansVerifier = (essai: EssaiReserve, maintenant: Date) =>
   (essai.verrouilleJusqua != null &&
@@ -75,8 +77,22 @@ async function authentifier(
 }
 
 /**
- * Un échec vérifié au 5e rang verrouille l'identifiant 15 minutes. Les essais refusés sans
- * vérification ne passent pas ici : un verrou en cours n'est donc jamais prolongé.
+ * Verrouille l'identifiant 15 minutes à partir de `depuis`, seulement s'il n'a aucun verrou :
+ * l'écriture conditionnelle du repository ne remplace jamais un verrou existant, donc ne le
+ * prolonge jamais (s01 AC7, ADR 021).
+ */
+async function verrouiller(
+  repository: RepositoryEquipe,
+  email: string,
+  depuis: Date,
+): Promise<void> {
+  const verrouilleJusqua = new Date(depuis.getTime() + DUREE_VERROU_MS);
+  await repository.poserVerrouSiAbsent(email, verrouilleJusqua);
+}
+
+/**
+ * Un échec vérifié au 5e rang verrouille l'identifiant. Si un essai plus rapide, refusé
+ * au-delà du 5e rang, a déjà posé le verrou, celui-ci reste tel quel.
  */
 async function verrouillerSiDernierEssai(
   { repository, horloge }: DependancesEquipe,
@@ -84,14 +100,7 @@ async function verrouillerSiDernierEssai(
   essai: EssaiReserve,
 ): Promise<void> {
   if (essai.rang < ECHECS_AVANT_VERROU) return;
-  const verrouilleJusqua = new Date(
-    horloge.maintenant().getTime() + DUREE_VERROU_MS,
-  );
-  await repository.enregistrerTentatives({
-    email,
-    echecs: essai.rang,
-    verrouilleJusqua,
-  });
+  await verrouiller(repository, email, horloge.maintenant());
 }
 
 /** Une session neuve à chaque connexion, jamais la reprise d'une ancienne. */
@@ -124,7 +133,15 @@ export async function seConnecter(
   // jamais tous le contrôle (revue F1).
   const maintenant = horloge.maintenant();
   const essai = await repository.reserverEssai(email, maintenant);
-  if (estRefuseSansVerifier(essai, maintenant)) return echec();
+  if (estRefuseSansVerifier(essai, maintenant)) {
+    // Au-delà du 5e rang sans verrou, l'essai du 5e rang s'est interrompu avant d'écrire
+    // le sien : ce refus le pose, sinon rien ne remettrait le compteur à zéro et
+    // l'identifiant serait refusé pour toujours (s17, ADR 021).
+    if (essai.verrouilleJusqua == null) {
+      await verrouiller(repository, email, maintenant);
+    }
+    return echec();
+  }
 
   const membre = await repository.trouverMembreParEmail(email);
   const authentifie = await authentifier(membre, motDePasse);

@@ -3,7 +3,7 @@
 // Toute lecture de données d'entreprise est filtrée par l'entreprise reçue de la session ;
 // seule la recherche du membre par e-mail, à la connexion, précède toute session.
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Base, Transaction } from "@/core/db/client";
 import { entreprises } from "@/core/db/entreprises.schema";
 import {
@@ -20,7 +20,6 @@ import type {
   NouvelleInstallation,
   RepositoryEquipe,
   SessionEnregistree,
-  TentativesConnexion,
 } from "./equipe.types";
 
 /** La base de l'application, ou une transaction ouverte sur elle. */
@@ -40,28 +39,6 @@ async function trouverMembreParEmail(
     .from(membres)
     .where(eq(membres.email, email));
   return membre ?? null;
-}
-
-async function lireTentatives(
-  db: ExecuteurEquipe,
-  email: string,
-): Promise<TentativesConnexion | null> {
-  const [tentatives] = await db
-    .select()
-    .from(tentativesConnexion)
-    .where(eq(tentativesConnexion.email, email));
-  return tentatives ?? null;
-}
-
-async function enregistrerTentatives(
-  db: ExecuteurEquipe,
-  tentatives: TentativesConnexion,
-): Promise<void> {
-  const { echecs, verrouilleJusqua } = tentatives;
-  await db.insert(tentativesConnexion).values(tentatives).onConflictDoUpdate({
-    target: tentativesConnexion.email,
-    set: { echecs, verrouilleJusqua },
-  });
 }
 
 /**
@@ -89,6 +66,28 @@ async function reserverEssai(
     })
     .returning({ rang: tentativesConnexion.echecs, verrouilleJusqua: verrou });
   return essai;
+}
+
+/**
+ * Pose le verrou d'un identifiant par une seule écriture conditionnelle (s17, ADR 021) :
+ * seulement sur sa ligne, et seulement si elle n'a aucun verrou. Deux essais qui posent
+ * le verrou en même temps n'en écrivent qu'un ; un verrou existant n'est jamais remplacé,
+ * donc jamais prolongé. Sans ligne, rien n'est écrit.
+ */
+async function poserVerrouSiAbsent(
+  db: ExecuteurEquipe,
+  email: string,
+  verrouilleJusqua: Date,
+): Promise<void> {
+  await db
+    .update(tentativesConnexion)
+    .set({ verrouilleJusqua })
+    .where(
+      and(
+        eq(tentativesConnexion.email, email),
+        isNull(tentativesConnexion.verrouilleJusqua),
+      ),
+    );
 }
 
 /**
@@ -170,9 +169,8 @@ async function installer(
 export function creerRepositoryEquipe(db: ExecuteurEquipe): RepositoryEquipe {
   return {
     trouverMembreParEmail: (email) => trouverMembreParEmail(db, email),
-    lireTentatives: (email) => lireTentatives(db, email),
-    enregistrerTentatives: (tentatives) =>
-      enregistrerTentatives(db, tentatives),
+    poserVerrouSiAbsent: (email, verrouilleJusqua) =>
+      poserVerrouSiAbsent(db, email, verrouilleJusqua),
     reserverEssai: (email, maintenant) => reserverEssai(db, email, maintenant),
     effacerTentatives: async (email) => {
       await db

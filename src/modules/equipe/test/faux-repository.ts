@@ -17,6 +17,7 @@ export class FauxRepositoryEquipe implements RepositoryEquipe {
   readonly membres = new Map<string, MembreDeTest>();
   readonly sessions = new Map<string, NouvelleSession>();
   readonly tentatives = new Map<string, TentativesConnexion>();
+  private panneDeRecherche: Error | null = null;
 
   ajouterEntreprise(entreprise: EntrepriseDeTest): void {
     this.entreprises.set(entreprise.id, entreprise);
@@ -26,18 +27,31 @@ export class FauxRepositoryEquipe implements RepositoryEquipe {
     this.membres.set(membre.id, membre);
   }
 
+  /**
+   * Fait lever le prochain `trouverMembreParEmail`, une seule fois : simule un essai
+   * interrompu (base injoignable, redémarrage) entre la réservation de son rang et
+   * l'écriture du verrou (s17 AC1).
+   */
+  interrompreProchaineRecherche(): void {
+    this.panneDeRecherche = new Error("Base injoignable (panne simulée).");
+  }
+
   async trouverMembreParEmail(email: string) {
+    const panne = this.panneDeRecherche;
+    if (panne) {
+      this.panneDeRecherche = null;
+      throw panne;
+    }
     const membre = [...this.membres.values()].find((m) => m.email === email);
     return membre ? { ...membre } : null;
   }
 
-  async lireTentatives(email: string) {
+  /** Même condition que le vrai : seulement sur une ligne existante, sans verrou. */
+  async poserVerrouSiAbsent(email: string, verrouilleJusqua: Date) {
     const tentatives = this.tentatives.get(email);
-    return tentatives ? { ...tentatives } : null;
-  }
-
-  async enregistrerTentatives(tentatives: TentativesConnexion) {
-    this.tentatives.set(tentatives.email, { ...tentatives });
+    if (tentatives && tentatives.verrouilleJusqua == null) {
+      this.tentatives.set(email, { ...tentatives, verrouilleJusqua });
+    }
   }
 
   /** Même contrat que le vrai : lecture et écriture sans `await` entre elles, donc atomiques. */
