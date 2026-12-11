@@ -403,6 +403,9 @@ E2E tool:           playwright
 Package manager:   pnpm
 Test:              pnpm test
 Test focused:      pnpm vitest run {files}
+Test unit:         pnpm exec vitest run --exclude "**/*.int.test.ts"
+Test integration:  pnpm exec vitest run .int.test.ts
+Test reset:        pnpm exec tsx scripts/reinitialiser-base-test.ts
 Typecheck:         pnpm typecheck
 E2E:               pnpm test:e2e
 Build:             pnpm build
