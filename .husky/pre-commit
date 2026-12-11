@@ -1,0 +1,48 @@
+# Avant chaque commit (ADR 011, durci par l'ADR 012). Chaque commande se termine : aucun mode watch.
+
+# Refus d'un commit sur la branche main : main ne s'atteint que par pull request.
+branche=$(git symbolic-ref --short -q HEAD || true)
+if [ "$branche" = "main" ]; then
+  echo "Commit refusé : on ne commite jamais sur main. Travaille sur une branche, puis ouvre une pull request." >&2
+  exit 1
+fi
+
+# Refus de modifications non indexées sur des fichiers suivis : les contrôles ci-dessous
+# lisent la copie de travail, elle doit être exactement ce qui est commité (ADR 012).
+if ! git diff --quiet; then
+  echo "Commit refusé : des fichiers suivis ont des modifications non indexées :" >&2
+  git diff --name-only >&2
+  echo "Indexe-les (git add) ou retire-les avant de commiter : ce qui est vérifié doit être ce qui est commité." >&2
+  exit 1
+fi
+
+fichiers_indexes=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# Refus d'un fichier .env* indexé, sauf .env.example (les secrets restent dans .env.local).
+# Comparaison sans casse : `.ENV.LOCAL` est le même fichier sous Windows (ADR 013).
+env_indexes=$(printf '%s\n' "$fichiers_indexes" | grep -iE '(^|/)\.env[^/]*$' | grep -viE '(^|/)\.env\.example$' || true)
+if [ -n "$env_indexes" ]; then
+  echo "Commit refusé : fichier d'environnement indexé (seul .env.example est versionné) :" >&2
+  echo "$env_indexes" >&2
+  echo "Retire-le de l'index : git restore --staged <fichier>" >&2
+  exit 1
+fi
+
+# Refus de package.json indexé sans pnpm-lock.yaml.
+if printf '%s\n' "$fichiers_indexes" | grep -qx 'package.json' \
+  && ! printf '%s\n' "$fichiers_indexes" | grep -qx 'pnpm-lock.yaml'; then
+  echo "Commit refusé : package.json est indexé sans pnpm-lock.yaml. Lance pnpm install, puis git add pnpm-lock.yaml." >&2
+  exit 1
+fi
+
+# gitleaks est obligatoire : sans lui, aucun commit.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Commit refusé : gitleaks est introuvable. Installe-le, puis rouvre le terminal :" >&2
+  echo "  winget install Gitleaks.Gitleaks   (Windows)" >&2
+  echo "  brew install gitleaks              (macOS)" >&2
+  exit 1
+fi
+
+pnpm verifier
+pnpm typecheck
+gitleaks git --pre-commit --staged --redact --no-banner

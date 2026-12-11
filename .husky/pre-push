@@ -1,0 +1,30 @@
+# Avant chaque push (ADR 011, durci par l'ADR 012). Chaque commande se termine : aucun mode watch.
+
+refuser_main() {
+  echo "Push refusé : main ne s'atteint que par pull request, jamais par un push direct." >&2
+  echo "Pousse ta branche, puis ouvre une pull request vers main." >&2
+  exit 1
+}
+
+# Refus d'un push depuis la branche main, ou vers la branche main distante.
+branche=$(git symbolic-ref --short -q HEAD || true)
+[ "$branche" = "main" ] && refuser_main
+if [ ! -t 0 ]; then
+  while read -r _ref_locale _sha_local ref_distante _sha_distant; do
+    [ "$ref_distante" = "refs/heads/main" ] && refuser_main
+  done
+fi
+
+# Refus d'une copie de travail qui n'est pas propre : les contrôles ci-dessous la lisent,
+# elle doit être exactement le commit poussé (ADR 012).
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Push refusé : la copie de travail n'est pas propre :" >&2
+  git status --short >&2
+  echo "Commite ou retire ces modifications avant de pousser." >&2
+  exit 1
+fi
+
+pnpm verifier
+pnpm typecheck
+pnpm build
+pnpm test

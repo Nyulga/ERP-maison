@@ -132,3 +132,47 @@ Risques à cadrer : authentifier le domaine d'envoi (SPF, DKIM : les réglages D
                   en spam ; le plafond de 300 par jour, à surveiller si le marketing
                   arrive ; tarifs et conditions à revérifier sur brevo.com avant
                   la mise en production.
+Justification complète : docs/decisions/004-envoi-e-mails.md
+
+## Principes de code
+Choix : une règle commune à tout le code (`.claude/rules/00-general/principes.md`), adaptée de la
+        « Règle 00 » du PO : SOLID, limites chiffrées, anti-patterns, sobriété, nommage,
+        commentaires en français.
+        Limites : 250 lignes par fichier, 60 par fonction, 3 paramètres, complexité
+        cognitive ≤ 10, duplication ≤ 2 %, aucun import circulaire ; imbrication ≤ 3
+        contrôlée en relecture.
+        Une commande les vérifie : `pnpm verifier` (Biome, dependency-cruiser, jscpd,
+        recherche des désactivations de règle et des noms fourre-tout).
+        Les dépendances sont créées et assemblées à un seul endroit : `src/assemblage/`.
+Raison : une limite que rien ne vérifie finit dépassée sans que personne le voie ;
+         un service qui reçoit ses dépendances se teste sans base.
+Options écartées :
+  - complexité cyclomatique et profondeur d'imbrication mesurées par ESLint (un second
+    linter à côté de Biome pour deux mesures)
+  - hexagonal partout (déjà écarté plus haut : un objet de dépendances suffit)
+Justification complète : docs/decisions/010-principes-communs.md
+
+## Hooks git
+Choix : Husky. Avant le commit : refus sur `main`, d'un `.env*` (sauf `.env.example`), de
+        `package.json` sans `pnpm-lock.yaml` ; puis `pnpm verifier`, `pnpm typecheck` et
+        gitleaks (obligatoire). Message : commitlint, types `feat`, `fix`, `test`, `chore`,
+        `docs`, `refactor`. Avant le push : refus vers `main`, `pnpm build`, `pnpm test`.
+Raison : un contrôle que personne ne lance ne protège rien.
+Options écartées :
+  - tests en pre-commit (bloquerait le commit des tests d'acceptation, rouges exprès)
+  - ESLint pour les imports interdits aux écrans (dependency-cruiser le fait déjà)
+Justification complète : docs/decisions/011-hooks-git-husky.md
+
+## Garde-fous de l'agent
+Choix : couche 1 durcie (ce qui est vérifié est ce qui est commité ou poussé ; un écran
+        n'importe ni la connexion, ni `pg`, ni `drizzle-orm` ; un service n'importe aucune
+        infrastructure ; tests sautés, désactivations à la racine et noms fourre-tout
+        refusés) ; permissions de l'agent dans `.claude/settings.json` ; hooks Claude
+        Code `.claude/hooks/proteger-fichiers.mjs` (fichiers protégés, secrets,
+        commandes dangereuses) et `.claude/hooks/formater.mjs` (Biome après chaque écriture).
+Raison : les hooks git ne voient que les commits ; un agent peut lire un secret ou
+         modifier les fichiers qui portent les contrôles avant d'y arriver.
+Options écartées :
+  - permissions seules (une règle `deny` compare du texte)
+  - hook seul (une règle `deny` passe avant le hook ; les deux se recouvrent)
+Justification complète : docs/decisions/012-garde-fous-agent.md

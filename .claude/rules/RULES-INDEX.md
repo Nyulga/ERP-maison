@@ -1,0 +1,57 @@
+# Index des règles — quelle règle lire, et quand
+
+Les règles sont rangées par couche de `src/` (ADR 008). Claude Code charge chacune quand un
+fichier de ses chemins est lu ; **avant d'écrire dans une couche, lire ses règles**. Le
+tableau « Zone rules » d'`AGENTS.local.md` (mêmes chemins) reste l'index de la méthode,
+celui que lit Codex. Pas de dossier `04-adapters/` : aucun code ni aucune règle propre aux
+adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s02
+(clients)**, après s01 ; il posera les ancres de code des règles ADR 015 et 016.
+
+| Règle | Couvre | Chemins | Quand la lire |
+|---|---|---|---|
+| `00-general/principes.md` | SOLID, limites chiffrées, anti-patterns, sobriété, nommage, commentaires | `**/src/**`, `**/e2e/**`, `**/scripts/**` | avant toute tâche de code |
+| `01-ecrans/ecrans.md` | pages et actions minces, pas d'accès direct à la base | `**/src/app/**` | avant d'écrire une page ou une action serveur |
+| `01-ecrans/flux-et-formulaires.md` | lecture, écriture par formulaire, routes HTTP, cache, noms de routes | `**/src/app/**` | avant d'ajouter une page, un formulaire ou une route |
+| `01-ecrans/formulaires-accessibles.md` | label, erreur reliée et annoncée, clavier, champs obligatoires | `**/src/app/**` | avant d'écrire un formulaire |
+| `02-modules/validation-et-erreurs.md` | schéma Zod du module, résultat typé `ok` / `erreur` | `**/src/modules/**` | avant d'écrire un service ou sa validation |
+| `02-modules/montants-et-dates.md` | centimes entiers, arrondi unique, unités, UTC / Europe/Paris, horloge injectée | `**/src/modules/**`, `**/src/core/**` | avant tout calcul de montant, de TVA, de quantité ou de date |
+| `02-modules/base-et-performance.md` | pas de N+1, pagination, index, transaction, migration en deux temps | `**/src/modules/**`, `**/src/core/db/**` | avant d'écrire un repository, une table ou une migration |
+| `03-core/core.md` | couche commune, environnement, connexion sans instance | `**/src/core/**` | avant de toucher `src/core/` |
+| `03-core/journal.md` | journal maison en JSON, rien de sensible | `**/src/core/**` | avant d'écrire ou d'appeler le journal |
+| `tests/tests.md` | où vit chaque test, comment le lancer | `**/src/**/*.test.ts`, `**/e2e/**` | avant d'écrire ou de lancer un test |
+| `tests/tests-par-couche.md` | forme du test par couche : faux repository, transaction annulée, tableau de cas, e2e | `**/src/**/*.test.ts`, `**/e2e/**` | avant d'écrire un test |
+| `tests/donnees-de-test.md` | fabriques par domaine, pas d'aléatoire, horloge injectée, données fictives | `**/src/**/*.test.ts`, `**/e2e/**` | avant de créer des données de test |
+| `securite/cloisonnement-et-roles.md` | entreprise de la session, rôle vérifié côté serveur | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | avant toute lecture, écriture, action ou route |
+| `securite/entrees-et-sorties.md` | Zod à chaque entrée, pas de SQL concaténé ni de HTML brut, document client sans marge, erreurs muettes | `**/src/**` | avant d'écrire une entrée, une requête ou un document client |
+| `securite/secrets-et-donnees-sensibles.md` | `server-only`, pas de secret `NEXT_PUBLIC_*`, rien de sensible vers le client ou le journal | `**/src/**` | avant d'écrire un module serveur, une variable ou une trace |
+| `securite/sessions-et-jetons.md` | argon2id, SHA-256, temps constant, cookie, session neuve, essais limités (ADR 001, 006, 018) | `**/src/core/**`, `**/src/modules/equipe/**`, `**/src/assemblage/session.ts` | avant de toucher la connexion, les sessions ou les jetons |
+| `securite/points-d-entree-externes.md` | MCP et notification de paiement : authentifier d'abord, idempotence, trace | `**/src/app/**` (limité à `api/`) | avant d'écrire une route sous `src/app/api/` |
+
+## Pistes du cours AG-99
+
+| Groupe | Piste | État |
+|---|---|---|
+| Structure | helpers | couverte — `principes` (noms fourre-tout interdits) |
+| Structure | nommage | couverte — `principes` §4 |
+| Structure | routes | couverte — `flux-et-formulaires` |
+| Structure | layouts | à venir DS-04 |
+| Structure | gabarits de page | à venir DS-04 |
+| Flux | appels client-serveur | couverte — `flux-et-formulaires` |
+| Flux | accès aux données | couverte — `cloisonnement-et-roles`, `base-et-performance` ; ancre `src/modules/equipe/equipe.repository.ts` (s01) |
+| Flux | autorisation | couverte — `cloisonnement-et-roles` (ADR 002) ; ancre `src/assemblage/session.ts` (s01) |
+| Flux | variables d'environnement | couverte — `core` (`lireEnvironnement()`), `principes` |
+| Flux | formulaires | couverte — `flux-et-formulaires` |
+| Qualité | validation | couverte — `validation-et-erreurs` |
+| Qualité | erreurs | couverte — `validation-et-erreurs`, `flux-et-formulaires` |
+| Qualité | logger | couverte — `journal` |
+| Qualité | tests par couche | couverte — `tests`, `tests-par-couche`, `donnees-de-test` |
+| Qualité | cache | couverte — `flux-et-formulaires` (aucun cache) |
+| Qualité | traductions | non concerné — produit en français seulement |
+| Patterns | repository | couverte — ancre `src/modules/equipe/equipe.repository.ts` (s01, ADR 008) |
+| Patterns | singleton | couverte — `principes` (interdit, sauf `src/assemblage/`) |
+| Patterns | adapter | à poser par s01/s02 (ADR 008, 010) |
+| Patterns | injection de dépendances | couverte — `principes` (D), `core`, `ecrans` |
+
+**Hors rules, notés** : les en-têtes HTTP de sécurité (CSP, HSTS, `frame-ancestors`)
+relèvent de `next.config.ts` (fichier protégé) et d'un chore de déploiement ; l'audit des
+dépendances (`pnpm audit`) relève de la CI (jalon 05). Décisions : ADR 016.

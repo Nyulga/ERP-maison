@@ -305,7 +305,7 @@ Design tool:       —
 Design validation: human
 Test budget:       25
 Test validation:   agent
-Fix level:         critical
+Fix level:         major
 Critical fix loops: 2
 Major fix loops:   1
 Verification mode: record
@@ -313,14 +313,14 @@ Full suite:        execute-end
 E2E stage:         ship
 E2E scope:         story
 E2E smoke:         —
-E2E targets:       —
+E2E targets:       chromium
 Build stage:       ship-if-route
 Issue tracker:     github
 Worktree root:     .worktrees/
 Sandbox port base: 3000
 Sandbox vars:      —
 Sandbox schema:    —
-Sandbox reset:     —
+Sandbox reset:     pnpm exec tsx scripts/reinitialiser-base-e2e.ts
 Intent source:     repo
 Intent read:       —
 Intent write:      —
@@ -384,10 +384,10 @@ again, and a tool it does not name is never proposed — no browser test on a pr
 no browser.
 
 ```
-Product type:       —
-Target environment: —
-UI check:           —
-E2E tool:           —
+Product type:       web app
+Target environment: browser
+UI check:           browser via playwright (chromium)
+E2E tool:           playwright
 ```
 
 | Setting | What it says |
@@ -401,11 +401,11 @@ E2E tool:           —
 
 ```
 Package manager:   pnpm
-Test:              —
-Test focused:      —
-Typecheck:         —
-E2E:               —
-Build:             —
+Test:              pnpm test
+Test focused:      pnpm vitest run {files}
+Typecheck:         pnpm typecheck
+E2E:               pnpm test:e2e
+Build:             pnpm build
 Deploy:            —
 Smoke test:        —
 Rollback:          —
@@ -454,12 +454,126 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ### Structure, stack, patterns, nommage
 
-<< structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
+Stack : TypeScript, Next.js 16 (App Router), Drizzle + PostgreSQL, Zod, Vitest,
+Playwright, Biome, dependency-cruiser, jscpd. Décisions : `docs/decisions/` (ADR 001 à 018),
+synthèse : `docs/architecture.md`.
+
+- **Structure** (ADR 008) : `src/app/` = écrans ; `src/modules/<domaine>/` = métier ;
+  `src/core/` = couche commune ; `src/adapters/` = e-mail et paiement ;
+  `src/assemblage/` = création et assemblage des dépendances (ADR 010). Domaines :
+  `equipe`, `clients-chantiers`, `catalogue-stock`, `ouvrages`, `devis`, `paiement`.
+- **Un module** = `index.ts` (seule porte d'entrée) + `<domaine>.service.ts` (règles
+  métier) + `<domaine>.repository.ts` (accès Drizzle) + `<domaine>.schema.ts` (tables).
+  Un module n'importe un autre que par son `index.ts` et n'écrit que dans ses tables.
+- **Nouvelle table** : dans `<domaine>.schema.ts`, réexportée par `src/assemblage/schema.ts`
+  (lu par `drizzle.config.ts` ; `src/core/` n'importe aucun module) ;
+  toute table de données d'entreprise porte l'entreprise.
+- **Migrations** : `pnpm db:generate`, fichier SQL relu, commit séparé ; `pnpm db:migrate`
+  pour l'appliquer. Jamais `drizzle-kit push`.
+- **Nommage** : le vocabulaire métier en français (`lireEnvironnement`, `devis`,
+  `chantier`) ; fichiers en minuscules avec tirets ; les termes du framework restent en
+  anglais (`page.tsx`, `route.ts`).
+- **Erreurs** : saisie validée par Zod côté serveur, message en français par champ ; une
+  règle métier refusée renvoie une erreur métier, jamais une exception non gérée à l'écran.
+- **Secrets** : uniquement dans `.env.local` ; toute nouvelle variable est ajoutée à
+  `.env.example` (sans valeur réelle) et lue par `src/core/env.ts`.
+- **Avant le commit** : les hooks Husky (ADR 011, 012, 013) l'imposent — refus sur `main`,
+  d'une modification non indexée d'un fichier suivi, d'un `.env*` indexé (sauf
+  `.env.example`), de `package.json` sans `pnpm-lock.yaml` ; puis `pnpm verifier` (Biome,
+  frontières, duplication, désactivations, tests sautés, `process` ou `.env` hors de
+  `src/core/env.ts`, noms interdits, exception de gitleaks, configurations concurrentes),
+  `pnpm typecheck` et `gitleaks` (obligatoire sur le poste), filtre `.env*` sans casse. Le message passe commitlint, sans exception
+  (« fixup! », « Merge … » refusés ; types `feat`, `fix`, `test`, `chore`, `docs`,
+  `refactor`, `revert`).
+  Avant le push : copie de travail propre, puis `pnpm verifier`, `pnpm typecheck`,
+  `pnpm build` et `pnpm test` (les tests d'intégration exigent `docker compose up -d`).
+  Jamais `--no-verify`.
+- **Garde-fous de l'agent** (ADR 012, 013, 014) : `.claude/settings.json` et les hooks
+  `.claude/hooks/` refusent la lecture et l'écriture des `.env*` (sauf `.env.example`),
+  l'écriture des fichiers de contrôle (`biome.json*`, `tsconfig*.json`, `package.json`,
+  les `*.config.*`, `.dependency-cruiser.*`, `.gitleaks.toml`, `.gitleaksignore`,
+  `.npmrc`, `pnpm-workspace.yaml`, `.gitignore`, `.github/`, `.husky/`, `drizzle/`,
+  `pnpm-lock.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/settings*`, `hooks/`, `agents/`,
+  `commands/`, `skills/`…), y compris par une commande (`>`, `sed -i`, `rm`, `mv`,
+  `cp`…) ; un chemin est lu `..` résolu et sans `::$DATA`. Suppression récursive
+  admise seulement sur `node_modules`, `.next`, `coverage`, `test-results`,
+  `playwright-report`, `.ztp/evidence/<id>` et `.worktrees/<id>`, par toutes les voies
+  (`rm -r`, `rmSync`, `rmtree`, `find -exec rm`, `xargs rm`, `| Remove-Item`, `rd /s`,
+  `rimraf`) ; un dossier suivi se retire par `git rm -r`. Refusés aussi : `git clean`,
+  `git checkout -f|.|-- <dossier ou fichier modifié>`, `git switch -f|--discard-changes`,
+  `git restore` sans `--staged`, `git stash clear|drop`, `git branch -f dev|main`,
+  `git update-ref`, `git push --delete dev|main` (et `:dev`), le push forcé, de toutes
+  les branches ou vers `main`, `git reset --hard`, `drizzle-kit push`, `--no-verify`,
+  `HUSKY=0`, `core.hooksPath` (sauf en lecture), `rg -u|--no-ignore`, et tout `git commit`
+  ou `git push` dans un worktree sans `.husky/_`. Un Grep sur la racine est permis (il
+  respecte `.gitignore`) ; le corps d'un `gh pr|issue` et le heredoc d'un
+  `git commit -F -` ne sont pas analysés. `.claude/rules/` et ce fichier restent
+  modifiables. Un refus commence par `Blocked:` : ne pas le contourner, le
+  signaler. Biome formate chaque fichier écrit ; une erreur restante revient à corriger
+  aussitôt. Ces garde-fous arrêtent l'erreur ; le mur est la CI et la protection de
+  `main` sur GitHub (ADR 013).
+- **Amorçage d'un worktree** (ADR 013, 014) : après `git worktree add .worktrees/<id> …`,
+  `node scripts/preparer-worktree.mjs <id>` copie les `.env*` locaux (sauf
+  `.env.example`) du dossier principal, sans en afficher le contenu, lance
+  `pnpm install --frozen-lockfile` dans le worktree et vérifie que les hooks git y sont
+  installés (`.husky/_`). Sans lui, aucun hook git ne tourne dans le worktree : le hook
+  de l'agent y refuse commit et push. Jamais `cp .env…` : la permission le refuse.
+- **Installation** (ADR 018) : `pnpm exec tsx scripts/installer.ts` crée l'entreprise,
+  ses réglages par défaut et le chef d'entreprise à partir des variables `INSTALLATION_*`
+  (environnement, puis `.env.local`, qui n'écrase jamais une variable posée) ; refusée si
+  une entreprise existe. Base de l'e2e : `erp_e2e`, remise à zéro par `Sandbox reset`
+  (`DATABASE_URL_E2E`, sinon `DATABASE_URL`) ; le script refuse toute autre base.
+- **Session** : toute page ou action qui lit une donnée d'entreprise appelle
+  `exigerSession()` (`src/assemblage/session.ts`) ; un test qui importe du code serveur
+  commence par `vi.mock("server-only", () => ({}))`.
+- **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
+  avant d'utiliser une API Next.js.
+- **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,
+  `docs`, `refactor`, `revert`), un commit par story, la migration à part.
 
 ### Zone rules
 
-<< written by /ztp-architect, Step 6 — the detail lives only in the rule file; this table points to it, with the same `paths` >>
+Rangées par couche ; `.claude/rules/RULES-INDEX.md` dit ce que couvre chaque règle, quand
+la lire, et l'état de chaque piste du cours AG-99. Conventions de flux, validation,
+erreurs, journal, cache et routes : ADR 015 ; sécurité, tests et qualité : ADR 016.
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| << zone >> | `<< **/src/… /** >>` | .claude/rules/<< zone >>.md | << one line >> |
+| principes | `**/src/**`, `**/e2e/**`, `**/scripts/**` | .claude/rules/00-general/principes.md | SOLID, limites chiffrées (`pnpm verifier`), anti-patterns, sobriété, nommage, commentaires en français |
+| ecrans | `**/src/app/**` | .claude/rules/01-ecrans/ecrans.md | pages et actions minces, appellent l'`index.ts` d'un module, textes en français |
+| flux-et-formulaires | `**/src/app/**` | .claude/rules/01-ecrans/flux-et-formulaires.md | lecture par la page serveur, écriture formulaire → action → service, routes HTTP MCP et paiement seulement, aucun cache, routes françaises au pluriel |
+| formulaires-accessibles | `**/src/app/**` | .claude/rules/01-ecrans/formulaires-accessibles.md | label relié, erreur reliée (`aria-describedby`) et annoncée, clavier, champs obligatoires marqués |
+| validation-et-erreurs | `**/src/modules/**` | .claude/rules/02-modules/validation-et-erreurs.md | Zod dans `<domaine>.validation.ts` appelé par le service, résultat `{ ok, valeur }` / `{ ok: false, erreur }` |
+| montants-et-dates | `**/src/modules/**`, `**/src/core/**` | .claude/rules/02-modules/montants-et-dates.md | centimes entiers, une seule fonction d'arrondi, unités explicites, UTC stocké / Europe/Paris affiché, horloge injectée |
+| base-et-performance | `**/src/modules/**`, `**/src/core/db/**` | .claude/rules/02-modules/base-et-performance.md | pas de N+1, listes paginées, index entreprise et clés étrangères, transaction, migration destructive en deux livraisons |
+| core | `**/src/core/**` | .claude/rules/03-core/core.md | couche commune : n'importe aucun module ; seul `lireEnvironnement()` lit l'environnement |
+| journal | `**/src/core/**` | .claude/rules/03-core/journal.md | journal maison `src/core/journal.ts`, JSON sur la console, rien de sensible, aucune dépendance |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/tests.md | `.test.ts`, `.int.test.ts` sur vraie base, `e2e/*.spec.ts`, nom `AC<n> — …` |
+| tests-par-couche | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/tests-par-couche.md | service avec faux repository en mémoire, repository en transaction annulée avec cas « autre entreprise », calculs en tableau de cas |
+| donnees-de-test | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/donnees-de-test.md | fabriques par domaine, aucune donnée aléatoire, horloge injectée, données fictives |
+| cloisonnement-et-roles | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | .claude/rules/securite/cloisonnement-et-roles.md | entreprise de la session, jamais de la saisie ; rôle vérifié côté serveur (ADR 002) |
+| entrees-et-sorties | `**/src/**` | .claude/rules/securite/entrees-et-sorties.md | Zod à chaque entrée, pas de SQL concaténé ni `dangerouslySetInnerHTML`, document client sans prix d'achat ni marge, erreurs sans détail interne |
+| secrets-et-donnees-sensibles | `**/src/**` | .claude/rules/securite/secrets-et-donnees-sensibles.md | `server-only`, pas de secret en `NEXT_PUBLIC_*`, ni secret ni donnée client vers le navigateur ou le journal |
+| sessions-et-jetons | `**/src/core/**`, `**/src/modules/equipe/**`, `**/src/assemblage/session.ts` | .claude/rules/securite/sessions-et-jetons.md | ADR 001, 006, 018 : argon2id, SHA-256, temps constant, cookie, session neuve, 5 échecs = verrou de 15 min |
+| points-d-entree-externes | `**/src/app/**` | .claude/rules/securite/points-d-entree-externes.md | MCP et paiement : authentifier d'abord, idempotence, trace sans secret ; limité à `src/app/api/` |
+
+<!-- Les deux blocs ci-dessous sont écrits par `next dev` dans AGENTS.md. Les garder ici
+     les fait survivre à install.sh, et `next dev` ne modifie plus AGENTS.md. -->
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
