@@ -45,6 +45,14 @@ module.exports = {
       },
     },
     {
+      name: "ecrans-sans-base",
+      severity: "error",
+      comment:
+        "Un écran n'importe ni la base ni un repository. Passe par un service.",
+      from: { path: "^src/app/" },
+      to: { path: "^src/core/db/|[.]repository[.]ts$" },
+    },
+    {
       name: "assemblage-depuis-les-portes",
       severity: "error",
       comment:

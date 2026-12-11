@@ -1,0 +1,19 @@
+# Avant chaque push (ADR 011). Chaque commande se termine : aucun mode watch.
+
+refuser_main() {
+  echo "Push refusé : main ne s'atteint que par pull request, jamais par un push direct." >&2
+  echo "Pousse ta branche, puis ouvre une pull request vers main." >&2
+  exit 1
+}
+
+# Refus d'un push depuis la branche main, ou vers la branche main distante.
+branche=$(git symbolic-ref --short -q HEAD || true)
+[ "$branche" = "main" ] && refuser_main
+if [ ! -t 0 ]; then
+  while read -r _ref_locale _sha_local ref_distante _sha_distant; do
+    [ "$ref_distante" = "refs/heads/main" ] && refuser_main
+  done
+fi
+
+pnpm build
+pnpm test

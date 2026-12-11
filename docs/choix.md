@@ -151,3 +151,14 @@ Options écartées :
     linter à côté de Biome pour deux mesures)
   - hexagonal partout (déjà écarté plus haut : un objet de dépendances suffit)
 Justification complète : docs/decisions/010-principes-communs.md
+
+## Hooks git
+Choix : Husky. Avant le commit : refus sur `main`, d'un `.env*` (sauf `.env.example`), de
+        `package.json` sans `pnpm-lock.yaml` ; puis `pnpm verifier`, `pnpm typecheck` et
+        gitleaks (obligatoire). Message : commitlint, types `feat`, `fix`, `test`, `chore`,
+        `docs`, `refactor`. Avant le push : refus vers `main`, `pnpm build`, `pnpm test`.
+Raison : un contrôle que personne ne lance ne protège rien.
+Options écartées :
+  - tests en pre-commit (bloquerait le commit des tests d'acceptation, rouges exprès)
+  - ESLint pour les imports interdits aux écrans (dependency-cruiser le fait déjà)
+Justification complète : docs/decisions/011-hooks-git-husky.md

@@ -18,6 +18,7 @@ Nouveau projet : dépôt sans code au départ. Stack recommandée puis validée 
 | Validation des saisies | Zod | ADR 005 |
 | E-mail | Brevo, React Email (installés par s07) | ADR 004 |
 | Qualité | Biome, dependency-cruiser, jscpd, TypeScript (`pnpm verifier`) | ADR 007, ADR 010 |
+| Hooks git | Husky, commitlint, gitleaks | ADR 011 |
 | Tests | Vitest (unitaires et intégration sur PostgreSQL), Playwright | ADR 007 |
 | Hébergement | Scaleway `fr-par` : Serverless Containers + PostgreSQL géré | ADR 009 |
 | PDF du devis | **non choisi** — décidé par s07 | — |
@@ -58,6 +59,8 @@ et dans les règles de zone `.claude/rules/`.
   `src/assemblage/` (ADR 010).
 - Principes communs et limites chiffrées : `.claude/rules/principes.md`, vérifiés par
   `pnpm verifier`.
+- Hooks git (Husky) : `pnpm verifier`, `pnpm typecheck` et gitleaks avant chaque commit,
+  commitlint sur le message, `pnpm build` et `pnpm test` avant chaque push (ADR 011).
 - Messages d'erreur et interface en français.
 
 ## Data model

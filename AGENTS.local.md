@@ -198,14 +198,16 @@ synthèse : `docs/architecture.md`.
   règle métier refusée renvoie une erreur métier, jamais une exception non gérée à l'écran.
 - **Secrets** : uniquement dans `.env.local` ; toute nouvelle variable est ajoutée à
   `.env.example` (sans valeur réelle) et lue par `src/core/env.ts`.
-- **Avant le commit d'une story** : `pnpm verifier` passe (Biome, frontières, duplication,
-  désactivations et noms interdits), en plus des
-  commandes du bloc « Project commands ». Les tests d'intégration exigent
-  `docker compose up -d`.
+- **Avant le commit** : les hooks Husky (ADR 011) l'imposent — refus sur `main`, d'un
+  `.env*` indexé (sauf `.env.example`), de `package.json` sans `pnpm-lock.yaml` ; puis
+  `pnpm verifier` (Biome, frontières, duplication, désactivations et noms interdits),
+  `pnpm typecheck` et `gitleaks` (obligatoire sur le poste). Le message passe commitlint.
+  Avant le push : `pnpm build` et `pnpm test` (les tests d'intégration exigent
+  `docker compose up -d`). Jamais `--no-verify`.
 - **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
   avant d'utiliser une API Next.js.
 - **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,
-  `docs`), un commit par story, la migration à part.
+  `docs`, `refactor`), un commit par story, la migration à part.
 
 ### Zone rules
 

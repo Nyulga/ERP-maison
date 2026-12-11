@@ -6,7 +6,8 @@ paths:
 
 - Une page ou une action serveur est mince : elle lit la saisie, appelle une fonction
   exportée par `src/modules/<domaine>/index.ts`, puis affiche le résultat.
-- Aucune règle métier, aucun import de `src/core/db/` ni d'un `*.repository.ts` ici.
+- Aucune règle métier, aucun import de `src/core/db/` ni d'un `*.repository.ts` ici :
+  règle `ecrans-sans-base` de `.dependency-cruiser.cjs` (« Passe par un service. »).
 - Les dépendances d'un service (la base, un adaptateur) viennent de `src/assemblage/`,
   seul endroit où elles sont créées ; une page ne crée jamais sa propre connexion (ADR 010).
 - Tout texte affiché est en français ; le `<html>` reste `lang="fr"`.

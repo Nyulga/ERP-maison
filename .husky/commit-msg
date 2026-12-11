@@ -1,0 +1,2 @@
+# Message de commit au format du projet : type(portée): message (ADR 011).
+pnpm commitlint --edit "$1"

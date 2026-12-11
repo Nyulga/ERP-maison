@@ -32,6 +32,10 @@
           "options": { "max": 3 }
         }
       },
+      "suspicious": {
+        "noFocusedTests": "error",
+        "noSkippedTests": "error"
+      },
       "nursery": {
         "noExcessiveLinesPerFile": {
           "level": "error",
