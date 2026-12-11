@@ -1,5 +1,5 @@
 // Faux repository en mémoire du module `clients-chantiers` : même contrat que le vrai,
-// pour tester le service sans base (règle `tests-par-couche`). Il stocke et relit, sans
+// pour tester le service sans base (règle `services.md`). Il stocke et relit, sans
 // règle métier : la clause d'entreprise et l'unicité de l'e-mail par entreprise sont
 // celles de la base, la recherche ignore casse et accents comme `nom_recherche` (ADR 020).
 import type {

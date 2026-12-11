@@ -1,6 +1,6 @@
 // Outil des tests d'intégration : exécute un test dans une transaction toujours
 // annulée, pour que la base de test reste vide après chaque test (règle
-// `tests-par-couche`). Toute autre erreur, dont un échec d'assertion, remonte.
+// `donnees.md`). Toute autre erreur, dont un échec d'assertion, remonte.
 import type { Base, Transaction } from "../client";
 
 class AnnulationVoulue extends Error {}

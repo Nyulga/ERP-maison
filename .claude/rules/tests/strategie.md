@@ -57,7 +57,7 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 
 ## Ce qu'on ne teste pas, et pourquoi
 
-- Rendu des pages et des composants : pas de test unitaire (règle `tests-par-couche`) ;
+- Rendu des pages et des composants : pas de test unitaire (règle `adapters.md`) ;
   couvert par l'E2E de la story et le contrôle visuel.
 - Formatage des euros et des pourcentages (`src/app/affichage.ts`) : couvert par
   `e2e/connexion.spec.ts` (65,00 €, 20 %).

@@ -1,5 +1,5 @@
 // Faux repository en mémoire du module `equipe` : même contrat que le vrai, pour tester
-// le service sans base (règle `tests-par-couche`). Il stocke et relit, sans règle métier.
+// le service sans base (règle `services.md`). Il stocke et relit, sans règle métier.
 import type {
   EntrepriseAvecReglages,
   EssaiReserve,

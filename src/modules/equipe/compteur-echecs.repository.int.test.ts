@@ -4,7 +4,7 @@
 // plusieurs connexions réellement simultanées (une transaction annulée les sérialiserait
 // sur une seule connexion), et le test efface lui-même la ligne de son e-mail, avant et
 // après. La pose conditionnelle du verrou (s17) n'a pas besoin de simultanéité : elle
-// tourne dans une transaction annulée (règle `tests-par-couche`).
+// tourne dans une transaction annulée (règle `donnees.md`).
 import { afterAll, expect, it, vi } from "vitest";
 import { creerBase } from "@/core/db/client";
 import { dansUneTransactionAnnulee } from "@/core/db/test/transaction-annulee";
