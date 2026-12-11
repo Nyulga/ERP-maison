@@ -60,6 +60,12 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | Date | Règle neutralisée | Changement | Fichier lancé | Rouges | Restauré |
 |---|---|---|---|---|---|
 | 2026-12-11 | 8 — un client sans nom est refusé | `.min(1` → `.min(0` dans `src/modules/clients-chantiers/clients-chantiers.validation.ts:18`, par le PO | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` | 1 (AC2, `:35`) | oui, `git diff` vide, test repassé au vert |
+| 2026-12-11 | 1 — chaque requête est filtrée par l'entreprise (couche données) | filtre `eq(clients.entrepriseId, …)` retiré de `lister` (`clients-chantiers.repository.ts:107`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 4 (AC3, AC4, e-mail unique, pagination) | oui, `git diff` vide, 4 verts |
+| 2026-12-11 | 13 — un client créé depuis l'écran est enregistré (couche E2E) | appel `serviceClients.creerClient` remplacé par un faux succès (`src/app/clients/actions.ts:46`) | `e2e/clients.spec.ts` (après `Sandbox reset`) | 1 (AC1 : `toHaveCount(1)`, reçu 0) | oui, `git diff` vide, spec vert |
+
+Clone propre de `dev` (11d4342, 2026-12-11) : `pnpm install --frozen-lockfile`, `pnpm verifier`,
+`pnpm typecheck`, `Test unit`, `Test reset`, `Test integration`, `Test focused`, `Test`,
+`pnpm build`, `Sandbox reset` et E2E complet : tous en code 0.
 
 Grille « tests qui mentent » passée le même jour sur les 14 fichiers : aucun test ne ment sur une
 règle de ce tableau. Point faible noté : `e2e/accueil.spec.ts` vérifie en réalité la page de
