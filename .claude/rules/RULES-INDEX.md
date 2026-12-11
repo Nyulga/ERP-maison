@@ -19,6 +19,7 @@ ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 | `02-modules/base-et-performance.md` | pas de N+1, pagination, index, transaction, migration en deux temps | `**/src/modules/**`, `**/src/core/db/**` | avant d'écrire un repository, une table ou une migration |
 | `03-core/core.md` | couche commune, environnement, connexion sans instance | `**/src/core/**` | avant de toucher `src/core/` |
 | `03-core/journal.md` | journal maison en JSON, rien de sensible | `**/src/core/**` | avant d'écrire ou d'appeler le journal |
+| `tests/strategie.md` | définition de fini (commandes), règles à protéger et leur niveau de test, ce qu'on ne teste pas | toujours chargée | avant de planifier ou d'écrire un test |
 | `tests/tests.md` | où vit chaque test, comment le lancer | `**/src/**/*.test.ts`, `**/e2e/**` | avant d'écrire ou de lancer un test |
 | `tests/tests-par-couche.md` | forme du test par couche : faux repository, transaction annulée, tableau de cas, e2e | `**/src/**/*.test.ts`, `**/e2e/**` | avant d'écrire un test |
 | `tests/donnees-de-test.md` | fabriques par domaine, pas d'aléatoire, horloge injectée, données fictives | `**/src/**/*.test.ts`, `**/e2e/**` | avant de créer des données de test |
