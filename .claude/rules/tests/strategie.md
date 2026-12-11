@@ -54,6 +54,9 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | 27 | Lien de paiement = total TTC exact du devis | mauvais montant encaissé | Unitaire | s14 | à écrire |
 | 28 | Notification de paiement : signature vérifiée, traitée une seule fois | faux paiement, double encaissement | Intégration | s15 | à écrire |
 | 29 | Rendu de chaque écran | gêne visuelle, écran cassé | Contrôle visuel | — | à chaque story avec écran |
+| 30 | Une saisie piégée (`'`, `--`, `;`, `%`, `_`) est stockée et cherchée comme du texte, sans erreur SQL | injection SQL, données abîmées | Intégration, repository (`securite.md`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` (S2) | existe |
+| 31 | Toutes les migrations s'appliquent depuis zéro ; aucun schéma sans sa migration | une base neuve (CI, production) ne démarre pas, ou une colonne manque en production | Script `Test migrations` (`migrations.md`) | `scripts/verifier-migrations.ts` | existe |
+| 32 | Aucun test instable : chaque test Vitest vert 5 fois, la suite E2E verte 3 passages | un rouge sans cause qu'on finit par ignorer, une vraie régression ignorée avec lui | Script `Test flaky` (`instables.md`) | `scripts/chercher-tests-instables.ts` | existe |
 
 ## Contrôles par neutralisation (leçon ST-06)
 
@@ -62,6 +65,9 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | 2026-12-11 | 8 — un client sans nom est refusé | `.min(1` → `.min(0` dans `src/modules/clients-chantiers/clients-chantiers.validation.ts:18`, par le PO | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` | 1 (AC2, `:35`) | oui, `git diff` vide, test repassé au vert |
 | 2026-12-11 | 1 — chaque requête est filtrée par l'entreprise (couche données) | filtre `eq(clients.entrepriseId, …)` retiré de `lister` (`clients-chantiers.repository.ts:107`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 4 (AC3, AC4, e-mail unique, pagination) | oui, `git diff` vide, 4 verts |
 | 2026-12-11 | 13 — un client créé depuis l'écran est enregistré (couche E2E) | appel `serviceClients.creerClient` remplacé par un faux succès (`src/app/clients/actions.ts:46`) | `e2e/clients.spec.ts` (après `Sandbox reset`) | 1 (AC1 : `toHaveCount(1)`, reçu 0) | oui, `git diff` vide, spec vert |
+| 2026-12-11 | 30 — saisie piégée cherchée comme du texte | `like(…)` remplacé par du SQL concaténé (`sql.raw`) dans `lister` (`clients-chantiers.repository.ts:108`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 1 (S2 : `unterminated quoted string`) | oui, `git diff` vide, 5 verts |
+| 2026-12-11 | 30 — saisie piégée stockée telle quelle | échappement maison `rue.replaceAll("'", "''")` ajouté à `ligneDe` (`clients-chantiers.repository.ts:42`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 1 (S2 : `l''Église` relu) | oui, `git diff` vide, 5 verts |
+| 2026-12-11 | 31 — aucun schéma sans sa migration | colonne `pays` ajoutée à `clients-chantiers.schema.ts` sans migration | `pnpm exec tsx scripts/verifier-migrations.ts` | code 1 (`0003_….sql` produit) | oui, `git diff` vide, code 0 |
 
 Clone propre de `dev` (11d4342, 2026-12-11) : `pnpm install --frozen-lockfile`, `pnpm verifier`,
 `pnpm typecheck`, `Test unit`, `Test reset`, `Test integration`, `Test focused`, `Test`,
@@ -94,8 +100,11 @@ connexion (redirection sans session), pas l'accueil.
   (`Test reset`, `DATABASE_URL_TEST`) — vide, migre, puis seed par la couche données (deux
   entreprises, deux chefs, trois clients chacune : `donnees-de-test.md`) ; refuse toute autre
   base que `erp_test` d'un serveur local. Un test d'intégration reste vert avec ou sans ce seed.
+- Base jetable `erp_migrations` : créée, migrée depuis zéro puis supprimée par `Test migrations`
+  (`scripts/verifier-migrations.ts`, même serveur local que `erp_test`, `migrations.md`).
 - Réinitialisation de `erp_e2e` : `pnpm exec tsx scripts/reinitialiser-base-e2e.ts`
-  (`Sandbox reset`, refuse toute autre base que `erp_e2e`).
+  (`Sandbox reset`, refuse toute autre base que `erp_e2e`). `Test flaky` la remet à zéro avant
+  chacun de ses 3 passages E2E (`instables.md`) : jamais deux passages sur la même base.
 - Comptes de test : `COMPTE_E2E` (`e2e/compte-e2e.ts`), installé une seule fois par
   `e2e/installation.setup.ts` ; comptes du seed de `erp_test` (`donnees-de-test.md`) ;
   fabriques fictives de chaque module (`src/modules/<domaine>/test/fabriques.ts`, domaine
