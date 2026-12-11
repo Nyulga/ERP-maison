@@ -7,6 +7,8 @@ paths:
 - Une page ou une action serveur est mince : elle lit la saisie, appelle une fonction
   exportée par `src/modules/<domaine>/index.ts`, puis affiche le résultat.
 - Aucune règle métier, aucun import de `src/core/db/` ni d'un `*.repository.ts` ici.
+- Les dépendances d'un service (la base, un adaptateur) viennent de `src/assemblage/`,
+  seul endroit où elles sont créées ; une page ne crée jamais sa propre connexion (ADR 010).
 - Tout texte affiché est en français ; le `<html>` reste `lang="fr"`.
 - Une donnée réservée au bureau (prix d'achat, marge) n'est jamais passée à un composant
   `"use client"` qui n'en a pas besoin.

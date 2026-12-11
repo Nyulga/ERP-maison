@@ -1,3 +1,4 @@
+// Page d'accueil provisoire, en attendant le tableau de bord posé par les stories.
 export default function Accueil() {
   return (
     <main>

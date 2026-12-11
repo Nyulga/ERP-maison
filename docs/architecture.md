@@ -17,7 +17,7 @@ Nouveau projet : dépôt sans code au départ. Stack recommandée puis validée 
 | Autorisation | RBAC à 3 rôles, cloisonnement par entreprise | ADR 002 |
 | Validation des saisies | Zod | ADR 005 |
 | E-mail | Brevo, React Email (installés par s07) | ADR 004 |
-| Qualité | Biome, dependency-cruiser, TypeScript | ADR 007 |
+| Qualité | Biome, dependency-cruiser, jscpd, TypeScript (`pnpm verifier`) | ADR 007, ADR 010 |
 | Tests | Vitest (unitaires et intégration sur PostgreSQL), Playwright | ADR 007 |
 | Hébergement | Scaleway `fr-par` : Serverless Containers + PostgreSQL géré | ADR 009 |
 | PDF du devis | **non choisi** — décidé par s07 | — |
@@ -34,6 +34,8 @@ src/
   core/                 couche commune : env.ts, db/ (client, schéma agrégé) ;
                         plus tard session, cloisonnement, trace
   adapters/             prises remplaçables : e-mail (s07), paiement (s14)
+  assemblage/           création et assemblage des dépendances : base.ts (connexion
+                        unique) ; importé seulement par app/ et les tests
 e2e/                    tests Playwright, un fichier par parcours
 drizzle/                migrations SQL générées, versionnées
 docker/postgres-init/   création de la base de test locale
@@ -41,7 +43,7 @@ docker-compose.yml      PostgreSQL local
 Dockerfile              image de production (sortie standalone)
 ```
 
-Détail et règles d'import : ADR 008.
+Détail et règles d'import : ADR 008 ; `assemblage/` : ADR 010.
 
 ## Patterns & conventions
 La version applicable par un agent est dans `AGENTS.local.md`, « Project conventions »,
@@ -52,6 +54,10 @@ et dans les règles de zone `.claude/rules/`.
   posé par la couche commune (ADR 002).
 - Un module n'en importe un autre que par son `index.ts` ; il n'écrit que dans ses
   tables. Vérifié par `pnpm boundaries`.
+- Un service reçoit son repository et ses adaptateurs en paramètre ; ils sont créés dans
+  `src/assemblage/` (ADR 010).
+- Principes communs et limites chiffrées : `.claude/rules/principes.md`, vérifiés par
+  `pnpm verifier`.
 - Messages d'erreur et interface en français.
 
 ## Data model

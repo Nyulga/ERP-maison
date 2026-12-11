@@ -1,5 +1,5 @@
 /**
- * Frontières entre les couches et les modules (ADR 008).
+ * Frontières entre les couches et les modules (ADR 008, ADR 010).
  * Vérifié par : pnpm boundaries
  * @type {import('dependency-cruiser').IConfiguration}
  */
@@ -43,6 +43,18 @@ module.exports = {
         path: "^src/modules/([^/]+)/(?!index[.]ts$)",
         pathNot: "^src/modules/$1/",
       },
+    },
+    {
+      name: "assemblage-depuis-les-portes",
+      severity: "error",
+      comment:
+        "Seules les portes (src/app/) et les tests importent src/assemblage/, " +
+        "le seul endroit où les dépendances sont créées et assemblées (ADR 010).",
+      from: {
+        path: "^src/(modules|core|adapters)/",
+        pathNot: "[.]test[.]ts$",
+      },
+      to: { path: "^src/assemblage/" },
     },
   ],
   options: {

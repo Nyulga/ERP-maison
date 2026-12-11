@@ -1,3 +1,5 @@
+// Lecture et validation de l'environnement (`.env.local`, variables du serveur). Seul
+// point du code qui lit `process.env` : tout le reste reçoit ses valeurs d'ici.
 import { z } from "zod";
 
 const schemaEnvironnement = z.object({

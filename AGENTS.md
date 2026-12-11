@@ -455,11 +455,12 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 ### Structure, stack, patterns, nommage
 
 Stack : TypeScript, Next.js 16 (App Router), Drizzle + PostgreSQL, Zod, Vitest,
-Playwright, Biome, dependency-cruiser. Décisions : `docs/decisions/` (ADR 001 à 009),
+Playwright, Biome, dependency-cruiser, jscpd. Décisions : `docs/decisions/` (ADR 001 à 010),
 synthèse : `docs/architecture.md`.
 
 - **Structure** (ADR 008) : `src/app/` = écrans ; `src/modules/<domaine>/` = métier ;
-  `src/core/` = couche commune ; `src/adapters/` = e-mail et paiement. Domaines :
+  `src/core/` = couche commune ; `src/adapters/` = e-mail et paiement ;
+  `src/assemblage/` = création et assemblage des dépendances (ADR 010). Domaines :
   `equipe`, `clients-chantiers`, `catalogue-stock`, `ouvrages`, `devis`, `paiement`.
 - **Un module** = `index.ts` (seule porte d'entrée) + `<domaine>.service.ts` (règles
   métier) + `<domaine>.repository.ts` (accès Drizzle) + `<domaine>.schema.ts` (tables).
@@ -475,7 +476,8 @@ synthèse : `docs/architecture.md`.
   règle métier refusée renvoie une erreur métier, jamais une exception non gérée à l'écran.
 - **Secrets** : uniquement dans `.env.local` ; toute nouvelle variable est ajoutée à
   `.env.example` (sans valeur réelle) et lue par `src/core/env.ts`.
-- **Avant le commit d'une story** : `pnpm lint` et `pnpm boundaries` passent, en plus des
+- **Avant le commit d'une story** : `pnpm verifier` passe (Biome, frontières, duplication,
+  désactivations et noms interdits), en plus des
   commandes du bloc « Project commands ». Les tests d'intégration exigent
   `docker compose up -d`.
 - **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
@@ -487,6 +489,7 @@ synthèse : `docs/architecture.md`.
 
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
+| principes | `**/src/**`, `**/e2e/**`, `**/scripts/**` | .claude/rules/principes.md | SOLID, limites chiffrées (`pnpm verifier`), anti-patterns, sobriété, nommage, commentaires en français |
 | core | `**/src/core/**` | .claude/rules/core.md | couche commune : n'importe aucun module ; seul `lireEnvironnement()` lit l'environnement |
 | ecrans | `**/src/app/**` | .claude/rules/ecrans.md | pages et actions minces, appellent l'`index.ts` d'un module, textes en français |
 | tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests.md | `.test.ts`, `.int.test.ts` sur vraie base, `e2e/*.spec.ts`, nom `AC<n> — …` |

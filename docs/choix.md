@@ -133,3 +133,21 @@ Risques à cadrer : authentifier le domaine d'envoi (SPF, DKIM : les réglages D
                   arrive ; tarifs et conditions à revérifier sur brevo.com avant
                   la mise en production.
 Justification complète : docs/decisions/004-envoi-e-mails.md
+
+## Principes de code
+Choix : une règle commune à tout le code (`.claude/rules/principes.md`), adaptée de la
+        « Règle 00 » du PO : SOLID, limites chiffrées, anti-patterns, sobriété, nommage,
+        commentaires en français.
+        Limites : 250 lignes par fichier, 60 par fonction, 3 paramètres, complexité
+        cognitive ≤ 10, duplication ≤ 2 %, aucun import circulaire ; imbrication ≤ 3
+        contrôlée en relecture.
+        Une commande les vérifie : `pnpm verifier` (Biome, dependency-cruiser, jscpd,
+        recherche des désactivations de règle et des noms fourre-tout).
+        Les dépendances sont créées et assemblées à un seul endroit : `src/assemblage/`.
+Raison : une limite que rien ne vérifie finit dépassée sans que personne le voie ;
+         un service qui reçoit ses dépendances se teste sans base.
+Options écartées :
+  - complexité cyclomatique et profondeur d'imbrication mesurées par ESLint (un second
+    linter à côté de Biome pour deux mesures)
+  - hexagonal partout (déjà écarté plus haut : un objet de dépendances suffit)
+Justification complète : docs/decisions/010-principes-communs.md

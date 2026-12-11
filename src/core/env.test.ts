@@ -1,3 +1,5 @@
+// Tests de la lecture de l'environnement : une configuration complète est acceptée,
+// une configuration incomplète est refusée avec un message en français.
 import { describe, expect, it } from "vitest";
 import { lireEnvironnement } from "./env";
 
