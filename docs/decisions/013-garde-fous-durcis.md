@@ -1,6 +1,6 @@
 # ADR 013 — Garde-fous durcis : contre l'erreur en local, le mur en CI
 
-- Status: accepted — remplace en partie l'ADR 012 (couches 2 et 3 bis)
+- Status: accepted — remplace en partie l'ADR 012 (couches 2 et 3 bis) ; corrigé en partie par l'ADR 014 (Grep sur la racine permis, suppressions récursives, finitions)
 - Date: 2026-12-11
 - Scope: framing (chore garde-fous-durcis)
 

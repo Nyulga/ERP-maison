@@ -12,14 +12,19 @@ const lire = (brut) => ({
   cite: /["']/.test(brut),
 });
 
-const nouvelle = () => ({ mots: [], cibles: [] });
+// `tube` : la sous-commande reçoit la sortie de la précédente (`… | Remove-Item`).
+const nouvelle = (separateur) => ({
+  mots: [],
+  cibles: [],
+  tube: separateur === "|",
+});
 
-/** Sous-commandes de la commande : `{ mots, cibles }`, mots et cibles déjà lus. */
+/** Sous-commandes de la commande : `{ mots, cibles, tube }`, mots et cibles lus. */
 export function decouper(commande) {
-  const sousCommandes = [nouvelle()];
+  const sousCommandes = [nouvelle("")];
   let redirection = false;
   for (const [, mot, fleche, separateur] of commande.matchAll(MORCEAU)) {
-    if (separateur) sousCommandes.push(nouvelle());
+    if (separateur) sousCommandes.push(nouvelle(separateur));
     if (!mot) {
       redirection = Boolean(fleche);
       continue;
@@ -43,5 +48,5 @@ export const nomDeCommande = (mot) =>
 export const optionsCourtes = (mot) =>
   /^-[a-z]+$/.test(mot) ? mot.slice(1) : "";
 
-/** Vrai pour une option : `-x`, `--xx`, ou `/s` à la manière de cmd. */
-export const estUneOption = (mot) => /^(-|\/[a-z]$)/.test(mot);
+/** Vrai pour une option : `-x`, `--xx`, ou `/s`, `/s/q` à la manière de cmd. */
+export const estUneOption = (mot) => /^(-|(\/[a-z])+$)/.test(mot);

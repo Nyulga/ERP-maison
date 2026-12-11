@@ -1,11 +1,15 @@
-// Règles git du hook (ADR 012, ADR 013) : options qui contournent les hooks, push forcé
-// ou vers `main`, commandes qui effacent le travail. Les mots arrivent en minuscules ;
-// git accepte une option longue abrégée (`--har`, `--forc`), elles sont donc
-// reconnues par leur début.
-import { estUneOption, nomDeCommande, optionsCourtes } from "./decoupage.mjs";
+// Règles git du hook (ADR 012, 013, 014) : options qui contournent les hooks, push forcé,
+// vers `main` ou qui supprime une branche protégée, commit ou push dans un worktree
+// sans hooks, commandes qui effacent le travail (`git-destructions.mjs`). Les mots
+// arrivent en minuscules ; git accepte une option longue abrégée (`--har`, `--forc`),
+// elles sont donc reconnues par leur début.
+import { nomDeCommande, optionsCourtes } from "./decoupage.mjs";
+import { hooksAbsents, resoudre } from "./etat-du-depot.mjs";
+import { DESTRUCTIONS, suppressionDistante } from "./git-destructions.mjs";
 
 const OPTIONS_GLOBALES_A_VALEUR = new Set([
   "-c",
+  "-C",
   "--git-dir",
   "--work-tree",
   "--namespace",
@@ -13,19 +17,30 @@ const OPTIONS_GLOBALES_A_VALEUR = new Set([
 ]);
 const VERS_MAIN = /^(\+?[^:]*:)?\+?(refs\/heads\/)?main$/;
 const PUSH_FORCE = /^(--for|--mi|--al|\+)/;
-const TOUT_LE_DEPOT = new Set([".", "./", ":/", ":/.", "*", ":(top)"]);
-const BRANCHES_JETABLES = /^(chore|feature)\//;
 const OPTIONS_DE_MESSAGE = new Set(["-m", "--message"]);
+const ACTIONS_QUI_LANCENT_LES_HOOKS = new Set(["commit", "push"]);
 
-/** L'action git (`commit`, `push`…), sa position et ses options. */
+/**
+ * L'action git (`commit`, `push`…), sa position, ses options et le dossier donné par
+ * `git -C <dossier>` (le dernier, ou null). `-c` et `-C` se lisent pareil en
+ * minuscules : un `-c` suivi d'un `=` est une configuration, sinon un dossier.
+ */
 export function argumentsGit(valeurs) {
   const debut = valeurs.findIndex((mot) => nomDeCommande(mot) === "git");
   if (debut < 0) return null;
   let i = debut + 1;
+  let repertoire = null;
   while (i < valeurs.length && valeurs[i].startsWith("-")) {
+    const valeur = valeurs[i + 1] ?? "";
+    if (valeurs[i] === "-c" && !valeur.includes("=")) repertoire = valeur;
     i += OPTIONS_GLOBALES_A_VALEUR.has(valeurs[i]) ? 2 : 1;
   }
-  return { position: i, action: valeurs[i], options: valeurs.slice(i + 1) };
+  return {
+    position: i,
+    action: valeurs[i],
+    options: valeurs.slice(i + 1),
+    repertoire,
+  };
 }
 
 /**
@@ -63,60 +78,33 @@ function pushInterdit(options) {
   const versMain = options.find(
     (option) => !option.startsWith("-") && VERS_MAIN.test(option),
   );
-  if (!versMain) return null;
-  return `push vers main (${versMain}) : main ne s'atteint que par pull request`;
-}
-
-const toutLeDepot = (options) => options.some((o) => TOUT_LE_DEPOT.has(o));
-
-function restoreInterdit(options) {
-  if (options.some((option) => /^(--so|-s)/.test(option))) {
-    return "git restore --source réécrit la copie de travail";
+  if (versMain) {
+    return `push vers main (${versMain}) : main ne s'atteint que par pull request`;
   }
-  const indexSeul =
-    options.some((option) => option.startsWith("--st")) &&
-    !options.some((option) => /^(--wo|-w)/.test(option));
-  if (indexSeul || !toutLeDepot(options)) return null;
-  return "git restore . efface les modifications en cours";
+  return suppressionDistante(options);
 }
 
-function branchInterdit(options) {
-  const suppression = options.some((option) =>
-    /^(-[a-z]*d[a-z]*|--del)/.test(option),
+const REGLES = { ...DESTRUCTIONS, commit: commitInterdit, push: pushInterdit };
+
+/** Un commit ou un push là où `.husky/_` manque ne passe par aucun hook. */
+function sansHooks(git, dossier) {
+  if (!ACTIONS_QUI_LANCENT_LES_HOOKS.has(git.action) || !dossier) return null;
+  if (!hooksAbsents(dossier)) return null;
+  return (
+    `git ${git.action} dans un dépôt ou un worktree sans hooks (.husky/_ absent) : ` +
+    "aucun contrôle ne tournerait. Amorcer d'abord, depuis le dossier principal : " +
+    "node scripts/preparer-worktree.mjs <id> (il lance pnpm install)"
   );
-  if (!suppression) return null;
-  const branche = options.find(
-    (option) => !estUneOption(option) && !BRANCHES_JETABLES.test(option),
-  );
-  return branche
-    ? `suppression de la branche ${branche} interdite (seules chore/* et feature/*)`
-    : null;
 }
 
-const REGLES = {
-  commit: commitInterdit,
-  push: pushInterdit,
-  reset: (options) =>
-    options.some((option) => option.startsWith("--ha"))
-      ? "git reset --hard efface le travail"
-      : null,
-  clean: () => "git clean efface les fichiers non suivis",
-  checkout: (options) =>
-    toutLeDepot(options)
-      ? "git checkout . efface les modifications en cours"
-      : null,
-  restore: restoreInterdit,
-  branch: branchInterdit,
-  "commit-tree": () => "git commit-tree contourne les hooks git",
-  "update-index": (options) =>
-    options.some((option) => /^--(as|sk)/.test(option))
-      ? "git update-index --assume-unchanged/--skip-worktree cache une modification aux hooks"
-      : null,
-};
-
-/** Raison du refus de la commande git, ou null. */
-export function gitInterdit(valeurs) {
+/** Raison du refus de la commande git lancée dans `dossier`, ou null. */
+export function gitInterdit(valeurs, dossierCourant) {
   const git = argumentsGit(valeurs);
-  const regle = git && REGLES[git.action];
-  return regle ? regle(git.options) : null;
+  if (!git) return null;
+  const dossier =
+    dossierCourant && git.repertoire
+      ? resoudre(dossierCourant, git.repertoire)
+      : dossierCourant;
+  const regle = REGLES[git.action];
+  return regle?.(git.options, { dossier }) ?? sansHooks(git, dossier);
 }

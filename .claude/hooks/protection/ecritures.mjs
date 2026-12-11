@@ -49,7 +49,7 @@ const COPIEURS = new Set([
 ]);
 // Écrivent seulement avec `-i` (modification en place).
 const EDITEURS_EN_PLACE = new Set(["sed", "perl"]);
-const INTERPRETEURS = new Set([
+export const INTERPRETEURS = new Set([
   "node",
   "deno",
   "bun",

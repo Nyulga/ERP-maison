@@ -1,6 +1,6 @@
-// Contournements des hooks git et des migrations (ADR 012, ADR 013) : `--no-verify` et
+// Contournements des hooks git et des migrations (ADR 012, 013, 014) : `--no-verify` et
 // ses abréviations, `HUSKY=0` sous toutes ses formes, `core.hooksPath` (sauf en
-// lecture : `git config --get`), `GIT_CONFIG_*`, `drizzle-kit push`.
+// lecture : `git config --get`, ou la clé seule), `GIT_CONFIG_*`, `drizzle-kit push`.
 import { argumentsGit } from "./git.mjs";
 
 const REGLES_PAR_MOT = [
@@ -12,14 +12,25 @@ const REGLES_PAR_MOT = [
   ],
 ];
 const LECTURES_DE_CONFIG = /^(--get|--list|-l$|get$|list$)/;
+const PORTEES = /^--(local|global|system|worktree|show-origin|show-scope)$/;
 
-/** Vrai si la commande git lit seulement sa configuration (`git config --get …`). */
+/** `git config [--local…] <clé>` : une clé seule, sans valeur, se lit. */
+function cleSeule(options) {
+  const autres = options.filter((option) => !PORTEES.test(option));
+  return autres.length === 1 && !autres[0].startsWith("-");
+}
+
+/**
+ * Position de l'action si la commande git lit seulement sa configuration
+ * (`git config --get …`, `git config core.hooksPath`), sinon null.
+ */
 function lectureDeConfiguration(valeurs) {
   const git = argumentsGit(valeurs);
   if (git?.action !== "config") return null;
-  return git.options.some((option) => LECTURES_DE_CONFIG.test(option))
-    ? git.position
-    : null;
+  const lecture =
+    git.options.some((option) => LECTURES_DE_CONFIG.test(option)) ||
+    cleSeule(git.options);
+  return lecture ? git.position : null;
 }
 
 function cheminDesHooksDetourne(valeurs) {

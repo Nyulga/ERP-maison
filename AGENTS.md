@@ -480,30 +480,43 @@ synthèse : `docs/architecture.md`.
   d'une modification non indexée d'un fichier suivi, d'un `.env*` indexé (sauf
   `.env.example`), de `package.json` sans `pnpm-lock.yaml` ; puis `pnpm verifier` (Biome,
   frontières, duplication, désactivations, tests sautés, `process` ou `.env` hors de
-  `src/core/env.ts`, noms interdits), `pnpm typecheck` et `gitleaks` (obligatoire sur le
-  poste), filtre `.env*` sans casse. Le message passe commitlint, sans exception
+  `src/core/env.ts`, noms interdits, exception de gitleaks, configurations concurrentes),
+  `pnpm typecheck` et `gitleaks` (obligatoire sur le poste), filtre `.env*` sans casse. Le message passe commitlint, sans exception
   (« fixup! », « Merge … » refusés ; types `feat`, `fix`, `test`, `chore`, `docs`,
   `refactor`, `revert`).
   Avant le push : copie de travail propre, puis `pnpm verifier`, `pnpm typecheck`,
   `pnpm build` et `pnpm test` (les tests d'intégration exigent `docker compose up -d`).
   Jamais `--no-verify`.
-- **Garde-fous de l'agent** (ADR 012, ADR 013) : `.claude/settings.json` et les hooks
+- **Garde-fous de l'agent** (ADR 012, 013, 014) : `.claude/settings.json` et les hooks
   `.claude/hooks/` refusent la lecture et l'écriture des `.env*` (sauf `.env.example`),
-  l'écriture des fichiers de contrôle (`biome.json`, `tsconfig.json`, `package.json`, les
-  `*.config.ts`, `.gitignore`, `.husky/`, `drizzle/`, `pnpm-lock.yaml`, `CLAUDE.md`,
-  `AGENTS.md`, `.claude/settings*`, `hooks/`, `agents/`, `commands/`, `skills/`…), y
-  compris par une commande (`>`, `sed -i`, `rm`, `mv`, `cp`…), les suppressions
-  récursives hors de `.worktrees/`, `git clean`, `git checkout .`, `git restore .`, le
-  push forcé, de toutes les branches ou vers `main`, `git reset --hard`, `drizzle-kit
-  push`, `--no-verify`, `HUSKY=0`, `core.hooksPath`. `.claude/rules/` et ce fichier
-  restent modifiables. Un refus commence par `Blocked:` : ne pas le contourner, le
+  l'écriture des fichiers de contrôle (`biome.json*`, `tsconfig*.json`, `package.json`,
+  les `*.config.*`, `.dependency-cruiser.*`, `.gitleaks.toml`, `.gitleaksignore`,
+  `.npmrc`, `pnpm-workspace.yaml`, `.gitignore`, `.github/`, `.husky/`, `drizzle/`,
+  `pnpm-lock.yaml`, `CLAUDE.md`, `AGENTS.md`, `.claude/settings*`, `hooks/`, `agents/`,
+  `commands/`, `skills/`…), y compris par une commande (`>`, `sed -i`, `rm`, `mv`,
+  `cp`…) ; un chemin est lu `..` résolu et sans `::$DATA`. Suppression récursive
+  admise seulement sur `node_modules`, `.next`, `coverage`, `test-results`,
+  `playwright-report`, `.ztp/evidence/<id>` et `.worktrees/<id>`, par toutes les voies
+  (`rm -r`, `rmSync`, `rmtree`, `find -exec rm`, `xargs rm`, `| Remove-Item`, `rd /s`,
+  `rimraf`) ; un dossier suivi se retire par `git rm -r`. Refusés aussi : `git clean`,
+  `git checkout -f|.|-- <dossier ou fichier modifié>`, `git switch -f|--discard-changes`,
+  `git restore` sans `--staged`, `git stash clear|drop`, `git branch -f dev|main`,
+  `git update-ref`, `git push --delete dev|main` (et `:dev`), le push forcé, de toutes
+  les branches ou vers `main`, `git reset --hard`, `drizzle-kit push`, `--no-verify`,
+  `HUSKY=0`, `core.hooksPath` (sauf en lecture), `rg -u|--no-ignore`, et tout `git commit`
+  ou `git push` dans un worktree sans `.husky/_`. Un Grep sur la racine est permis (il
+  respecte `.gitignore`) ; le corps d'un `gh pr|issue` et le heredoc d'un
+  `git commit -F -` ne sont pas analysés. `.claude/rules/` et ce fichier restent
+  modifiables. Un refus commence par `Blocked:` : ne pas le contourner, le
   signaler. Biome formate chaque fichier écrit ; une erreur restante revient à corriger
   aussitôt. Ces garde-fous arrêtent l'erreur ; le mur est la CI et la protection de
   `main` sur GitHub (ADR 013).
-- **Amorçage d'un worktree** (ADR 013) : après `git worktree add .worktrees/<id> …`,
+- **Amorçage d'un worktree** (ADR 013, 014) : après `git worktree add .worktrees/<id> …`,
   `node scripts/preparer-worktree.mjs <id>` copie les `.env*` locaux (sauf
-  `.env.example`) du dossier principal, sans en afficher le contenu. Jamais `cp .env…` :
-  la permission le refuse.
+  `.env.example`) du dossier principal, sans en afficher le contenu, lance
+  `pnpm install --frozen-lockfile` dans le worktree et vérifie que les hooks git y sont
+  installés (`.husky/_`). Sans lui, aucun hook git ne tourne dans le worktree : le hook
+  de l'agent y refuse commit et push. Jamais `cp .env…` : la permission le refuse.
 - **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
   avant d'utiliser une API Next.js.
 - **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,

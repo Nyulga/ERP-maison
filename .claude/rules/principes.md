@@ -52,9 +52,11 @@ En plus :
 - **Retour anticipé** plutôt qu'une pile de `if` imbriqués.
 - **Pas de code mort, pas de code commenté**, pas de `TODO` sans issue associée.
 - **Pas de fichier ni de dossier `util(s)`, `utility`, `utilities`, `helper(s)`, `common`,
-  `misc` ou `shared`**, seul, en préfixe, en suffixe, numéroté ou entre parenthèses
-  (`utils-dates/`, `date-helpers.ts`, `utils2.ts`, `(utils)/`) : un code transverse
-  porte un nom qui dit ce qu'il fait (`format-montant.ts`, `horloge.ts`). `lib` reste admis.
+  `misc`, `shared`, ni leurs équivalents français `outil(s)`, `commun(s)`, `divers`,
+  `partage`, `aide(s)`**, seul, en préfixe, en suffixe, numéroté ou entre parenthèses
+  (`utils-dates/`, `date-helpers.ts`, `outils2.ts`, `(commun)/`) : un code transverse
+  porte un nom qui dit ce qu'il fait (`format-montant.ts`, `horloge.ts`). `lib` reste
+  admis (ADR 014).
 - **Seul `src/core/env.ts` mentionne `process` ou `.env`** dans `src/` (ADR 012, 013).
 - **Dans un module, seuls `*.repository.ts`, `*.schema.ts` et les tests du repository
   importent `drizzle-orm`, `pg`, `src/core/db/`, `src/adapters/` ou `src/assemblage/`** ;
@@ -62,11 +64,16 @@ En plus :
   aucun : règle `module-sans-infrastructure` (ADR 013).
 - **Pas de `any` explicite** : Biome `noExplicitAny` en erreur (ADR 013).
 - **Désactiver une règle est interdit** : `biome-ignore`, `@ts-ignore`,
-  `@ts-expect-error`, `@ts-nocheck`, y compris dans la configuration à la racine et les
-  `.mts`/`.cts`, dans tout fichier de code suivi (`docker/`, `drizzle/` compris) ; un
-  test ne se saute sous aucune forme (`.skip`, `ctx.skip()`, `it["skip"]`, `.skipIf`,
-  `.runIf`, `.todo`, `.fails`). Vraiment inévitable : s'arrêter, demander l'accord
-  du PO, et écrire la justification sur la même ligne.
+  `@ts-expect-error`, `@ts-nocheck`, quelle que soit la casse, y compris dans la
+  configuration à la racine et les `.mts`/`.cts`, dans tout fichier de code suivi
+  (`docker/`, `drizzle/` compris) ; l'exception en ligne de gitleaks (`gitleaks` suivi de
+  `:allow`) est interdite dans tout fichier suivi ; un test ne se saute sous aucune forme
+  (`.skip`, `ctx.skip()`, `skip()`, `it["skip"]`, `.skipIf`, `.runIf`, `.todo`, `.fails`,
+  les options `{ skip: true }`, `{ fails: true }`, `{ todo: true }`). Vraiment
+  inévitable : s'arrêter, demander l'accord du PO, et écrire la justification sur la
+  même ligne.
+- **Une seule configuration par outil** à la racine : pas de `.dependency-cruiser.json`
+  à côté du `.cjs`, ni de `next.config.js` à côté du `.ts` (ADR 014).
 
 ### Anti-patterns interdits
 - Singleton et état global modifiable — seule exception : les instances uniques créées
@@ -114,8 +121,9 @@ Cette règle n'y ajoute que deux points :
 
 - `pnpm verifier` passe : Biome (tailles, complexité, paramètres), dependency-cruiser
   (cycles, frontières, `src/assemblage/`), jscpd (duplication), puis
-  `scripts/verifier-desactivations.mjs` (désactivations de règle, tests sautés, mention
-  de `process` ou de `.env`, noms interdits).
+  `scripts/verifier-desactivations.mjs` (désactivations de règle, exception de
+  gitleaks, tests sautés, mention de `process` ou de `.env`, noms interdits,
+  configurations concurrentes).
 - Les points de lecture (SOLID, imbrication, commentaires, sobriété) sont relus par le
   `reviewer` de `/ztp-review`.
 
