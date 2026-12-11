@@ -56,10 +56,11 @@ pure de la couche commune) : il n'est pas figé ici. Budget : 7/25.
 
 ## Lancer l'e2e (AC1) — séquence du ship
 
-Même base dédiée `erp_e2e` que s01 (`docs/tests/s01-connexion-equipe.md`). Le spec installe
-sa propre entreprise : il se lance **seul**, après la remise à zéro (avec
-`connexion.spec.ts` sur la même base, la seconde installation serait refusée — conflit
-connu, non réglé par s02).
+Même base dédiée `erp_e2e` que s01 (`docs/tests/s01-connexion-equipe.md`). Une seule
+séquence pour toute la suite : l'entreprise est installée une fois par
+`e2e/installation.setup.ts` (compte de `e2e/compte-e2e.ts`), que le spec soit lancé seul ou
+avec les autres. Note (chore e2e-installation-unique) : ce spec figé a été repris après sa
+livraison ; ses assertions sont inchangées, le conflit d'installation est réglé.
 
 1. `docker compose up -d`
 2. Rien n'écoute sur le port de la story (3002).

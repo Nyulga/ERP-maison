@@ -1,19 +1,9 @@
 // Parcours de bout en bout de s02 (AC1) : le chef installé, connecté, crée un client depuis
 // l'accueil ; la liste, rendue par le serveur, relit en base la fiche enregistrée, et le
-// formulaire de modification en relit l'adresse. Même base dédiée `erp_e2e` que
-// `connexion.spec.ts`, remise à zéro par `Sandbox reset` avant le passage, désignée par
-// `DATABASE_URL` dans l'environnement. Lancé seul : deux specs qui installent chacun leur
-// entreprise sur la même base, la seconde installation serait refusée (plan s02).
-import { execSync } from "node:child_process";
+// formulaire de modification en relit l'adresse. L'entreprise est installée une seule fois
+// par `installation.setup.ts` ; le compte vient de `compte-e2e.ts`.
 import { expect, test } from "@playwright/test";
-import { lireUrlBaseE2e } from "../scripts/e2e/url-base-e2e";
-
-const ENTREPRISE = {
-  INSTALLATION_ENTREPRISE_NOM: "Studio Clients E2E",
-  INSTALLATION_CHEF_NOM: "Alex Démo",
-  INSTALLATION_CHEF_EMAIL: "chef.clients.e2e@example.com",
-  INSTALLATION_CHEF_MOT_DE_PASSE: "mot-de-passe-clients-e2e",
-};
+import { COMPTE_E2E } from "./compte-e2e";
 
 const CLIENT = {
   nom: "Salle des Fêtes Démo",
@@ -24,24 +14,10 @@ const CLIENT = {
   ville: "Lyon",
 };
 
-test.beforeAll(() => {
-  // Garde : le serveur et l'installation ne touchent que la base locale `erp_e2e`,
-  // jamais celle de développement (lève sinon, avant toute écriture).
-  lireUrlBaseE2e(process.env.DATABASE_URL ?? "");
-  execSync("pnpm exec tsx scripts/installer.ts", {
-    stdio: "inherit",
-    env: { ...process.env, ...ENTREPRISE },
-  });
-});
-
 test("AC1 — créer un client l'affiche dans la liste", async ({ page }) => {
   await page.goto("/connexion");
-  await page
-    .getByTestId("champ-email")
-    .fill(ENTREPRISE.INSTALLATION_CHEF_EMAIL);
-  await page
-    .getByTestId("champ-mot-de-passe")
-    .fill(ENTREPRISE.INSTALLATION_CHEF_MOT_DE_PASSE);
+  await page.getByTestId("champ-email").fill(COMPTE_E2E.email);
+  await page.getByTestId("champ-mot-de-passe").fill(COMPTE_E2E.motDePasse);
   await page.getByTestId("bouton-connexion").click();
   await expect(page).toHaveURL("/");
 
