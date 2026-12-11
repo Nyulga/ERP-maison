@@ -1,5 +1,6 @@
-// Connexion d'un membre (s01 AC1, AC2, AC7 ; s17) : réservation atomique du rang de l'essai
-// par e-mail normalisé, verrouillage, vérification du mot de passe, ouverture d'une session
+// Connexion d'un membre (s01 AC1, AC2, AC7 ; s17 ; s18) : réservation atomique du rang de
+// l'essai par e-mail normalisé, sur une fenêtre de 15 min, verrouillage, vérification du mot
+// de passe, purge des sessions expirées et des tentatives périmées, ouverture d'une session
 // neuve. Toujours le même refus, que l'e-mail existe ou non, verrouillé ou non (règle
 // `sessions-et-jetons`). Le verrou est posé par une écriture conditionnelle qui ne
 // remplace jamais un verrou existant (ADR 021).
@@ -28,7 +29,11 @@ const MINUTE_MS = 60_000;
 /** Durée d'une session, repoussée à chaque requête authentifiée (ADR 018). */
 export const DUREE_SESSION_MS = 8 * 60 * MINUTE_MS;
 
-/** Nombre d'échecs qui verrouille un identifiant, et durée du verrou (AC7, ADR 018). */
+/**
+ * Nombre d'échecs qui verrouille un identifiant, et durée du verrou (AC7, ADR 018). La même
+ * durée borne la fenêtre du compteur d'échecs et la purge des tentatives (s18, ADR 022) :
+ * une seule constante, décision du PO.
+ */
 export const ECHECS_AVANT_VERROU = 5;
 export const DUREE_VERROU_MS = 15 * MINUTE_MS;
 
@@ -132,7 +137,12 @@ export async function seConnecter(
   // Le rang est réservé avant toute vérification : des essais simultanés ne passent
   // jamais tous le contrôle (revue F1).
   const maintenant = horloge.maintenant();
-  const essai = await repository.reserverEssai(email, maintenant);
+  // Un dernier essai vieux de plus de 15 min, sans verrou en cours, ne compte plus (s18).
+  const essai = await repository.reserverEssai(
+    email,
+    maintenant,
+    DUREE_VERROU_MS,
+  );
   if (estRefuseSansVerifier(essai, maintenant)) {
     // Au-delà du 5e rang et sans verrou, deux cas réels : une rafale en cours, dont le 5e
     // essai n'a pas encore écrit le sien, ou un 5e essai interrompu qui ne l'écrira jamais.
@@ -151,6 +161,13 @@ export async function seConnecter(
     await verrouillerSiDernierEssai(dependances, email, essai);
     return echec();
   }
+  // Purge avant d'ouvrir la session neuve, qui n'est donc jamais concernée (s18, ADR 022).
+  // Une panne de base ici fait échouer la connexion, comme toute écriture.
+  await repository.purgerApresConnexion(
+    membre.entrepriseId,
+    maintenant,
+    DUREE_VERROU_MS,
+  );
   await repository.effacerTentatives(email);
   return { ok: true, valeur: await ouvrirSession(dependances, membre) };
 }

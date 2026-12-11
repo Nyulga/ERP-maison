@@ -3,7 +3,7 @@
 // Toute lecture de données d'entreprise est filtrée par l'entreprise reçue de la session ;
 // seule la recherche du membre par e-mail, à la connexion, précède toute session.
 import "server-only";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import type { Base, Transaction } from "@/core/db/client";
 import { entreprises } from "@/core/db/entreprises.schema";
 import {
@@ -41,27 +41,40 @@ async function trouverMembreParEmail(
   return membre ?? null;
 }
 
+/** Un essai de connexion à réserver, et la fenêtre fixée par le service (s18). */
+type EssaiAReserver = { email: string; maintenant: Date; fenetreMs: number };
+
 /**
  * Réserve le rang d'un essai en une seule instruction (revue F1) : l'insertion ou
  * l'incrément se fait sous le verrou de ligne de PostgreSQL, donc deux essais simultanés
  * ne lisent jamais le même compteur. Un verrou échu à `maintenant` remet le rang à 1 et
- * s'efface ; un verrou en cours est renvoyé tel quel, jamais prolongé.
+ * s'efface ; un verrou en cours est renvoyé tel quel, jamais prolongé. Sans verrou, un
+ * dernier essai sorti de la fenêtre remet aussi le rang à 1 ; chaque essai écrit son
+ * instant dans `dernier_essai` (s18, ADR 022). Les expressions du `SET` lisent toutes
+ * l'ancienne ligne : l'ordre des colonnes n'y change rien.
  */
 async function reserverEssai(
   db: ExecuteurEquipe,
-  email: string,
-  maintenant: Date,
+  { email, maintenant, fenetreMs }: EssaiAReserver,
 ): Promise<EssaiReserve> {
   const verrou = tentativesConnexion.verrouilleJusqua;
+  const seuil = new Date(maintenant.getTime() - fenetreMs).toISOString();
   const verrouEchu = sql`${verrou} <= ${maintenant.toISOString()}::timestamptz`;
+  const essaiPerime = sql`(${verrou} IS NULL AND ${tentativesConnexion.dernierEssai} <= ${seuil}::timestamptz)`;
   const [essai] = await db
     .insert(tentativesConnexion)
-    .values({ email, echecs: 1, verrouilleJusqua: null })
+    .values({
+      email,
+      echecs: 1,
+      verrouilleJusqua: null,
+      dernierEssai: maintenant,
+    })
     .onConflictDoUpdate({
       target: tentativesConnexion.email,
       set: {
-        echecs: sql`CASE WHEN ${verrouEchu} THEN 1 ELSE ${tentativesConnexion.echecs} + 1 END`,
+        echecs: sql`CASE WHEN ${verrouEchu} OR ${essaiPerime} THEN 1 ELSE ${tentativesConnexion.echecs} + 1 END`,
         verrouilleJusqua: sql`CASE WHEN ${verrouEchu} THEN NULL ELSE ${verrou} END`,
+        dernierEssai: maintenant,
       },
     })
     .returning({ rang: tentativesConnexion.echecs, verrouilleJusqua: verrou });
@@ -88,6 +101,42 @@ async function poserVerrouSiAbsent(
         isNull(tentativesConnexion.verrouilleJusqua),
       ),
     );
+}
+
+/** Ce que la purge d'après connexion reçoit du service (s18). */
+type Purge = { entrepriseId: string; maintenant: Date; fenetreMs: number };
+
+/**
+ * Purge après une connexion réussie (s18, ADR 022), deux suppressions dans une seule
+ * transaction : les sessions expirées de **l'entreprise du membre** seulement
+ * (cloisonnement) ; les tentatives au verrou échu, ou sans verrou au dernier essai sorti de
+ * la fenêtre — jamais une ligne sous un verrou en cours. `tentatives_connexion` n'a pas
+ * d'entreprise, par construction : sa purge vaut pour toute l'instance.
+ */
+async function purgerApresConnexion(
+  db: ExecuteurEquipe,
+  { entrepriseId, maintenant, fenetreMs }: Purge,
+): Promise<void> {
+  const verrou = tentativesConnexion.verrouilleJusqua;
+  const seuil = new Date(maintenant.getTime() - fenetreMs);
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(sessions)
+      .where(
+        and(
+          eq(sessions.entrepriseId, entrepriseId),
+          lte(sessions.expireLe, maintenant),
+        ),
+      );
+    await tx
+      .delete(tentativesConnexion)
+      .where(
+        or(
+          lte(verrou, maintenant),
+          and(isNull(verrou), lte(tentativesConnexion.dernierEssai, seuil)),
+        ),
+      );
+  });
 }
 
 /**
@@ -171,7 +220,10 @@ export function creerRepositoryEquipe(db: ExecuteurEquipe): RepositoryEquipe {
     trouverMembreParEmail: (email) => trouverMembreParEmail(db, email),
     poserVerrouSiAbsent: (email, verrouilleJusqua) =>
       poserVerrouSiAbsent(db, email, verrouilleJusqua),
-    reserverEssai: (email, maintenant) => reserverEssai(db, email, maintenant),
+    reserverEssai: (email, maintenant, fenetreMs) =>
+      reserverEssai(db, { email, maintenant, fenetreMs }),
+    purgerApresConnexion: (entrepriseId, maintenant, fenetreMs) =>
+      purgerApresConnexion(db, { entrepriseId, maintenant, fenetreMs }),
     effacerTentatives: async (email) => {
       await db
         .delete(tentativesConnexion)

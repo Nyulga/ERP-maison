@@ -12,6 +12,21 @@ import type {
 } from "../equipe.types";
 import type { EntrepriseDeTest, MembreDeTest } from "./fabriques";
 
+/**
+ * Une ligne de tentatives ne compte plus à `maintenant` : verrou échu, ou, sans verrou, dernier
+ * essai antérieur ou égal à `maintenant − fenetreMs`. Jamais sous un verrou en cours. Mêmes
+ * conditions que le SQL du vrai repository (s18).
+ */
+function nePlusCompter(
+  tentatives: TentativesConnexion,
+  maintenant: Date,
+  fenetreMs: number,
+): boolean {
+  const verrou = tentatives.verrouilleJusqua;
+  if (verrou != null) return verrou.getTime() <= maintenant.getTime();
+  return tentatives.dernierEssai.getTime() <= maintenant.getTime() - fenetreMs;
+}
+
 export class FauxRepositoryEquipe implements RepositoryEquipe {
   readonly entreprises = new Map<string, EntrepriseDeTest>();
   readonly membres = new Map<string, MembreDeTest>();
@@ -54,21 +69,51 @@ export class FauxRepositoryEquipe implements RepositoryEquipe {
     }
   }
 
-  /** Même contrat que le vrai : lecture et écriture sans `await` entre elles, donc atomiques. */
-  async reserverEssai(email: string, maintenant: Date): Promise<EssaiReserve> {
+  /**
+   * Même contrat que le vrai : lecture et écriture sans `await` entre elles, donc atomiques.
+   * Le rang repart à 1 sur un verrou échu, ou, sans verrou, sur un dernier essai sorti de
+   * la fenêtre (s18) ; chaque essai écrit son instant.
+   */
+  async reserverEssai(
+    email: string,
+    maintenant: Date,
+    fenetreMs: number,
+  ): Promise<EssaiReserve> {
     const precedentes = this.tentatives.get(email);
-    const verrou = precedentes?.verrouilleJusqua;
-    const verrouEchu =
-      verrou != null && verrou.getTime() <= maintenant.getTime();
     const tentatives: TentativesConnexion =
-      !precedentes || verrouEchu
-        ? { email, echecs: 1, verrouilleJusqua: null }
-        : { ...precedentes, echecs: precedentes.echecs + 1 };
+      !precedentes || nePlusCompter(precedentes, maintenant, fenetreMs)
+        ? { email, echecs: 1, verrouilleJusqua: null, dernierEssai: maintenant }
+        : {
+            ...precedentes,
+            echecs: precedentes.echecs + 1,
+            dernierEssai: maintenant,
+          };
     this.tentatives.set(email, tentatives);
     return {
       rang: tentatives.echecs,
       verrouilleJusqua: tentatives.verrouilleJusqua,
     };
+  }
+
+  /** Mêmes conditions que le vrai (s18) : seulement cette entreprise, jamais un verrou en cours. */
+  async purgerApresConnexion(
+    entrepriseId: string,
+    maintenant: Date,
+    fenetreMs: number,
+  ) {
+    for (const [empreinte, session] of this.sessions) {
+      if (
+        session.entrepriseId === entrepriseId &&
+        session.expireLe.getTime() <= maintenant.getTime()
+      ) {
+        this.sessions.delete(empreinte);
+      }
+    }
+    for (const [email, tentatives] of this.tentatives) {
+      if (nePlusCompter(tentatives, maintenant, fenetreMs)) {
+        this.tentatives.delete(email);
+      }
+    }
   }
 
   async effacerTentatives(email: string) {

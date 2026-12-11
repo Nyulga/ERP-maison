@@ -40,11 +40,15 @@ export type MembreAuthentifiable = {
   actif: boolean;
 };
 
-/** Compteur d'échecs de connexion d'un identifiant, existant ou non (AC7). */
+/**
+ * Compteur d'échecs de connexion d'un identifiant, existant ou non (AC7), et l'instant de
+ * son dernier essai : un dernier essai sorti de la fenêtre ne compte plus (s18).
+ */
 export type TentativesConnexion = {
   email: string;
   echecs: number;
   verrouilleJusqua: Date | null;
+  dernierEssai: Date;
 };
 
 /** Rang d'un essai de connexion réservé, et le verrou en cours s'il y en a un (AC7, F1). */
@@ -93,8 +97,27 @@ export interface RepositoryEquipe {
    * un rang distinct, jamais le même. Un verrou échu à `maintenant` ne compte plus : le rang
    * repart à 1, sans verrou. Un verrou en cours est renvoyé tel quel, jamais prolongé. Le
    * seuil et la durée du verrou restent au service.
+   *
+   * Fenêtre (s18, obligatoire) : sans verrou, un dernier essai antérieur ou égal à
+   * `maintenant − fenetreMs` ne compte plus, le rang repart à 1 ; jamais sous un verrou en
+   * cours. Chaque essai écrit son instant. La durée de la fenêtre reste au service.
    */
-  reserverEssai(email: string, maintenant: Date): Promise<EssaiReserve>;
+  reserverEssai(
+    email: string,
+    maintenant: Date,
+    fenetreMs: number,
+  ): Promise<EssaiReserve>;
+  /**
+   * Purge après une connexion réussie (s18) : les sessions de **cette entreprise** expirées
+   * à `maintenant`, jamais celles d'une autre ; les tentatives dont le verrou est échu, ou
+   * sans verrou dont le dernier essai est antérieur ou égal à `maintenant − fenetreMs`.
+   * Jamais une tentative sous un verrou en cours. La durée de la fenêtre reste au service.
+   */
+  purgerApresConnexion(
+    entrepriseId: string,
+    maintenant: Date,
+    fenetreMs: number,
+  ): Promise<void>;
   effacerTentatives(email: string): Promise<void>;
   creerSession(session: NouvelleSession): Promise<void>;
   lireSession(empreinte: string): Promise<SessionEnregistree | null>;

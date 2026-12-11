@@ -89,7 +89,7 @@ seul le module `equipe` l'écrit :
 | `reglages` | taux horaire en centimes HT, TVA en points de base | `entreprise_id` (1-1) |
 | `membres` | e-mail (minuscules, unique sur l'instance), nom, rôle (3), empreinte argon2id, actif | `id`, index sur `entreprise_id` |
 | `sessions` | empreinte SHA-256 du jeton, membre, entreprise, expiration (8 h glissantes) | `empreinte`, index sur `membre_id` et `entreprise_id` |
-| `tentatives_connexion` | e-mail normalisé, échecs, verrouillé jusqu'à (AC7) | `email`, sans clé étrangère |
+| `tentatives_connexion` | e-mail normalisé, échecs, verrouillé jusqu'à (AC7), dernier essai (fenêtre de 15 min, purge à la connexion, ADR 022) | `email`, sans clé étrangère |
 
 Table posée par s02 (`src/modules/clients-chantiers/clients-chantiers.schema.ts`) :
 

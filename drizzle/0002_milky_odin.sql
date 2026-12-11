@@ -1,0 +1,1 @@
+ALTER TABLE "tentatives_connexion" ADD COLUMN "dernier_essai" timestamp with time zone DEFAULT now() NOT NULL;

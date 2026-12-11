@@ -72,10 +72,13 @@ export const sessions = pgTable(
 
 /**
  * Échecs de connexion par e-mail normalisé, que le membre existe ou non (AC7) : aucune
- * clé étrangère, pour ne jamais révéler l'existence d'un identifiant.
+ * clé étrangère, pour ne jamais révéler l'existence d'un identifiant. `dernier_essai` est
+ * écrit à chaque essai : un dernier essai sorti de la fenêtre de 15 min ne compte plus, et
+ * la ligne est purgée à la connexion suivante (s18, ADR 022).
  */
 export const tentativesConnexion = pgTable("tentatives_connexion", {
   email: text("email").primaryKey(),
   echecs: integer("echecs").notNull(),
   verrouilleJusqua: instant("verrouille_jusqua"),
+  dernierEssai: instant("dernier_essai").notNull().defaultNow(),
 });
