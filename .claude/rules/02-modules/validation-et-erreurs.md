@@ -15,4 +15,4 @@ paths:
 - `code` est une constante nommée stable ; `message` est en français et lisible par le
   client.
 
-Anchor: docs/decisions/015-conventions-de-code.md (ancre de code posée par s02)
+Anchor: src/modules/clients-chantiers/clients-chantiers.validation.ts, src/modules/clients-chantiers/clients-chantiers.service.ts, src/core/resultat.ts

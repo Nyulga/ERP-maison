@@ -2,7 +2,6 @@
 // le service, jamais par l'écran. L'e-mail est normalisé en minuscules avant toute
 // recherche (ADR 018) : `Camille@Example.com` et `camille@example.com` sont un seul compte.
 import { z } from "zod";
-import type { ErreurMetier } from "./equipe.types";
 
 /** Longueur minimale du mot de passe choisi à l'installation. */
 export const LONGUEUR_MIN_MOT_DE_PASSE = 12;
@@ -33,19 +32,3 @@ export const schemaInstallation = z.object({
       error: `Le mot de passe compte au moins ${LONGUEUR_MIN_MOT_DE_PASSE} caractères.`,
     }),
 });
-
-export const SAISIE_INVALIDE = "SAISIE_INVALIDE";
-
-/** Erreur de saisie, avec un message par champ, à partir d'un échec de validation Zod. */
-export function erreurDeSaisie(erreur: z.ZodError): ErreurMetier {
-  const champs: Record<string, string> = {};
-  for (const probleme of erreur.issues) {
-    const champ = String(probleme.path[0] ?? "saisie");
-    champs[champ] ??= probleme.message;
-  }
-  return {
-    code: SAISIE_INVALIDE,
-    message: "La saisie contient des erreurs.",
-    champs,
-  };
-}

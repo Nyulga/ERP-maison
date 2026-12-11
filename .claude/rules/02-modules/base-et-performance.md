@@ -14,4 +14,4 @@ paths:
 - Une migration qui supprime ou renomme une colonne se découpe en deux livraisons :
   ajouter, puis retirer plus tard (`docs/deployment.md`).
 
-Anchor: docs/decisions/016-regles-securite-tests-qualite.md (ancre de code posée par s02)
+Anchor: src/modules/clients-chantiers/clients-chantiers.repository.ts, src/modules/clients-chantiers/clients-chantiers.schema.ts

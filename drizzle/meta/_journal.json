@@ -8,6 +8,13 @@
       "when": 1797008116487,
       "tag": "0000_old_kinsey_walden",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797015230234,
+      "tag": "0001_rich_silverclaw",
+      "breakpoints": true
     }
   ]
 }

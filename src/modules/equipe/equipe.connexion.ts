@@ -8,15 +8,18 @@ import {
   hacherMotDePasse,
   verifierMotDePasse,
 } from "@/core/crypto/mot-de-passe";
+import {
+  type ErreurMetier,
+  erreurDeSaisie,
+  type Resultat,
+} from "@/core/resultat";
 import type {
   DependancesEquipe,
-  ErreurMetier,
   EssaiReserve,
   MembreAuthentifiable,
-  Resultat,
   SessionOuverte,
 } from "./equipe.types";
-import { erreurDeSaisie, schemaConnexion } from "./equipe.validation";
+import { schemaConnexion } from "./equipe.validation";
 
 const MINUTE_MS = 60_000;
 

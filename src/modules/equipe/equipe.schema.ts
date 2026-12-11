@@ -1,6 +1,8 @@
-// Tables du module `equipe` (s01) : l'entreprise et ses réglages, ses membres, leurs
-// sessions et les tentatives de connexion. Lu aussi par `drizzle-kit`, hors de Next.js :
-// pas de `server-only` ici (règle `secrets-et-donnees-sensibles`).
+// Tables du module `equipe` (s01) : les réglages de l'entreprise, ses membres, leurs
+// sessions et les tentatives de connexion. La table `entreprises`, unité du cloisonnement,
+// vit dans la couche commune (ADR 019) ; ce module la référence et seul l'installe. Lu
+// aussi par `drizzle-kit`, hors de Next.js : pas de `server-only` ici (règle
+// `secrets-et-donnees-sensibles`).
 import {
   boolean,
   index,
@@ -11,6 +13,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { entreprises } from "@/core/db/entreprises.schema";
 
 /** Les trois rôles de bureau (ADR 002). */
 export const roleMembre = pgEnum("role_membre", [
@@ -21,12 +24,6 @@ export const roleMembre = pgEnum("role_membre", [
 
 const instant = (nom: string) =>
   timestamp(nom, { withTimezone: true, mode: "date" });
-
-export const entreprises = pgTable("entreprises", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  nom: text("nom").notNull(),
-  creeLe: instant("cree_le").notNull().defaultNow(),
-});
 
 /** Réglages de l'entreprise, un pour une : montants en centimes, TVA en points de base. */
 export const reglages = pgTable("reglages", {

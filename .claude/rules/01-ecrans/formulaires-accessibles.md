@@ -12,4 +12,4 @@ paths:
   (`required`).
 - Le détail visuel (composants, styles) viendra du design system (DS-05).
 
-Anchor: docs/decisions/016-regles-securite-tests-qualite.md (ancre de code posée par s02)
+Anchor: src/app/clients/formulaire-client.tsx

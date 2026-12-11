@@ -4,16 +4,16 @@
 import "server-only";
 import { empreinteDuJeton } from "@/core/crypto/jeton";
 import { hacherMotDePasse } from "@/core/crypto/mot-de-passe";
+import { erreurDeSaisie, type Resultat } from "@/core/resultat";
 import { DUREE_SESSION_MS, seConnecter } from "./equipe.connexion";
 import type {
   Accueil,
   ContexteSession,
   DependancesEquipe,
   Installation,
-  Resultat,
   SessionOuverte,
 } from "./equipe.types";
-import { erreurDeSaisie, schemaInstallation } from "./equipe.validation";
+import { schemaInstallation } from "./equipe.validation";
 
 export type { DependancesEquipe } from "./equipe.types";
 

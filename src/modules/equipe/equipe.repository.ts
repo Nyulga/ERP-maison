@@ -5,8 +5,8 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import type { Base, Transaction } from "@/core/db/client";
+import { entreprises } from "@/core/db/entreprises.schema";
 import {
-  entreprises,
   membres,
   reglages,
   sessions,

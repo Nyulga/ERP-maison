@@ -21,4 +21,4 @@ puis figés, budget) ; un bug corrigé commence par un test qui le reproduit (`p
 - **Écran et action serveur** : pas de test unitaire de rendu ; le parcours est couvert par
   l'e2e de la story.
 
-Anchor: docs/decisions/016-regles-securite-tests-qualite.md (ancre de code posée par s02)
+Anchor: src/modules/clients-chantiers/clients-chantiers.service.test.ts, src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts, src/core/recherche.test.ts

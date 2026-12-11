@@ -5,18 +5,6 @@ import type { Horloge } from "@/core/horloge";
 /** Les trois rôles de bureau (ADR 002). */
 export type Role = "chef_entreprise" | "charge_affaire" | "secretaire";
 
-/** Erreur métier renvoyée par le service (règle `validation-et-erreurs`). */
-export type ErreurMetier = {
-  code: string;
-  message: string;
-  champs?: Record<string, string>;
-};
-
-/** Résultat typé d'une commande du service. */
-export type Resultat<T> =
-  | { ok: true; valeur: T }
-  | { ok: false; erreur: ErreurMetier };
-
 /** Réglages de l'entreprise : taux horaire en centimes HT, TVA en points de base. */
 export type Reglages = {
   tauxHoraireCentimes: number;

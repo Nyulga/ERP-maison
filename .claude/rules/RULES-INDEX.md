@@ -5,7 +5,8 @@ fichier de ses chemins est lu ; **avant d'écrire dans une couche, lire ses règ
 tableau « Zone rules » d'`AGENTS.local.md` (mêmes chemins) reste l'index de la méthode,
 celui que lit Codex. Pas de dossier `04-adapters/` : aucun code ni aucune règle propre aux
 adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s02
-(clients)**, après s01 ; il posera les ancres de code des règles ADR 015 et 016.
+(clients)** — `src/modules/clients-chantiers/` et `src/app/clients/` — ancre des règles
+ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 
 | Règle | Couvre | Chemins | Quand la lire |
 |---|---|---|---|
