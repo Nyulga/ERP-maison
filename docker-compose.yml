@@ -1,0 +1,16 @@
+# PostgreSQL local, pour le développement et les tests d'intégration.
+# Démarrer : docker compose up -d
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: erp
+      POSTGRES_PASSWORD: erp
+      POSTGRES_DB: erp
+    ports:
+      - "5432:5432"
+    volumes:
+      - erp-postgres:/var/lib/postgresql
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+volumes:
+  erp-postgres:

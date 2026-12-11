@@ -1,0 +1,12 @@
+/* Styles globaux minimaux. Les jetons et les styles du produit sont posés par
+   /ztp-design-system (docs/design-system.md). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
