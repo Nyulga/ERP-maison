@@ -305,7 +305,7 @@ Design tool:       —
 Design validation: human
 Test budget:       25
 Test validation:   agent
-Fix level:         critical
+Fix level:         major
 Critical fix loops: 2
 Major fix loops:   1
 Verification mode: record
@@ -320,7 +320,7 @@ Worktree root:     .worktrees/
 Sandbox port base: 3000
 Sandbox vars:      —
 Sandbox schema:    —
-Sandbox reset:     —
+Sandbox reset:     pnpm exec tsx scripts/reinitialiser-base-e2e.ts
 Intent source:     repo
 Intent read:       —
 Intent write:      —
@@ -455,7 +455,7 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 ### Structure, stack, patterns, nommage
 
 Stack : TypeScript, Next.js 16 (App Router), Drizzle + PostgreSQL, Zod, Vitest,
-Playwright, Biome, dependency-cruiser, jscpd. Décisions : `docs/decisions/` (ADR 001 à 016),
+Playwright, Biome, dependency-cruiser, jscpd. Décisions : `docs/decisions/` (ADR 001 à 018),
 synthèse : `docs/architecture.md`.
 
 - **Structure** (ADR 008) : `src/app/` = écrans ; `src/modules/<domaine>/` = métier ;
@@ -465,7 +465,8 @@ synthèse : `docs/architecture.md`.
 - **Un module** = `index.ts` (seule porte d'entrée) + `<domaine>.service.ts` (règles
   métier) + `<domaine>.repository.ts` (accès Drizzle) + `<domaine>.schema.ts` (tables).
   Un module n'importe un autre que par son `index.ts` et n'écrit que dans ses tables.
-- **Nouvelle table** : dans `<domaine>.schema.ts`, réexportée par `src/core/db/schema.ts` ;
+- **Nouvelle table** : dans `<domaine>.schema.ts`, réexportée par `src/assemblage/schema.ts`
+  (lu par `drizzle.config.ts` ; `src/core/` n'importe aucun module) ;
   toute table de données d'entreprise porte l'entreprise.
 - **Migrations** : `pnpm db:generate`, fichier SQL relu, commit séparé ; `pnpm db:migrate`
   pour l'appliquer. Jamais `drizzle-kit push`.
@@ -517,6 +518,14 @@ synthèse : `docs/architecture.md`.
   `pnpm install --frozen-lockfile` dans le worktree et vérifie que les hooks git y sont
   installés (`.husky/_`). Sans lui, aucun hook git ne tourne dans le worktree : le hook
   de l'agent y refuse commit et push. Jamais `cp .env…` : la permission le refuse.
+- **Installation** (ADR 018) : `pnpm exec tsx scripts/installer.ts` crée l'entreprise,
+  ses réglages par défaut et le chef d'entreprise à partir des variables `INSTALLATION_*`
+  (environnement, puis `.env.local`, qui n'écrase jamais une variable posée) ; refusée si
+  une entreprise existe. Base de l'e2e : `erp_e2e`, remise à zéro par `Sandbox reset`
+  (`DATABASE_URL_E2E`, sinon `DATABASE_URL`) ; le script refuse toute autre base.
+- **Session** : toute page ou action qui lit une donnée d'entreprise appelle
+  `exigerSession()` (`src/assemblage/session.ts`) ; un test qui importe du code serveur
+  commence par `vi.mock("server-only", () => ({}))`.
 - **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
   avant d'utiliser une API Next.js.
 - **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,
@@ -545,7 +554,7 @@ erreurs, journal, cache et routes : ADR 015 ; sécurité, tests et qualité : AD
 | cloisonnement-et-roles | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | .claude/rules/securite/cloisonnement-et-roles.md | entreprise de la session, jamais de la saisie ; rôle vérifié côté serveur (ADR 002) |
 | entrees-et-sorties | `**/src/**` | .claude/rules/securite/entrees-et-sorties.md | Zod à chaque entrée, pas de SQL concaténé ni `dangerouslySetInnerHTML`, document client sans prix d'achat ni marge, erreurs sans détail interne |
 | secrets-et-donnees-sensibles | `**/src/**` | .claude/rules/securite/secrets-et-donnees-sensibles.md | `server-only`, pas de secret en `NEXT_PUBLIC_*`, ni secret ni donnée client vers le navigateur ou le journal |
-| sessions-et-jetons | `**/src/core/**`, `**/src/modules/**` | .claude/rules/securite/sessions-et-jetons.md | ADR 001 et 006 : argon2id, SHA-256, temps constant, cookie, session neuve, essais limités ; limité à `equipe/` dans les modules |
+| sessions-et-jetons | `**/src/core/**`, `**/src/modules/equipe/**`, `**/src/assemblage/session.ts` | .claude/rules/securite/sessions-et-jetons.md | ADR 001, 006, 018 : argon2id, SHA-256, temps constant, cookie, session neuve, 5 échecs = verrou de 15 min |
 | points-d-entree-externes | `**/src/app/**` | .claude/rules/securite/points-d-entree-externes.md | MCP et paiement : authentifier d'abord, idempotence, trace sans secret ; limité à `src/app/api/` |
 
 <!-- Les deux blocs ci-dessous sont écrits par `next dev` dans AGENTS.md. Les garder ici

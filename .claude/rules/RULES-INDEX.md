@@ -24,7 +24,7 @@ adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s
 | `securite/cloisonnement-et-roles.md` | entreprise de la session, rôle vérifié côté serveur | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | avant toute lecture, écriture, action ou route |
 | `securite/entrees-et-sorties.md` | Zod à chaque entrée, pas de SQL concaténé ni de HTML brut, document client sans marge, erreurs muettes | `**/src/**` | avant d'écrire une entrée, une requête ou un document client |
 | `securite/secrets-et-donnees-sensibles.md` | `server-only`, pas de secret `NEXT_PUBLIC_*`, rien de sensible vers le client ou le journal | `**/src/**` | avant d'écrire un module serveur, une variable ou une trace |
-| `securite/sessions-et-jetons.md` | argon2id, SHA-256, temps constant, cookie, session neuve, essais limités (ADR 001, 006) | `**/src/core/**`, `**/src/modules/**` (limité à `equipe/`) | avant de toucher la connexion, les sessions ou les jetons |
+| `securite/sessions-et-jetons.md` | argon2id, SHA-256, temps constant, cookie, session neuve, essais limités (ADR 001, 006, 018) | `**/src/core/**`, `**/src/modules/equipe/**`, `**/src/assemblage/session.ts` | avant de toucher la connexion, les sessions ou les jetons |
 | `securite/points-d-entree-externes.md` | MCP et notification de paiement : authentifier d'abord, idempotence, trace | `**/src/app/**` (limité à `api/`) | avant d'écrire une route sous `src/app/api/` |
 
 ## Pistes du cours AG-99
@@ -37,8 +37,8 @@ adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s
 | Structure | layouts | à venir DS-04 |
 | Structure | gabarits de page | à venir DS-04 |
 | Flux | appels client-serveur | couverte — `flux-et-formulaires` |
-| Flux | accès aux données | couverte en partie — `cloisonnement-et-roles`, `base-et-performance` ; le repository à poser par s01/s02 (ADR 008, 010) |
-| Flux | autorisation | couverte — `cloisonnement-et-roles` (ADR 002) ; ancre posée par s01 |
+| Flux | accès aux données | couverte — `cloisonnement-et-roles`, `base-et-performance` ; ancre `src/modules/equipe/equipe.repository.ts` (s01) |
+| Flux | autorisation | couverte — `cloisonnement-et-roles` (ADR 002) ; ancre `src/assemblage/session.ts` (s01) |
 | Flux | variables d'environnement | couverte — `core` (`lireEnvironnement()`), `principes` |
 | Flux | formulaires | couverte — `flux-et-formulaires` |
 | Qualité | validation | couverte — `validation-et-erreurs` |
@@ -47,7 +47,7 @@ adaptateurs pour l'instant (`src/adapters/` est vide). CRUD de référence : **s
 | Qualité | tests par couche | couverte — `tests`, `tests-par-couche`, `donnees-de-test` |
 | Qualité | cache | couverte — `flux-et-formulaires` (aucun cache) |
 | Qualité | traductions | non concerné — produit en français seulement |
-| Patterns | repository | à poser par s01/s02 (ADR 008) |
+| Patterns | repository | couverte — ancre `src/modules/equipe/equipe.repository.ts` (s01, ADR 008) |
 | Patterns | singleton | couverte — `principes` (interdit, sauf `src/assemblage/`) |
 | Patterns | adapter | à poser par s01/s02 (ADR 008, 010) |
 | Patterns | injection de dépendances | couverte — `principes` (D), `core`, `ecrans` |

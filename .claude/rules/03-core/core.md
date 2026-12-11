@@ -5,8 +5,9 @@ paths:
 # Core — la couche commune : environnement, base, plus tard session, cloisonnement, trace
 
 - Un fichier par responsabilité, nommé en français (`env.ts`, `db/client.ts`) ; une
-  table de module ne vit jamais ici : `db/schema.ts` ne fait que réexporter les
-  `<domaine>.schema.ts`.
+  table de module ne vit jamais ici, ni son réexport : le schéma agrégé pour
+  `drizzle-kit` est `src/assemblage/schema.ts` (décision du PO, s01) ; `db/client.ts` n'a
+  pas besoin du schéma (constructeur de requêtes seulement).
 - N'importe jamais `src/modules/`, `src/app/`, `src/adapters/` ni `src/assemblage/`
   (`pnpm boundaries`).
 - Fabrique sans instancier : `db/client.ts` crée une connexion à partir de l'URL qu'il

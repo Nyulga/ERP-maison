@@ -65,6 +65,10 @@ et à rien d'autre.
 - [ ] AC6 — Après installation, l'entreprise existe avec un compte de chef d'entreprise et
   ses deux réglages — taux horaire de main d'œuvre et taux de TVA — ont une valeur par
   défaut, affichée dans l'application.
+- [ ] AC7 — Après 5 échecs de connexion sur un même identifiant, les essais suivants sont
+  refusés pendant 15 minutes, avec le même message qu'un échec ordinaire, que
+  l'identifiant existe ou non. *(Ajouté par le PO le 2026-12-11 : règle
+  `securite/sessions-et-jetons`, manque noté par l'ADR 006.)*
 
 ### Dependencies
 Aucune — première story.

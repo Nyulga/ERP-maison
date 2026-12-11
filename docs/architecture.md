@@ -33,11 +33,15 @@ src/
   app/                  porte « écrans » : pages et actions serveur, minces
   modules/<domaine>/    equipe, clients-chantiers, catalogue-stock, ouvrages, devis,
                         paiement — créés par la première story qui en a besoin
-  core/                 couche commune : env.ts, db/ (client, schéma agrégé) ;
-                        plus tard session, cloisonnement, trace
+  core/                 couche commune : env.ts, db/ (client),
+                        horloge.ts, journal.ts, crypto/ (argon2id, jeton, SHA-256)
   adapters/             prises remplaçables : e-mail (s07), paiement (s14)
   assemblage/           création et assemblage des dépendances : base.ts (connexion
-                        unique) ; importé seulement par app/ et les tests
+                        unique), schema.ts (schéma agrégé pour drizzle-kit),
+                        equipe.ts (service equipe), session.ts
+                        (exigerSession, cookie) ; importé seulement par app/ et les tests
+scripts/                installer.ts (installation de l'entreprise),
+                        reinitialiser-base-e2e.ts (base erp_e2e), contrôles
 e2e/                    tests Playwright, un fichier par parcours
 drizzle/                migrations SQL générées, versionnées
 docker/postgres-init/   création de la base de test locale
@@ -70,8 +74,24 @@ et dans les règles de zone `.claude/rules/`.
 - Messages d'erreur et interface en français.
 
 ## Data model
-Aucune table à la fondation. Le modèle naît story par story ; chaque table de données
-d'entreprise porte l'entreprise (PRD, ADR 003). Entités attendues, d'après le découpage :
+Le modèle naît story par story ; chaque table de données d'entreprise porte l'entreprise
+(PRD, ADR 003).
+
+Tables posées par s01 (`src/modules/equipe/equipe.schema.ts`, ADR 018) :
+
+| Table | Contenu | Clés |
+|---|---|---|
+| `entreprises` | nom | `id` (uuid) |
+| `reglages` | taux horaire en centimes HT, TVA en points de base | `entreprise_id` (1-1) |
+| `membres` | e-mail (minuscules, unique sur l'instance), nom, rôle (3), empreinte argon2id, actif | `id`, index sur `entreprise_id` |
+| `sessions` | empreinte SHA-256 du jeton, membre, entreprise, expiration (8 h glissantes) | `empreinte`, index sur `membre_id` et `entreprise_id` |
+| `tentatives_connexion` | e-mail normalisé, échecs, verrouillé jusqu'à (AC7) | `email`, sans clé étrangère |
+
+**Installation** : `pnpm exec tsx scripts/installer.ts` crée l'entreprise, ses réglages
+par défaut (65 € HT de l'heure, TVA 20 %) et le chef d'entreprise, à partir des variables
+`INSTALLATION_*` ; refusée si une entreprise existe (ADR 018).
+
+Entités attendues, d'après le découpage :
 
 | Module | Entités | Story |
 |---|---|---|
@@ -83,7 +103,8 @@ d'entreprise porte l'entreprise (PRD, ADR 003). Entités attendues, d'après le 
 | paiement | lien de paiement, encaissement | s14, s15 |
 
 ## Integration points
-- **Authentification** : interne (ADR 001, 006).
+- **Authentification** : interne (ADR 001, 006, 018) ; la session est vérifiée par
+  `exigerSession()` (`src/assemblage/session.ts`), jamais par un `proxy.ts` seul.
 - **E-mail** : Brevo, derrière `adapters/` (ADR 004) — s07, s14.
 - **Paiement** : prestataire non choisi, derrière `adapters/` ; notification reçue sur une
   route dédiée, signature vérifiée — s14, s15.
