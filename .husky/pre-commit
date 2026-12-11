@@ -19,7 +19,8 @@ fi
 fichiers_indexes=$(git diff --cached --name-only --diff-filter=ACMR)
 
 # Refus d'un fichier .env* indexé, sauf .env.example (les secrets restent dans .env.local).
-env_indexes=$(printf '%s\n' "$fichiers_indexes" | grep -E '(^|/)\.env[^/]*$' | grep -vE '(^|/)\.env\.example$' || true)
+# Comparaison sans casse : `.ENV.LOCAL` est le même fichier sous Windows (ADR 013).
+env_indexes=$(printf '%s\n' "$fichiers_indexes" | grep -iE '(^|/)\.env[^/]*$' | grep -viE '(^|/)\.env\.example$' || true)
 if [ -n "$env_indexes" ]; then
   echo "Commit refusé : fichier d'environnement indexé (seul .env.example est versionné) :" >&2
   echo "$env_indexes" >&2

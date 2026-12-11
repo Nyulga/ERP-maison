@@ -64,13 +64,18 @@ module.exports = {
       },
     },
     {
-      name: "service-sans-infrastructure",
+      name: "module-sans-infrastructure",
       severity: "error",
       comment:
-        "Un service reçoit ses dépendances en paramètre : il n'importe ni " +
-        "drizzle-orm, ni pg, ni src/core/db/, ni un adaptateur, ni " +
-        "src/assemblage/ (ADR 010, ADR 012).",
-      from: { path: "[.]service[.]ts$" },
+        "Dans un module, seuls le repository et le schéma (et les tests du " +
+        "repository) touchent l'infrastructure : aucun autre fichier (service, " +
+        "index, quel que soit son nom ou son extension) n'importe drizzle-orm, pg, " +
+        "src/core/db/, un adaptateur ni src/assemblage/ (ADR 010, 012, 013).",
+      from: {
+        path: "^src/modules/",
+        pathNot:
+          "[.](repository|schema)[.]ts$|[.]repository([.]int)?[.]test[.]ts$",
+      },
       to: {
         path: "^src/(core/db|adapters|assemblage)/|(^|/)node_modules/(pg|drizzle-orm)/",
       },

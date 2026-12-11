@@ -1,6 +1,6 @@
 # ADR 012 — Garde-fous de l'agent : couche 1 durcie, permissions, hooks Claude Code
 
-- Status: accepted
+- Status: accepted — partiellement remplacé par 013 (couches 2 et 3 bis durcies, règle `rm -rf` retirée des permissions)
 - Date: 2026-12-11
 - Scope: framing (chore garde-fous-agent)
 

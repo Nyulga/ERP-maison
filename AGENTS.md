@@ -476,26 +476,38 @@ synthèse : `docs/architecture.md`.
   règle métier refusée renvoie une erreur métier, jamais une exception non gérée à l'écran.
 - **Secrets** : uniquement dans `.env.local` ; toute nouvelle variable est ajoutée à
   `.env.example` (sans valeur réelle) et lue par `src/core/env.ts`.
-- **Avant le commit** : les hooks Husky (ADR 011, ADR 012) l'imposent — refus sur `main`,
+- **Avant le commit** : les hooks Husky (ADR 011, 012, 013) l'imposent — refus sur `main`,
   d'une modification non indexée d'un fichier suivi, d'un `.env*` indexé (sauf
   `.env.example`), de `package.json` sans `pnpm-lock.yaml` ; puis `pnpm verifier` (Biome,
-  frontières, duplication, désactivations, tests sautés, `process.env` hors de
+  frontières, duplication, désactivations, tests sautés, `process` ou `.env` hors de
   `src/core/env.ts`, noms interdits), `pnpm typecheck` et `gitleaks` (obligatoire sur le
-  poste). Le message passe commitlint, sans exception (« fixup! », « Merge … » refusés).
+  poste), filtre `.env*` sans casse. Le message passe commitlint, sans exception
+  (« fixup! », « Merge … » refusés ; types `feat`, `fix`, `test`, `chore`, `docs`,
+  `refactor`, `revert`).
   Avant le push : copie de travail propre, puis `pnpm verifier`, `pnpm typecheck`,
   `pnpm build` et `pnpm test` (les tests d'intégration exigent `docker compose up -d`).
   Jamais `--no-verify`.
-- **Garde-fous de l'agent** (ADR 012) : `.claude/settings.json` et les hooks
+- **Garde-fous de l'agent** (ADR 012, ADR 013) : `.claude/settings.json` et les hooks
   `.claude/hooks/` refusent la lecture et l'écriture des `.env*` (sauf `.env.example`),
-  l'écriture des fichiers de contrôle (`biome.json`, `tsconfig.json`, `.husky/`,
-  `drizzle/`, `pnpm-lock.yaml`…), `rm -rf` hors de `.worktrees/`, le push forcé ou vers
-  `main`, `git reset --hard`, `drizzle-kit push`. Un refus commence par `Blocked:` : ne pas
-  le contourner, le signaler. Biome formate chaque fichier écrit ; une erreur restante
-  revient à corriger aussitôt.
+  l'écriture des fichiers de contrôle (`biome.json`, `tsconfig.json`, `package.json`, les
+  `*.config.ts`, `.gitignore`, `.husky/`, `drizzle/`, `pnpm-lock.yaml`, `CLAUDE.md`,
+  `AGENTS.md`, `.claude/settings*`, `hooks/`, `agents/`, `commands/`, `skills/`…), y
+  compris par une commande (`>`, `sed -i`, `rm`, `mv`, `cp`…), les suppressions
+  récursives hors de `.worktrees/`, `git clean`, `git checkout .`, `git restore .`, le
+  push forcé, de toutes les branches ou vers `main`, `git reset --hard`, `drizzle-kit
+  push`, `--no-verify`, `HUSKY=0`, `core.hooksPath`. `.claude/rules/` et ce fichier
+  restent modifiables. Un refus commence par `Blocked:` : ne pas le contourner, le
+  signaler. Biome formate chaque fichier écrit ; une erreur restante revient à corriger
+  aussitôt. Ces garde-fous arrêtent l'erreur ; le mur est la CI et la protection de
+  `main` sur GitHub (ADR 013).
+- **Amorçage d'un worktree** (ADR 013) : après `git worktree add .worktrees/<id> …`,
+  `node scripts/preparer-worktree.mjs <id>` copie les `.env*` locaux (sauf
+  `.env.example`) du dossier principal, sans en afficher le contenu. Jamais `cp .env…` :
+  la permission le refuse.
 - **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
   avant d'utiliser une API Next.js.
 - **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,
-  `docs`, `refactor`), un commit par story, la migration à part.
+  `docs`, `refactor`, `revert`), un commit par story, la migration à part.
 
 ### Zone rules
 

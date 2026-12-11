@@ -1,6 +1,6 @@
 # ADR 011 — Hooks git avec Husky : contrôles avant le commit, le message et le push
 
-- Status: accepted — partiellement remplacé par 012 (couche 1 durcie, garde-fous de l'agent)
+- Status: accepted — partiellement remplacé par 012 (couche 1 durcie, garde-fous de l'agent) et 013 (les règles `git push -n` sont retirées : sur `push`, `-n` veut dire `--dry-run`)
 - Date: 2026-12-11
 - Scope: framing (chore hooks-husky)
 
@@ -33,7 +33,7 @@ dependency-cruiser), et règle « `main` ne s'atteint que par pull request ».
 6. **dependency-cruiser**, règle `ecrans-sans-base` : `src/app/` n'importe ni `src/core/db/`
    ni un `*.repository.ts` (« Passe par un service. »).
 7. **`.claude/settings.json`** (versionné) refuse aux agents `git commit` et `git push` avec
-   `--no-verify` ou `-n`.
+   `--no-verify` ou `-n` (`git push -n` retiré par l'ADR 013).
 
 ## Considered options
 

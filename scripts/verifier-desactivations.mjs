@@ -1,8 +1,8 @@
 // Contrôle de `pnpm verifier` que ni Biome ni dependency-cruiser ne font : il refuse
-// toute désactivation d'une règle (code et configuration à la racine), un test sauté
-// sous condition, une lecture de l'environnement hors de `src/core/env.ts` et tout
-// fichier ou dossier au nom fourre-tout (règle de zone `principes`, ADR 010 et 012).
-// Sort en code 1 après avoir listé tous les écarts.
+// toute désactivation d'une règle dans tout fichier de code suivi, un test sauté sous
+// quelque forme que ce soit, toute mention de `process` ou de `.env` dans `src/` hors de
+// `src/core/env.ts`, et tout fichier ou dossier au nom fourre-tout (règle de zone
+// `principes`, ADR 010, 012 et 013). Sort en code 1 après avoir listé tous les écarts.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -24,28 +24,33 @@ const MARQUEURS_DE_DESACTIVATION = assembler(
   ],
   (prefixe, suffixe) => `${prefixe}-${suffixe}`,
 );
-// `it.skipIf(…)`, `test.runIf(…)`, `it.todo(…)`, `it.fails(…)` : un test qui ne
-// s'exécute pas, ou dont l'échec passe pour une réussite.
+// `it.skip`, `ctx.skip()`, `const s = it.skip`, `it["skip"]`, `it.skipIf(…)`,
+// `test.runIf(…)`, `it.todo(…)`, `it.fails(…)` : un test qui ne s'exécute pas, ou dont
+// l'échec passe pour une réussite.
 const TESTS_NEUTRALISES = assembler(
   [
-    ["skip", "If"],
-    ["run", "If"],
-    ["to", "do"],
-    ["fa", "ils"],
+    ["[.]", "skip"],
+    ["\\[\\s*[\"'`]", "skip"],
+    ["[.]run", "If\\s*\\("],
+    ["[.]to", "do\\s*\\("],
+    ["[.]fa", "ils\\s*\\("],
   ],
-  (debut, fin) => `[.]${debut}${fin}\\s*\\(`,
+  (debut, fin) => `${debut}${fin}`,
 );
+// Toute mention de l'identifiant `process` (`const { env } = process`,
+// `globalThis["process"]`, `require("node:process")`) et de la chaîne `.env`.
 const LECTURE_DE_L_ENVIRONNEMENT = assembler(
   [
-    ["process", "\\s*[.]\\s*env\\b"],
-    ["process", "\\s*\\[\\s*[\"'`]env"],
-    ["from\\s*[\"'](node:)?", "process[\"']"],
+    ["\\bpro", "cess\\b"],
+    ["[.]e", "nv\\b"],
   ],
-  (debut, fin) => `\\b${debut}${fin}`,
+  (debut, fin) => `${debut}${fin}`,
 );
 const NOMS_INTERDITS = new Set([
   "util",
   "utils",
+  "utility",
+  "utilities",
   "helper",
   "helpers",
   "common",
@@ -65,10 +70,17 @@ function listerFichiers() {
   );
 }
 
-/** Un dossier contrôlé, ou un fichier à la racine (configuration des outils). */
+/**
+ * Tout fichier de code suivi, où qu'il soit (`docker/`, `drizzle/`…), plus tout fichier
+ * d'un dossier contrôlé ou de la racine (pour les noms interdits).
+ */
 function estControle(chemin) {
   const premier = chemin.split("/")[0];
-  return !chemin.includes("/") || DOSSIERS_CONTROLES.includes(premier);
+  return (
+    EXTENSIONS_DE_CODE.test(chemin) ||
+    !chemin.includes("/") ||
+    DOSSIERS_CONTROLES.includes(premier)
+  );
 }
 
 /** Lignes du fichier qui correspondent au motif, au format `chemin:ligne`. */
@@ -97,16 +109,17 @@ function trouverLecturesDeLEnvironnement(chemin) {
 }
 
 /**
- * Vrai si un dossier ou le nom du fichier contient un mot fourre-tout, seul, en préfixe
- * ou en suffixe : `utils/`, `utils-dates/`, `date-helpers.ts`, `dateUtils.ts`.
+ * Vrai si un dossier ou le nom du fichier contient un mot fourre-tout, seul, en préfixe,
+ * en suffixe, numéroté ou entre parenthèses : `utils/`, `utils-dates/`,
+ * `date-helpers.ts`, `dateUtils.ts`, `utils2.ts`, `(utils)/`.
  */
 function porteUnNomInterdit(chemin) {
   return chemin.split("/").some((segment) =>
     segment
       .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
       .toLowerCase()
-      .split(/[-_.]/)
-      .some((mot) => NOMS_INTERDITS.has(mot)),
+      .split(/[-_.()[\]]/)
+      .some((mot) => NOMS_INTERDITS.has(mot.replace(/\d+$/, ""))),
   );
 }
 
@@ -115,7 +128,7 @@ const ecarts = [
   ["Désactivation de règle interdite", fichiers.flatMap(trouverDesactivations)],
   ["Test sauté ou inversé interdit", fichiers.flatMap(trouverTestsNeutralises)],
   [
-    `Lecture de l'environnement hors de ${LECTEUR_UNIQUE_DE_L_ENVIRONNEMENT}`,
+    `Mention de process ou de .env hors de ${LECTEUR_UNIQUE_DE_L_ENVIRONNEMENT}`,
     fichiers.flatMap(trouverLecturesDeLEnvironnement),
   ],
   [
@@ -129,6 +142,6 @@ for (const [message, positions] of ecarts) {
 }
 if (ecarts.some(([, positions]) => positions.length > 0)) process.exit(1);
 console.log(
-  "Aucune désactivation de règle, aucun test sauté, aucune lecture de " +
-    "l'environnement hors de src/core/env.ts, aucun nom interdit.",
+  "Aucune désactivation de règle, aucun test sauté, aucune mention de process " +
+    "ni de .env hors de src/core/env.ts, aucun nom interdit.",
 );

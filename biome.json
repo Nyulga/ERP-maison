@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build", "!drizzle"]
+    "includes": [
+      "**",
+      "!node_modules",
+      "!.next",
+      "!dist",
+      "!build",
+      "!drizzle/meta"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -35,7 +42,8 @@
       "suspicious": {
         "noFocusedTests": "error",
         "noSkippedTests": "error",
-        "noTsIgnore": "error"
+        "noTsIgnore": "error",
+        "noExplicitAny": "error"
       },
       "nursery": {
         "noExcessiveLinesPerFile": {
