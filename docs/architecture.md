@@ -10,7 +10,7 @@ Nouveau projet : dépôt sans code au départ. Stack recommandée puis validée 
 |---|---|---|
 | Architecture | monolithe modulaire léger | `docs/choix.md` |
 | Langage, framework | TypeScript, Next.js 16 (App Router), React 19 | ADR 005 |
-| Base de données | PostgreSQL (18 en local) | ADR 003 |
+| Base de données | PostgreSQL (17 en local) | ADR 003, 023 |
 | Accès aux données | Drizzle ORM, pilote `pg` ; migrations drizzle-kit | ADR 003 |
 | Authentification | sessions en base, jetons MCP opaques hachés | ADR 001 |
 | Code d'authentification | écrit par nous : argon2id + `@oslojs/crypto` (installés par s01) | ADR 006 |

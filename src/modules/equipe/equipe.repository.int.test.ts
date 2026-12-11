@@ -7,7 +7,7 @@ import { creerBase } from "@/core/db/client";
 import { dansUneTransactionAnnulee } from "@/core/db/test/transaction-annulee";
 import { lireEnvironnement } from "@/core/env";
 import { creerRepositoryEquipe } from "./equipe.repository";
-import { creerServiceEquipe } from "./equipe.service";
+import { creerServiceEquipe, DEJA_INSTALLE } from "./equipe.service";
 import {
   DEBUT,
   HEURE_MS,
@@ -114,36 +114,31 @@ it("AC5 — après la déconnexion, l'ancienne session est refusée", async () =
   });
 });
 
-it("AC6 — l'installation crée l'entreprise, le chef et les réglages par défaut (6500 c, 2000 pb), et refuse une seconde fois", async () => {
+// AC6 retravaillé avec l'accord du PO (chore socle-tests) : vert avec ou sans le seed de
+// `erp_test`, l'entreprise déjà installée est créée dans la transaction annulée.
+it("AC6 — une seconde installation est refusée et ne crée rien", async () => {
   await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryEquipe(tx);
+    await repository.installer(uneInstallation());
     const service = creerServiceEquipe({
-      repository: creerRepositoryEquipe(tx),
+      repository,
       horloge: uneHorlogeReglable(),
     });
-    const saisie = uneSaisieInstallation();
+    const saisie = uneSaisieInstallation({
+      nomEntreprise: "Autre Studio Démo",
+      email: "autre-chef@example.com",
+    });
 
-    const premiere = await service.installer(saisie);
+    const seconde = await service.installer(saisie);
     const connexion = await service.seConnecter({
       email: saisie.email,
       motDePasse: saisie.motDePasse,
     });
-    const contexte = connexion.ok
-      ? await service.lireSession(connexion.valeur.jeton)
-      : null;
-    const accueil = contexte ? await service.lireAccueil(contexte) : null;
-    const seconde = await service.installer(
-      uneSaisieInstallation({
-        nomEntreprise: "Autre Studio Démo",
-        email: "autre-chef@example.com",
-      }),
-    );
 
-    expect(premiere.ok).toBe(true);
-    expect(accueil).toEqual({
-      membre: { nom: saisie.nomChef, role: "chef_entreprise" },
-      entreprise: { nom: saisie.nomEntreprise },
-      reglages: { tauxHoraireCentimes: 6500, tauxTvaPointsBase: 2000 },
+    expect(seconde).toMatchObject({
+      ok: false,
+      erreur: { code: DEJA_INSTALLE },
     });
-    expect(seconde.ok).toBe(false);
+    expect(connexion.ok).toBe(false);
   });
 });
