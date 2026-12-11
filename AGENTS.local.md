@@ -198,12 +198,22 @@ synthèse : `docs/architecture.md`.
   règle métier refusée renvoie une erreur métier, jamais une exception non gérée à l'écran.
 - **Secrets** : uniquement dans `.env.local` ; toute nouvelle variable est ajoutée à
   `.env.example` (sans valeur réelle) et lue par `src/core/env.ts`.
-- **Avant le commit** : les hooks Husky (ADR 011) l'imposent — refus sur `main`, d'un
-  `.env*` indexé (sauf `.env.example`), de `package.json` sans `pnpm-lock.yaml` ; puis
-  `pnpm verifier` (Biome, frontières, duplication, désactivations et noms interdits),
-  `pnpm typecheck` et `gitleaks` (obligatoire sur le poste). Le message passe commitlint.
-  Avant le push : `pnpm build` et `pnpm test` (les tests d'intégration exigent
-  `docker compose up -d`). Jamais `--no-verify`.
+- **Avant le commit** : les hooks Husky (ADR 011, ADR 012) l'imposent — refus sur `main`,
+  d'une modification non indexée d'un fichier suivi, d'un `.env*` indexé (sauf
+  `.env.example`), de `package.json` sans `pnpm-lock.yaml` ; puis `pnpm verifier` (Biome,
+  frontières, duplication, désactivations, tests sautés, `process.env` hors de
+  `src/core/env.ts`, noms interdits), `pnpm typecheck` et `gitleaks` (obligatoire sur le
+  poste). Le message passe commitlint, sans exception (« fixup! », « Merge … » refusés).
+  Avant le push : copie de travail propre, puis `pnpm verifier`, `pnpm typecheck`,
+  `pnpm build` et `pnpm test` (les tests d'intégration exigent `docker compose up -d`).
+  Jamais `--no-verify`.
+- **Garde-fous de l'agent** (ADR 012) : `.claude/settings.json` et les hooks
+  `.claude/hooks/` refusent la lecture et l'écriture des `.env*` (sauf `.env.example`),
+  l'écriture des fichiers de contrôle (`biome.json`, `tsconfig.json`, `.husky/`,
+  `drizzle/`, `pnpm-lock.yaml`…), `rm -rf` hors de `.worktrees/`, le push forcé ou vers
+  `main`, `git reset --hard`, `drizzle-kit push`. Un refus commence par `Blocked:` : ne pas
+  le contourner, le signaler. Biome formate chaque fichier écrit ; une erreur restante
+  revient à corriger aussitôt.
 - **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
   avant d'utiliser une API Next.js.
 - **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,

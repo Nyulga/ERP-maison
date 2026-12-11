@@ -1,6 +1,6 @@
 # ADR 011 — Hooks git avec Husky : contrôles avant le commit, le message et le push
 
-- Status: accepted
+- Status: accepted — partiellement remplacé par 012 (couche 1 durcie, garde-fous de l'agent)
 - Date: 2026-12-11
 - Scope: framing (chore hooks-husky)
 

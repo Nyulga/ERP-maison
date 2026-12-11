@@ -18,7 +18,8 @@ Nouveau projet : dépôt sans code au départ. Stack recommandée puis validée 
 | Validation des saisies | Zod | ADR 005 |
 | E-mail | Brevo, React Email (installés par s07) | ADR 004 |
 | Qualité | Biome, dependency-cruiser, jscpd, TypeScript (`pnpm verifier`) | ADR 007, ADR 010 |
-| Hooks git | Husky, commitlint, gitleaks | ADR 011 |
+| Hooks git | Husky, commitlint, gitleaks | ADR 011, ADR 012 |
+| Garde-fous de l'agent | permissions et hooks Claude Code (`.claude/`) | ADR 012 |
 | Tests | Vitest (unitaires et intégration sur PostgreSQL), Playwright | ADR 007 |
 | Hébergement | Scaleway `fr-par` : Serverless Containers + PostgreSQL géré | ADR 009 |
 | PDF du devis | **non choisi** — décidé par s07 | — |
@@ -60,7 +61,12 @@ et dans les règles de zone `.claude/rules/`.
 - Principes communs et limites chiffrées : `.claude/rules/principes.md`, vérifiés par
   `pnpm verifier`.
 - Hooks git (Husky) : `pnpm verifier`, `pnpm typecheck` et gitleaks avant chaque commit,
-  commitlint sur le message, `pnpm build` et `pnpm test` avant chaque push (ADR 011).
+  commitlint sur le message, `pnpm build` et `pnpm test` avant chaque push (ADR 011) ;
+  copie de travail identique à ce qui est commité ou poussé (ADR 012).
+- Un écran n'importe ni `src/assemblage/base.ts`, ni `pg`, ni `drizzle-orm` ; un
+  `*.service.ts` n'importe aucune infrastructure (`pnpm boundaries`, ADR 012).
+- Garde-fous de l'agent : permissions dans `.claude/settings.json`, hooks
+  `.claude/hooks/proteger-fichiers.mjs` et `.claude/hooks/formater.mjs` (ADR 012).
 - Messages d'erreur et interface en français.
 
 ## Data model

@@ -1,5 +1,8 @@
 // Messages de commit : Conventional Commits, types limités à ceux du projet (ADR 011).
+// `defaultIgnores: false` : « fixup! … », « Merge … » ou « Revert … » passent aussi le
+// contrôle, au lieu d'être acceptés sans lecture (ADR 012).
 export default {
+  defaultIgnores: false,
   extends: ["@commitlint/config-conventional"],
   rules: {
     "type-enum": [

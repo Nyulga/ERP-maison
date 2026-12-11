@@ -34,7 +34,8 @@
       },
       "suspicious": {
         "noFocusedTests": "error",
-        "noSkippedTests": "error"
+        "noSkippedTests": "error",
+        "noTsIgnore": "error"
       },
       "nursery": {
         "noExcessiveLinesPerFile": {

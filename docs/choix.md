@@ -162,3 +162,17 @@ Options écartées :
   - tests en pre-commit (bloquerait le commit des tests d'acceptation, rouges exprès)
   - ESLint pour les imports interdits aux écrans (dependency-cruiser le fait déjà)
 Justification complète : docs/decisions/011-hooks-git-husky.md
+
+## Garde-fous de l'agent
+Choix : couche 1 durcie (ce qui est vérifié est ce qui est commité ou poussé ; un écran
+        n'importe ni la connexion, ni `pg`, ni `drizzle-orm` ; un service n'importe aucune
+        infrastructure ; tests sautés, désactivations à la racine et noms fourre-tout
+        refusés) ; permissions de l'agent dans `.claude/settings.json` ; hooks Claude
+        Code `.claude/hooks/proteger-fichiers.mjs` (fichiers protégés, secrets,
+        commandes dangereuses) et `.claude/hooks/formater.mjs` (Biome après chaque écriture).
+Raison : les hooks git ne voient que les commits ; un agent peut lire un secret ou
+         modifier les fichiers qui portent les contrôles avant d'y arriver.
+Options écartées :
+  - permissions seules (une règle `deny` compare du texte)
+  - hook seul (une règle `deny` passe avant le hook ; les deux se recouvrent)
+Justification complète : docs/decisions/012-garde-fous-agent.md

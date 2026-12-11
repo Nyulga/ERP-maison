@@ -51,10 +51,16 @@ En plus :
 - **Pas de valeur magique** : une constante métier a un nom (`DELAI_RELANCE_JOURS = 7`).
 - **Retour anticipé** plutôt qu'une pile de `if` imbriqués.
 - **Pas de code mort, pas de code commenté**, pas de `TODO` sans issue associée.
-- **Pas de fichier ni de dossier `utils`, `helpers`, `common` ou `misc`** : un code
-  transverse porte un nom qui dit ce qu'il fait (`format-montant.ts`, `horloge.ts`).
+- **Pas de fichier ni de dossier `util(s)`, `helper(s)`, `common`, `misc` ou `shared`**,
+  seul, en préfixe ou en suffixe (`utils-dates/`, `date-helpers.ts`) : un code transverse
+  porte un nom qui dit ce qu'il fait (`format-montant.ts`, `horloge.ts`). `lib` reste admis.
+- **Seul `src/core/env.ts` lit `process.env`** dans `src/` (ADR 012).
+- **Un `*.service.ts` n'importe ni `drizzle-orm`, ni `pg`, ni `src/core/db/`, ni
+  `src/adapters/`, ni `src/assemblage/`** : règle `service-sans-infrastructure` (ADR 012).
 - **Désactiver une règle est interdit** : `biome-ignore`, `@ts-ignore`,
-  `@ts-expect-error`, `@ts-nocheck`. Vraiment inévitable : s'arrêter, demander l'accord
+  `@ts-expect-error`, `@ts-nocheck`, y compris dans la configuration à la racine et les
+  `.mts`/`.cts` ; un test ne se saute pas sous condition (`.skipIf`, `.runIf`, `.todo`,
+  `.fails`). Vraiment inévitable : s'arrêter, demander l'accord
   du PO, et écrire la justification sur la même ligne.
 
 ### Anti-patterns interdits
@@ -103,7 +109,8 @@ Cette règle n'y ajoute que deux points :
 
 - `pnpm verifier` passe : Biome (tailles, complexité, paramètres), dependency-cruiser
   (cycles, frontières, `src/assemblage/`), jscpd (duplication), puis
-  `scripts/verifier-desactivations.mjs` (désactivations de règle, noms interdits).
+  `scripts/verifier-desactivations.mjs` (désactivations de règle, tests sautés, lecture
+  de `process.env`, noms interdits).
 - Les points de lecture (SOLID, imbrication, commentaires, sobriété) sont relus par le
   `reviewer` de `/ztp-review`.
 

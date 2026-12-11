@@ -53,6 +53,29 @@ module.exports = {
       to: { path: "^src/core/db/|[.]repository[.]ts$" },
     },
     {
+      name: "ecrans-sans-connexion",
+      severity: "error",
+      comment:
+        "Un écran n'importe ni la connexion assemblée (src/assemblage/base.ts), " +
+        "ni pg, ni drizzle-orm : il appelle un service déjà assemblé (ADR 012).",
+      from: { path: "^src/app/" },
+      to: {
+        path: "^src/assemblage/base[.]ts$|(^|/)node_modules/(pg|drizzle-orm)/",
+      },
+    },
+    {
+      name: "service-sans-infrastructure",
+      severity: "error",
+      comment:
+        "Un service reçoit ses dépendances en paramètre : il n'importe ni " +
+        "drizzle-orm, ni pg, ni src/core/db/, ni un adaptateur, ni " +
+        "src/assemblage/ (ADR 010, ADR 012).",
+      from: { path: "[.]service[.]ts$" },
+      to: {
+        path: "^src/(core/db|adapters|assemblage)/|(^|/)node_modules/(pg|drizzle-orm)/",
+      },
+    },
+    {
       name: "assemblage-depuis-les-portes",
       severity: "error",
       comment:

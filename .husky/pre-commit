@@ -1,9 +1,18 @@
-# Avant chaque commit (ADR 011). Chaque commande se termine : aucun mode watch.
+# Avant chaque commit (ADR 011, durci par l'ADR 012). Chaque commande se termine : aucun mode watch.
 
 # Refus d'un commit sur la branche main : main ne s'atteint que par pull request.
 branche=$(git symbolic-ref --short -q HEAD || true)
 if [ "$branche" = "main" ]; then
   echo "Commit refusé : on ne commite jamais sur main. Travaille sur une branche, puis ouvre une pull request." >&2
+  exit 1
+fi
+
+# Refus de modifications non indexées sur des fichiers suivis : les contrôles ci-dessous
+# lisent la copie de travail, elle doit être exactement ce qui est commité (ADR 012).
+if ! git diff --quiet; then
+  echo "Commit refusé : des fichiers suivis ont des modifications non indexées :" >&2
+  git diff --name-only >&2
+  echo "Indexe-les (git add) ou retire-les avant de commiter : ce qui est vérifié doit être ce qui est commité." >&2
   exit 1
 fi
 

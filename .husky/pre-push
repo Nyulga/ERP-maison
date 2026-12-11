@@ -1,4 +1,4 @@
-# Avant chaque push (ADR 011). Chaque commande se termine : aucun mode watch.
+# Avant chaque push (ADR 011, durci par l'ADR 012). Chaque commande se termine : aucun mode watch.
 
 refuser_main() {
   echo "Push refusé : main ne s'atteint que par pull request, jamais par un push direct." >&2
@@ -15,5 +15,16 @@ if [ ! -t 0 ]; then
   done
 fi
 
+# Refus d'une copie de travail qui n'est pas propre : les contrôles ci-dessous la lisent,
+# elle doit être exactement le commit poussé (ADR 012).
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Push refusé : la copie de travail n'est pas propre :" >&2
+  git status --short >&2
+  echo "Commite ou retire ces modifications avant de pousser." >&2
+  exit 1
+fi
+
+pnpm verifier
+pnpm typecheck
 pnpm build
 pnpm test
