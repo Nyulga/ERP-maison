@@ -35,7 +35,7 @@ Full suite:        execute-end
 E2E stage:         ship
 E2E scope:         story
 E2E smoke:         —
-E2E targets:       —
+E2E targets:       chromium
 Build stage:       ship-if-route
 Issue tracker:     github
 Worktree root:     .worktrees/
@@ -106,10 +106,10 @@ again, and a tool it does not name is never proposed — no browser test on a pr
 no browser.
 
 ```
-Product type:       —
-Target environment: —
-UI check:           —
-E2E tool:           —
+Product type:       web app
+Target environment: browser
+UI check:           browser via playwright (chromium)
+E2E tool:           playwright
 ```
 
 | Setting | What it says |
@@ -123,11 +123,11 @@ E2E tool:           —
 
 ```
 Package manager:   pnpm
-Test:              —
-Test focused:      —
-Typecheck:         —
-E2E:               —
-Build:             —
+Test:              pnpm test
+Test focused:      pnpm vitest run {files}
+Typecheck:         pnpm typecheck
+E2E:               pnpm test:e2e
+Build:             pnpm build
 Deploy:            —
 Smoke test:        —
 Rollback:          —
@@ -176,12 +176,60 @@ command/script must be trusted and outside the replay; use `ZTP_EVAL_SOURCE` to 
 
 ### Structure, stack, patterns, nommage
 
-<< structure, stack, patterns, naming, commit rules — filled by /ztp-architect, as rules an agent can apply >>
+Stack : TypeScript, Next.js 16 (App Router), Drizzle + PostgreSQL, Zod, Vitest,
+Playwright, Biome, dependency-cruiser. Décisions : `docs/decisions/` (ADR 001 à 009),
+synthèse : `docs/architecture.md`.
+
+- **Structure** (ADR 008) : `src/app/` = écrans ; `src/modules/<domaine>/` = métier ;
+  `src/core/` = couche commune ; `src/adapters/` = e-mail et paiement. Domaines :
+  `equipe`, `clients-chantiers`, `catalogue-stock`, `ouvrages`, `devis`, `paiement`.
+- **Un module** = `index.ts` (seule porte d'entrée) + `<domaine>.service.ts` (règles
+  métier) + `<domaine>.repository.ts` (accès Drizzle) + `<domaine>.schema.ts` (tables).
+  Un module n'importe un autre que par son `index.ts` et n'écrit que dans ses tables.
+- **Nouvelle table** : dans `<domaine>.schema.ts`, réexportée par `src/core/db/schema.ts` ;
+  toute table de données d'entreprise porte l'entreprise.
+- **Migrations** : `pnpm db:generate`, fichier SQL relu, commit séparé ; `pnpm db:migrate`
+  pour l'appliquer. Jamais `drizzle-kit push`.
+- **Nommage** : le vocabulaire métier en français (`lireEnvironnement`, `devis`,
+  `chantier`) ; fichiers en minuscules avec tirets ; les termes du framework restent en
+  anglais (`page.tsx`, `route.ts`).
+- **Erreurs** : saisie validée par Zod côté serveur, message en français par champ ; une
+  règle métier refusée renvoie une erreur métier, jamais une exception non gérée à l'écran.
+- **Secrets** : uniquement dans `.env.local` ; toute nouvelle variable est ajoutée à
+  `.env.example` (sans valeur réelle) et lue par `src/core/env.ts`.
+- **Avant le commit d'une story** : `pnpm lint` et `pnpm boundaries` passent, en plus des
+  commandes du bloc « Project commands ». Les tests d'intégration exigent
+  `docker compose up -d`.
+- **Next.js** : la version installée fait foi ; lire le guide de `node_modules/next/dist/docs/`
+  avant d'utiliser une API Next.js.
+- **Commits** : `type(<story-id>): message` en français (`feat`, `fix`, `test`, `chore`,
+  `docs`), un commit par story, la migration à part.
 
 ### Zone rules
 
-<< written by /ztp-architect, Step 6 — the detail lives only in the rule file; this table points to it, with the same `paths` >>
-
 | Zone | Paths | Rule | Summary |
 |---|---|---|---|
-| << zone >> | `<< **/src/… /** >>` | .claude/rules/<< zone >>.md | << one line >> |
+| core | `**/src/core/**` | .claude/rules/core.md | couche commune : n'importe aucun module ; seul `lireEnvironnement()` lit l'environnement |
+| ecrans | `**/src/app/**` | .claude/rules/ecrans.md | pages et actions minces, appellent l'`index.ts` d'un module, textes en français |
+| tests | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests.md | `.test.ts`, `.int.test.ts` sur vraie base, `e2e/*.spec.ts`, nom `AC<n> — …` |
+
+<!-- Les deux blocs ci-dessous sont écrits par `next dev` dans AGENTS.md. Les garder ici
+     les fait survivre à install.sh, et `next dev` ne modifie plus AGENTS.md. -->
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,0 +1,84 @@
+# Architecture — ERP maison
+
+## Starting point
+Nouveau projet : dépôt sans code au départ. Stack recommandée puis validée par le PO le
+2026-12-11 ; les choix du PO (`docs/choix.md`, ADR 001 à 004) sont repris sans écart.
+
+## Stack
+
+| Brique | Choix | Décision |
+|---|---|---|
+| Architecture | monolithe modulaire léger | `docs/choix.md` |
+| Langage, framework | TypeScript, Next.js 16 (App Router), React 19 | ADR 005 |
+| Base de données | PostgreSQL (18 en local) | ADR 003 |
+| Accès aux données | Drizzle ORM, pilote `pg` ; migrations drizzle-kit | ADR 003 |
+| Authentification | sessions en base, jetons MCP opaques hachés | ADR 001 |
+| Code d'authentification | écrit par nous : argon2id + `@oslojs/crypto` (installés par s01) | ADR 006 |
+| Autorisation | RBAC à 3 rôles, cloisonnement par entreprise | ADR 002 |
+| Validation des saisies | Zod | ADR 005 |
+| E-mail | Brevo, React Email (installés par s07) | ADR 004 |
+| Qualité | Biome, dependency-cruiser, TypeScript | ADR 007 |
+| Tests | Vitest (unitaires et intégration sur PostgreSQL), Playwright | ADR 007 |
+| Hébergement | Scaleway `fr-par` : Serverless Containers + PostgreSQL géré | ADR 009 |
+| PDF du devis | **non choisi** — décidé par s07 | — |
+| Prestataire de paiement | **non choisi** — décidé avant s14 | — |
+| SDK MCP | **non installé** — ajouté par s12 | — |
+
+## Repo structure
+
+```
+src/
+  app/                  porte « écrans » : pages et actions serveur, minces
+  modules/<domaine>/    equipe, clients-chantiers, catalogue-stock, ouvrages, devis,
+                        paiement — créés par la première story qui en a besoin
+  core/                 couche commune : env.ts, db/ (client, schéma agrégé) ;
+                        plus tard session, cloisonnement, trace
+  adapters/             prises remplaçables : e-mail (s07), paiement (s14)
+e2e/                    tests Playwright, un fichier par parcours
+drizzle/                migrations SQL générées, versionnées
+docker/postgres-init/   création de la base de test locale
+docker-compose.yml      PostgreSQL local
+Dockerfile              image de production (sortie standalone)
+```
+
+Détail et règles d'import : ADR 008.
+
+## Patterns & conventions
+La version applicable par un agent est dans `AGENTS.local.md`, « Project conventions »,
+et dans les règles de zone `.claude/rules/`.
+
+- Une règle métier vit dans `modules/<domaine>/<domaine>.service.ts`, jamais dans une page.
+- L'accès aux données passe par `<domaine>.repository.ts` ; le filtre par entreprise est
+  posé par la couche commune (ADR 002).
+- Un module n'en importe un autre que par son `index.ts` ; il n'écrit que dans ses
+  tables. Vérifié par `pnpm boundaries`.
+- Messages d'erreur et interface en français.
+
+## Data model
+Aucune table à la fondation. Le modèle naît story par story ; chaque table de données
+d'entreprise porte l'entreprise (PRD, ADR 003). Entités attendues, d'après le découpage :
+
+| Module | Entités | Story |
+|---|---|---|
+| equipe | entreprise, réglages (taux horaire, TVA), membre, session, jeton MCP, trace | s01, s16, s12 |
+| clients-chantiers | client, chantier | s02, s03 |
+| catalogue-stock | produit, mouvement de stock | s04, s09, s11 |
+| ouvrages | ouvrage type, ligne d'ouvrage | s05 |
+| devis | devis, ligne de devis (prix figés) | s06 → s08 |
+| paiement | lien de paiement, encaissement | s14, s15 |
+
+## Integration points
+- **Authentification** : interne (ADR 001, 006).
+- **E-mail** : Brevo, derrière `adapters/` (ADR 004) — s07, s14.
+- **Paiement** : prestataire non choisi, derrière `adapters/` ; notification reçue sur une
+  route dédiée, signature vérifiée — s14, s15.
+- **MCP** : route `app/api/mcp`, jetons de l'ADR 001 — s12, s13.
+
+## Target environment
+Application web : serveur Node dans un conteneur, utilisée dans un navigateur de bureau.
+Environnements et déploiement : `docs/deployment.md`.
+
+## Design / UX
+Écrans de bureau en français, posés par `/ztp-design-system` puis story par story.
+Parcours central : chantier → devis depuis un ouvrage type → confrontation au stock →
+envoi au client.

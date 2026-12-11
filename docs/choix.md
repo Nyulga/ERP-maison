@@ -132,3 +132,4 @@ Risques à cadrer : authentifier le domaine d'envoi (SPF, DKIM : les réglages D
                   en spam ; le plafond de 300 par jour, à surveiller si le marketing
                   arrive ; tarifs et conditions à revérifier sur brevo.com avant
                   la mise en production.
+Justification complète : docs/decisions/004-envoi-e-mails.md
