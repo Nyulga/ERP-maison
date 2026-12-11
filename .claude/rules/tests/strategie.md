@@ -10,7 +10,7 @@ Une story est finie quand :
 | Typage | `pnpm typecheck` (`Typecheck` du manifeste) | à la fin de la story, et avant chaque commit (hook) |
 | Lint | `pnpm verifier` — Biome, frontières, duplication, désactivations. Pas de ligne `Lint` dans le bloc des commandes du manifeste : déclaré dans ses conventions (« Avant le commit ») | avant chaque commit (hook git) |
 | Build de production | `pnpm build` (`Build` du manifeste) | avant la livraison, si une route bouge (`Build stage: ship-if-route`) ; avant chaque push (hook) |
-| E2E de la story | `pnpm test:e2e <spec de la story>` (`E2E` du manifeste), base `erp_e2e` remise à zéro par `Sandbox reset` | avant la livraison (`E2E stage: ship`, `E2E scope: story`) |
+| E2E de la story | `pnpm test:e2e <spec de la story>` (`E2E` du manifeste), base `erp_e2e` remise à zéro par `Sandbox reset` | rouge une fois avant le code, en mode tests (règle `tests.md`) ; vert avant la livraison (`E2E stage: ship`, `E2E scope: story`) |
 
 Et quand :
 - la revue ne laisse aucun défaut critique ouvert ;
