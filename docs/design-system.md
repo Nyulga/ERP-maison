@@ -127,7 +127,9 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     puis **une carte** qui contient, dans l'ordre : recherche en haut à gauche et compteur
     (« 47 clients ») en haut à droite, le tableau, puis en bas « Clients 1 à 20 sur 47 » à gauche
     et la **pagination à droite**. Vide, sans résultat, chargement, erreur : **dans la carte, à
-    la place du tableau** (bloc `ListeClients`), l'en-tête et la recherche restent ; chargement et
+    la place du tableau** (bloc `ListeClients`), l'en-tête reste ; la recherche reste en sans
+    résultat, chargement et erreur, mais elle est masquée quand il n'y a encore aucun client
+    (rien à chercher, l'état vide propose d'en créer un) ; chargement et
     erreur viennent du `loading.tsx` et du `error.tsx` de la liste, rangés avec sa page dans un
     groupe `(liste)` pour ne pas valoir aussi pour la création ou la modification. Après un
     enregistrement, un message de réussite (`Alert` `succes`) s'affiche sous l'en-tête

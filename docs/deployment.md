@@ -15,7 +15,12 @@ Décision : ADR 009. Hébergeur Scaleway, région Paris (`fr-par`).
 
 ## Deployment trigger
 
-**Point ouvert — rien n'est construit.** Enchaînement prévu, à écrire et vérifier :
+**Reporté par décision du porteur de projet (PO, 2026-12-12).** Le développement et la
+validation se font en local pour l'instant. L'image de production est déjà construite et
+testée : `docker build` puis `docker run` réussissent sans base au moment du build, et
+l'image démarrée répond `307` vers `/connexion` (chore `rendu-jalon04`, 2026-12-12). La
+création des environnements Scaleway, le déploiement automatisé et le rollback viendront
+plus tard. Enchaînement prévu, à écrire et vérifier :
 
 1. construire l'image avec le `Dockerfile` du dépôt ;
 2. la pousser dans le Container Registry Scaleway ;
@@ -33,9 +38,10 @@ même smoke test.
 ## Smoke test
 
 À rendre exécutable quand l'environnement existe. Vérifications minimales :
-1. `GET /` répond 200 et la page a le titre « ERP Audiovisuel » ;
-2. à partir de s01 : la page de connexion s'affiche, et une connexion avec un compte de
-   vérification aboutit.
+1. `GET /` sans session répond `307` vers `/connexion` (comportement constaté sur l'image
+   Docker de production, 2026-12-12) ;
+2. `GET /connexion` répond `200` et la page a le titre « ERP Audiovisuel » ;
+3. une connexion avec un compte de vérification aboutit (redirection vers l'accueil).
 
 ## Rollback
 
@@ -53,7 +59,8 @@ What a rollback does NOT undo:
 
 ## Open points
 
-Bloquants pour `/ztp-ship` (il s'arrête après la fusion tant qu'ils sont ouverts) :
+Reportés par décision du PO (2026-12-12), validation en local en attendant. Bloquants pour
+`/ztp-ship` (il s'arrête après la fusion tant qu'ils sont ouverts) :
 - compte et projet Scaleway, conteneurs et bases préprod/production à créer ;
 - enchaînement de déploiement (outil, commandes, accès réseau à la base pour les
   migrations) ;

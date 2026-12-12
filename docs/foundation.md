@@ -24,12 +24,14 @@ du poste servait déjà. Première vérification : 2026-12-11 (Node 26.13.1).
 | 9 | "Project conventions" in AGENTS.local.md describe the real code, as rules | — | yes |
 | 10 | "Project profile" in AGENTS.local.md is filled — product type, target environment, UI check, E2E tool | — | yes — web app · browser · browser via playwright (chromium) · playwright |
 | 11 | Every structural choice has an ADR in docs/decisions/ | `ls docs/decisions` | yes — **ADR 001 à 026** (26 fichiers), dont 024 (style : Tailwind, shadcn/ui), 025 (direction visuelle C « Couleur franche », bleu électrique et ambre) et 026 (landing : le produit d'abord) ; une dépendance ajoutée exige désormais son ADR (règle `principes`) |
-| 12 | docs/deployment.md defines production, the trigger, the smoke test and the rollback | — | open points — environnements Scaleway à créer, enchaînement de déploiement, commande de rollback, smoke test sous forme de commande |
+| 12 | docs/deployment.md defines production, the trigger, the smoke test and the rollback | — | open points, **reportés par décision du PO (2026-12-12)** : développement et validation en local ; image Docker de production construite et testée (`docker run` → `307` vers `/connexion`) ; environnements Scaleway, déploiement automatisé, rollback et smoke test en commande viendront plus tard |
 | 13 | Zone rules posed in .claude/rules/ (Step 6): each derived from the code with an existing anchor, indexed under "Zone rules" with the same paths, consistent with "Project conventions" | `bash ~/tools/zero-to-prod/install.sh --check` ; commandes « Comment vérifier » des rules d'interface | exit 0 · 28 rules en 6 couches, indexées dans `.claude/rules/RULES-INDEX.md` · les commandes de `design-system`, `layout-gabarits` et `implementation-ui` ne trouvent plus rien (bouton de déconnexion de l'accueil passé en `<Button>`, exception écrite pour `[...introuvable]`) · `--check` signale 64 fichiers de la méthode modifiés localement (`.claude/`, `.codex/`), à remonter dans les sources de zero-to-prod avant la prochaine installation |
 
 ## Red items
 
-- **Item 12, déploiement** : pas un échec, des points ouverts. `/ztp-ship` s'arrêtera
-  après la fusion tant qu'ils restent ouverts.
+- **Item 12, déploiement** : pas un échec, des points ouverts, reportés volontairement par le
+  PO (2026-12-12) : le produit se développe et se valide en local, l'image Docker de
+  production est construite et testée. `/ztp-ship` s'arrêtera après la fusion tant qu'ils
+  restent ouverts.
 
 Foundation status: verified with accepted red items (item 12 : déploiement, points ouverts)
