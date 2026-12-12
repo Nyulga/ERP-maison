@@ -59,7 +59,7 @@ Composants de base (shadcn/ui `new-york`, copiés et habillés dans `src/compone
 | Alert | installé, habillé | `destructive` (problème, `role="alert"`), `attention`, `info`, `succes` ; `taille` `normale` / `compacte` |
 | Card | installé, habillé | rayon ≈ 20 px, `shadow-carte` ; `survol` soulève la carte |
 | Input, Label | installés, habillés | champs du formulaire ; `aria-invalid` en rouge |
-| Table, Pagination | installés, habillés | listes ; pagination en français (« Pages de la liste ») |
+| Table, Pagination | installés, habillés | listes ; pagination en français (« Pages de la liste ») ; `Table` garde au moins 576 px et défile de côté s'il ne tient pas ; variante `enFichesSurTelephone` : sous 768 px, chaque ligne devient une fiche (cellules l'une sous l'autre, en-têtes gardés pour les seuls lecteurs d'écran, rôles ARIA de tableau explicites), sans défilement de côté — toute liste la prend ; un tableau de travail (lignes de devis) ne la prend pas |
 | Skeleton | installé, **immobile** | chargement qui garde la forme du bloc |
 | Avatar | installé, habillé | initiales ; `couleur` parmi les `avatar-*` |
 | ToggleGroup, Toggle | installés, habillés | filtres en pastille |
@@ -74,7 +74,7 @@ Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà 
 |---|---|---|
 | FormulaireConnexion | vide, en cours, erreur ; erreurs de saisie sous leur champ ; en-tête de l'entreprise seulement quand elle est fournie (l'écran public ne la lit pas encore) | s01 |
 | ChampsClient (champs de la fiche client, posés dans `GabaritFormulaire`) | vide, rempli, envoi en cours, erreurs par champ | s02 |
-| ListeClients (recherche + tableau + pagination, posés dans `CarteListe`) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` (« Réessayer » : un lien, ou la relance `retry` d'un `error.tsx`) ; compteur seulement quand le total est connu (toujours, pour la liste des clients, depuis s22) ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne | s02 |
+| ListeClients (recherche + tableau + pagination, posés dans `CarteListe`) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` (« Réessayer » : un lien, ou la relance `retry` d'un `error.tsx`) ; compteur seulement quand le total est connu (toujours, pour la liste des clients, depuis s22) ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne ; sous 768 px, en fiches (avatar et nom, puis e-mail, téléphone, ville en texte secondaire alignés sur le nom, compteurs derrière leur intitulé), la fiche entière mène au client, esquisse de chargement en fiches aussi (s23-fix-liste-telephone) | s02 |
 | LignesDevis | `rempli`, `vide`, `chargement`, `erreur` | s06 |
 | TotauxEtMarge | `rempli`, `vide`, `chargement` ; marge négative = `marge.negative` | s06 |
 | CarteIndicateur | `rempli`, `chargement`, `sansDonnee` ; variante `vedette` | accueil |
@@ -172,7 +172,10 @@ Clair et sombre, tous deux complets. Bureau d'abord (navigateur d'ordinateur, vo
 l'application mobile installée reste hors périmètre, `docs/prd.md`). Chaque écran se vérifie
 à 1440 px et à 390 px de large. Sur téléphone : menu en tiroir, en-têtes empilés (titre puis
 action, titre à 24 px), formulaires sur une colonne, chiffres clés les uns sous les autres,
-pagination sous son texte, tableaux d'au moins 576 px qui défilent de côté dans leur carte.
+pagination sous son texte ; **les listes passent en fiches empilées sous 768 px, sans défilement
+de côté** (variante `enFichesSurTelephone` du `Table` ; PO, 2026-12-12, issue #16 : sur téléphone,
+une liste se lit de haut en bas). Seul un tableau de travail sans variante (lignes de devis) garde
+ses 576 px au moins et défile de côté dans sa carte.
 Rendu vérifié le 2026-12-12 (Chromium, 390 et 1440 px, clair et sombre, aucun débordement de
 page). La vitrine `app.html` reste dessinée pour le bureau : la référence téléphone est le code
 (coque et gabarits).
