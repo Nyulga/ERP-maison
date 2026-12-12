@@ -45,4 +45,5 @@ fi
 
 pnpm verifier
 pnpm typecheck
+pnpm exec vitest run --exclude "**/*.int.test.ts"
 gitleaks git --pre-commit --staged --redact --no-banner

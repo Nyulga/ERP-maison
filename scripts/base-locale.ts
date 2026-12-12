@@ -16,6 +16,9 @@ import { Client, Pool } from "pg";
 /** Base des tests d'intégration, remise à zéro puis seedée (ADR 023). */
 export const BASE_TEST = "erp_test";
 
+/** Base de démonstration, remise à zéro puis remplie pour regarder les écrans. */
+export const BASE_DEMO = "erp_demo";
+
 const PROTOCOLES_POSTGRES = new Set(["postgres:", "postgresql:"]);
 const HOTES_LOCAUX = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const FICHIER_LOCAL = ".env.local";

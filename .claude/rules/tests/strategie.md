@@ -19,8 +19,12 @@ Et quand :
 
 ## Règles à protéger
 
-Une règle, un seul niveau. Au plus un scénario E2E par story. La matrice des rôles vit dans un
-seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
+**Chaque règle métier a son test** : une story qui pose une règle l'ajoute à ce tableau, avec
+son niveau et son fichier de test, dans son propre commit ; une règle métier sans test est un
+défaut de revue. **Une règle, un seul niveau** : une règle qui demande deux niveaux est en fait
+deux règles, et se scinde (5 et 5 bis, 7 et 7 bis). Au plus un scénario E2E par story. La
+matrice des rôles vit dans un seul test, celui de la politique d'accès. Validé par le PO le
+2026-12-11 ; règles 5 et 7 scindées le 2026-12-12 (chore rendu-jalon04).
 
 | # | Règle | Si elle casse | Niveau | Fichier de test | État |
 |---|---|---|---|---|---|
@@ -28,10 +32,12 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | 2 | Sans session valide, refus côté serveur | accès sans être connecté | Intégration | `src/assemblage/session.int.test.ts` | existe |
 | 3 | La déconnexion tue la session | une session volée reste utilisable | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC5) | existe |
 | 4 | Mauvais mot de passe et e-mail inconnu donnent le même refus | on devine quels comptes existent | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC2) | existe |
-| 5 | 5 échecs en 15 min → verrou de 15 min, même pendant une rafale ; des échecs espacés de plus de 15 min ne s'additionnent pas (ADR 022) | attaque par essais répétés, ou identifiant verrouillé par des échecs anciens | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC7), `src/modules/equipe/equipe.connexion.test.ts` (F1), `src/modules/equipe/equipe.verrou.test.ts` (s17 AC1), `src/modules/equipe/fenetre-echecs.test.ts` (s18 AC3), `src/modules/equipe/compteur-echecs.repository.int.test.ts` (`poserVerrouSiAbsent`) | existe |
+| 5 | 5 échecs en 15 min → verrou de 15 min, même pendant une rafale ; des échecs espacés de plus de 15 min ne s'additionnent pas (ADR 022) | attaque par essais répétés, ou identifiant verrouillé par des échecs anciens | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC7), `src/modules/equipe/equipe.connexion.test.ts` (F1), `src/modules/equipe/equipe.verrou.test.ts` (s17 AC1), `src/modules/equipe/fenetre-echecs.test.ts` (s18 AC3) | existe |
+| 5 bis | Un verrou s'écrit seulement s'il est absent : jamais un verrou existant remplacé (ADR 021) | un verrou en cours raccourci par un échec suivant | Intégration, repository | `src/modules/equipe/compteur-echecs.repository.int.test.ts` (`poserVerrouSiAbsent`) | existe |
 | 6 | Le rang d'un essai est réservé de façon atomique, avec sa fenêtre : chaque essai écrit son instant, jamais de remise à 1 sous un verrou en cours | des essais simultanés ou espacés contournent le verrou | Intégration | `src/modules/equipe/compteur-echecs.repository.int.test.ts`, `src/modules/equipe/purge.repository.int.test.ts` (`reserverEssai — …`) | existe |
 | 6 bis | Une connexion réussie purge les sessions expirées de l'entreprise du membre (jamais d'une autre) et les tentatives périmées (jamais un verrou en cours) | tables sans limite, ou fuite entre entreprises, ou verrou effacé | Intégration | `src/modules/equipe/purge.repository.int.test.ts` (s18 AC1, AC2) | existe |
-| 7 | Installation une seule fois, avec les réglages par défaut | deux entreprises, ou un mauvais taux | Intégration (refus de la seconde) ; E2E (réglages par défaut) | `src/modules/equipe/equipe.repository.int.test.ts` (AC6) ; `e2e/connexion.spec.ts` (65,00 €, 20 %) | existe |
+| 7 | Installation une seule fois : la seconde est refusée et ne crée rien | deux entreprises | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC6) | existe |
+| 7 bis | L'installation pose les réglages par défaut (65,00 € HT de l'heure, TVA 20 %) | un mauvais taux sur chaque devis | E2E | `e2e/connexion.spec.ts` (65,00 €, 20 %) | existe |
 | 8 | Un client sans nom ou sans e-mail est refusé | devis impossible à envoyer | Unitaire, service | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` (AC2) | existe |
 | 9 | E-mail client unique par entreprise | devis envoyé au mauvais client | Intégration | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | existe |
 | 10 | Normalisation sans casse ni accents | client introuvable | Unitaire, tableau de cas | `src/core/recherche.test.ts` | existe |

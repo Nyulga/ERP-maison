@@ -85,8 +85,10 @@ En plus :
 
 ### Sobriété : le code le plus simple qui respecte les règles
 - **Chercher avant d'écrire** : réutiliser ce qui existe déjà dans le projet.
-- **Pas de dépendance pour quelques lignes** ; une nouvelle dépendance se justifie
-  (besoin réel, maintenance active, licence, aucune vulnérabilité connue).
+- **Pas de dépendance pour quelques lignes** ; **une dépendance ajoutée est justifiée par un
+  ADR** (`docs/decisions/`, dans le commit qui l'ajoute) : besoin réel, maintenance active,
+  licence, aucune vulnérabilité connue, et les options écartées (l'écrire soi-même, une
+  autre librairie). Sans ADR, pas de nouvelle ligne dans `package.json`.
 - **Supprimer vaut mieux qu'ajouter** : le code devenu inutile part dans la même
   story, avec ses tests.
 - **Corriger la cause, pas le symptôme**, une seule fois, à l'endroit partagé.

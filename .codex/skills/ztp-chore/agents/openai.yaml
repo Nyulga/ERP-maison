@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-chore"
+  short_description: "Work that is not a product feature — documentation, content, test cleanup, tooling — with a short validated plan, the implementer, and a verification sized to what changes"
+  default_prompt: "Run ztp-chore <what to do>"

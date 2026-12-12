@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-test-prune"
+  short_description: "Audit an existing end-to-end suite against the testing doctrine, then prune it — keep, rewrite or delete each spec, after a human validates the list"
+  default_prompt: "Run the ztp-test-prune step of the zero-to-prod pipeline."

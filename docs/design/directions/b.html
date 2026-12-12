@@ -1,0 +1,3175 @@
+<!-- Direction B — Clarté lumineuse. Maquette de référence, pas du code à copier. Données fictives. -->
+<!doctype html>
+<html lang="fr" data-theme="clair">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delorme Électricité &amp; Audiovisuel — maquette B</title>
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme-b") === "sombre" ? "sombre" : "clair";
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ---------- Jetons : thème clair ---------- */
+      :root {
+        color-scheme: light;
+        --police: "Inter", ui-sans-serif, system-ui, sans-serif;
+        --rayon: 12px;
+        --rayon-grand: 16px;
+        --rayon-ctrl: 8px;
+        --d-rapide: 160ms;
+        --d-moyen: 220ms;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+        --fond: #f4f6fb;
+        --fond-menu: #ffffff;
+        --surface: #ffffff;
+        --surface-2: #f8f9fc;
+        --surface-survol: #f5f5ff;
+        --bordure: #e4e8f0;
+        --bordure-forte: #d0d5dd;
+        --texte: #101828;
+        --texte-2: #475467;
+        --texte-3: #5b6478;
+        --accent: #635bff;
+        --accent-survol: #5148ee;
+        --accent-texte: #4b42e0;
+        --accent-doux: #efeeff;
+        --accent-bord: #d9d6fe;
+        --anneau: #635bff;
+        --verre: rgba(244, 246, 251, 0.78);
+        --verre-bord: rgba(16, 24, 40, 0.07);
+        --ombre-1: 0 1px 2px rgba(16, 24, 40, 0.05);
+        --ombre-2: 0 1px 1px rgba(16, 24, 40, 0.03), 0 2px 4px rgba(16, 24, 40, 0.03),
+          0 8px 16px -6px rgba(16, 24, 40, 0.06), 0 18px 36px -14px rgba(16, 24, 40, 0.08);
+        --ombre-3: 0 2px 4px rgba(16, 24, 40, 0.04), 0 10px 20px -6px rgba(16, 24, 40, 0.09),
+          0 28px 52px -16px rgba(16, 24, 40, 0.16);
+        --ombre-bandeau: 0 4px 8px -2px rgba(79, 70, 229, 0.12), 0 24px 48px -20px rgba(79, 70, 229, 0.35);
+
+        --gris-fond: #f2f4f7;
+        --gris-texte: #344054;
+        --gris-point: #667085;
+        --gris-bord: #e4e7ec;
+        --bleu-fond: #eff8ff;
+        --bleu-texte: #175cd3;
+        --bleu-point: #2e90fa;
+        --bleu-bord: #b2ddff;
+        --vert-fond: #ecfdf3;
+        --vert-texte: #067647;
+        --vert-point: #17b26a;
+        --vert-bord: #abefc6;
+        --rouge-fond: #fef3f2;
+        --rouge-texte: #b42318;
+        --rouge-point: #f04438;
+        --rouge-bord: #fecdca;
+        --ambre-fond: #fffaeb;
+        --ambre-texte: #b54708;
+        --ambre-point: #f79009;
+        --ambre-bord: #fedf89;
+        --violet-fond: #f4f3ff;
+        --violet-texte: #5925dc;
+        --violet-point: #7a5af8;
+        --violet-bord: #d9d6fe;
+
+        --maille-a: #4338ca;
+        --maille-b: #635bff;
+        --maille-c: #a35cf0;
+        --maille-d: #ff8a7a;
+        --maille-e: #ffbf99;
+        --voile: rgba(19, 13, 66, 0.4);
+      }
+
+    </style>
+    <style>
+      /* ---------- Jetons : thème sombre ---------- */
+      :root[data-theme="sombre"] {
+        color-scheme: dark;
+        --fond: #0a1020;
+        --fond-menu: #0c1326;
+        --surface: #111a2f;
+        --surface-2: #152039;
+        --surface-survol: #19244200;
+        --bordure: #1f2b47;
+        --bordure-forte: #2c3a5a;
+        --texte: #e9edf7;
+        --texte-2: #b3bdd3;
+        --texte-3: #929eb8;
+        --accent: #635bff;
+        --accent-survol: #5148ee;
+        --accent-texte: #aaa5ff;
+        --accent-doux: rgba(99, 91, 255, 0.16);
+        --accent-bord: rgba(140, 133, 255, 0.42);
+        --anneau: #aaa5ff;
+        --verre: rgba(10, 16, 32, 0.72);
+        --verre-bord: rgba(160, 170, 255, 0.12);
+        --ombre-1: 0 0 0 1px rgba(160, 170, 255, 0.06);
+        --ombre-2: 0 0 0 1px rgba(160, 170, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        --ombre-3: 0 0 0 1px rgba(170, 165, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        --ombre-bandeau: 0 0 0 1px rgba(190, 180, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+        --gris-fond: rgba(152, 162, 179, 0.12);
+        --gris-texte: #cfd6e4;
+        --gris-point: #98a2b3;
+        --gris-bord: rgba(152, 162, 179, 0.28);
+        --bleu-fond: rgba(46, 144, 250, 0.14);
+        --bleu-texte: #8ec8ff;
+        --bleu-point: #53b1fd;
+        --bleu-bord: rgba(46, 144, 250, 0.34);
+        --vert-fond: rgba(23, 178, 106, 0.14);
+        --vert-texte: #75e0a7;
+        --vert-point: #47cd89;
+        --vert-bord: rgba(23, 178, 106, 0.34);
+        --rouge-fond: rgba(240, 68, 56, 0.14);
+        --rouge-texte: #fda29b;
+        --rouge-point: #f97066;
+        --rouge-bord: rgba(240, 68, 56, 0.38);
+        --ambre-fond: rgba(247, 144, 9, 0.14);
+        --ambre-texte: #fec84b;
+        --ambre-point: #fdb022;
+        --ambre-bord: rgba(247, 144, 9, 0.34);
+        --violet-fond: rgba(122, 90, 248, 0.16);
+        --violet-texte: #c3b5fd;
+        --violet-point: #9b8afb;
+        --violet-bord: rgba(122, 90, 248, 0.4);
+
+        --maille-a: #3a2bd9;
+        --maille-b: #5a4dff;
+        --maille-c: #a63ff5;
+        --maille-d: #ff6a5e;
+        --maille-e: #ffaa70;
+        --voile: rgba(12, 8, 48, 0.42);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          --d-rapide: 0ms;
+          --d-moyen: 0ms;
+        }
+      }
+
+      /* ---------- Base ---------- */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--fond);
+        scrollbar-color: var(--bordure-forte) transparent;
+      }
+      body {
+        margin: 0;
+        font-family: var(--police);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--texte);
+        background: var(--fond);
+        font-feature-settings: "cv11", "ss03";
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: rgba(99, 91, 255, 0.22);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 1.75rem;
+        line-height: 1.2;
+        font-weight: 650;
+        letter-spacing: -0.024em;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 1rem;
+        line-height: 1.4;
+        font-weight: 600;
+        letter-spacing: -0.011em;
+      }
+      h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: -0.006em;
+      }
+      a {
+        color: var(--accent-texte);
+        text-decoration: none;
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      [tabindex="-1"]:focus {
+        outline: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--anneau);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+      [hidden] {
+        display: none;
+      }
+      .vh {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .ic {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ic-sm {
+        width: 16px;
+        height: 16px;
+      }
+      .evitement {
+        position: absolute;
+        left: 16px;
+        top: -48px;
+        z-index: 50;
+        padding: 8px 14px;
+        border-radius: var(--rayon-ctrl);
+        background: var(--surface);
+        box-shadow: var(--ombre-3);
+      }
+      .evitement:focus {
+        top: 12px;
+      }
+
+      .champ {
+        height: 40px;
+        width: 100%;
+        padding: 0 12px;
+        border-radius: var(--rayon-ctrl);
+        border: 1px solid var(--bordure-forte);
+        background: var(--surface);
+        color: var(--texte);
+        font: inherit;
+        box-shadow: var(--ombre-1);
+        transition: border-color var(--d-rapide) var(--ease), box-shadow var(--d-rapide) var(--ease);
+      }
+      .champ::placeholder {
+        color: var(--texte-3);
+      }
+      .champ:focus-visible {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-doux);
+      }
+
+    </style>
+    <style>
+      /* ---------- Coquille ---------- */
+      .app {
+        display: grid;
+        grid-template-columns: 264px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .menu {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px 14px 16px;
+        background: var(--fond-menu);
+        border-right: 1px solid var(--bordure);
+      }
+      .entreprise {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 8px 14px;
+        border-bottom: 1px solid var(--bordure);
+      }
+      .monogramme {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        flex: none;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        background: linear-gradient(135deg, #4338ca 0%, #5b4fe8 55%, #6d28d9 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px -1px rgba(67, 56, 202, 0.4);
+      }
+      .entreprise-nom {
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .nav-sep {
+        height: 1px;
+        margin: 10px 8px;
+        background: var(--bordure);
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: var(--rayon-ctrl);
+        color: var(--texte-2);
+        font-weight: 500;
+        transition: background-color var(--d-rapide) var(--ease), color var(--d-rapide) var(--ease);
+      }
+      a.nav-item:hover {
+        background: var(--surface-2);
+        color: var(--texte);
+        text-decoration: none;
+      }
+      a.nav-item[aria-current="page"] {
+        background: var(--accent-doux);
+        color: var(--accent-texte);
+        font-weight: 600;
+      }
+      span.nav-item {
+        color: var(--texte-3);
+        cursor: not-allowed;
+      }
+      .utilisateur {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: auto;
+        padding: 12px 8px 0;
+        border-top: 1px solid var(--bordure);
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        flex: none;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--accent-texte);
+        background: var(--accent-doux);
+        border: 1px solid var(--accent-bord);
+      }
+      .utilisateur-nom {
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .utilisateur-role {
+        color: var(--texte-3);
+        font-size: 0.8125rem;
+      }
+      .colonne {
+        min-width: 0;
+      }
+
+      /* Barre du haut en verre dépoli */
+      .barre {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        height: 64px;
+        padding: 0 40px;
+        background: var(--verre);
+        backdrop-filter: blur(16px) saturate(170%);
+        border-bottom: 1px solid var(--verre-bord);
+      }
+      .fil {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--texte-2);
+        font-weight: 500;
+        min-width: 0;
+      }
+      .fil-dernier {
+        color: var(--texte);
+        font-weight: 600;
+      }
+      .barre-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .recherche {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .recherche .ic {
+        position: absolute;
+        left: 12px;
+        color: var(--texte-3);
+        pointer-events: none;
+      }
+      .recherche .champ {
+        padding-left: 38px;
+      }
+      .barre .recherche .champ {
+        width: 300px;
+        padding-right: 64px;
+      }
+      .raccourci {
+        position: absolute;
+        right: 10px;
+        padding: 1px 6px;
+        border-radius: 5px;
+        border: 1px solid var(--bordure);
+        background: var(--surface-2);
+        color: var(--texte-3);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .theme-sombre-seul {
+        display: none;
+      }
+      [data-theme="sombre"] .theme-sombre-seul {
+        display: inline;
+      }
+      [data-theme="sombre"] .theme-clair-seul {
+        display: none;
+      }
+
+      .contenu {
+        max-width: 1280px;
+        padding: 28px 40px 64px;
+      }
+      .contenu:focus {
+        outline: none;
+      }
+
+    </style>
+    <style>
+      /* ---------- Contrôles ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: var(--rayon-ctrl);
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--d-rapide) var(--ease), box-shadow var(--d-rapide) var(--ease),
+          transform var(--d-rapide) var(--ease), border-color var(--d-rapide) var(--ease);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-primaire {
+        color: #fff;
+        background: var(--accent);
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          inset 0 -1px 0 rgba(16, 10, 80, 0.22);
+      }
+      .btn-primaire:hover {
+        background: var(--accent-survol);
+      }
+      .btn-secondaire {
+        color: var(--texte);
+        background: var(--surface);
+        border-color: var(--bordure-forte);
+        box-shadow: var(--ombre-1);
+      }
+      .btn-secondaire:hover {
+        background: var(--surface-2);
+      }
+      .btn-discret {
+        height: 36px;
+        padding: 0 10px;
+        color: var(--accent-texte);
+        background: transparent;
+      }
+      .btn-discret:hover {
+        background: var(--accent-doux);
+      }
+      .btn-icone {
+        width: 40px;
+        padding: 0;
+      }
+      .btn-petit {
+        height: 32px;
+        padding: 0 12px;
+        font-size: 0.8125rem;
+      }
+
+      /* Badge d'état : pastille avec point */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 9px 0 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--t-texte);
+        background: var(--t-fond);
+        border: 1px solid var(--t-bord);
+      }
+      .badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--t-point);
+      }
+      .ton-gris {
+        --t-texte: var(--gris-texte);
+        --t-fond: var(--gris-fond);
+        --t-point: var(--gris-point);
+        --t-bord: var(--gris-bord);
+      }
+      .ton-bleu {
+        --t-texte: var(--bleu-texte);
+        --t-fond: var(--bleu-fond);
+        --t-point: var(--bleu-point);
+        --t-bord: var(--bleu-bord);
+      }
+      .ton-vert {
+        --t-texte: var(--vert-texte);
+        --t-fond: var(--vert-fond);
+        --t-point: var(--vert-point);
+        --t-bord: var(--vert-bord);
+      }
+      .ton-rouge {
+        --t-texte: var(--rouge-texte);
+        --t-fond: var(--rouge-fond);
+        --t-point: var(--rouge-point);
+        --t-bord: var(--rouge-bord);
+      }
+      .ton-ambre {
+        --t-texte: var(--ambre-texte);
+        --t-fond: var(--ambre-fond);
+        --t-point: var(--ambre-point);
+        --t-bord: var(--ambre-bord);
+      }
+      .ton-violet {
+        --t-texte: var(--violet-texte);
+        --t-fond: var(--violet-fond);
+        --t-point: var(--violet-point);
+        --t-bord: var(--violet-bord);
+      }
+      .badge-sans-point::before {
+        display: none;
+      }
+      .code {
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: var(--surface-2);
+        border: 1px solid var(--bordure);
+        color: var(--texte-2);
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .negatif {
+        color: var(--rouge-texte);
+        font-weight: 600;
+      }
+
+    </style>
+    <style>
+      /* ---------- Cartes ---------- */
+      .carte {
+        background: var(--surface);
+        border: 1px solid var(--bordure);
+        border-radius: var(--rayon);
+        box-shadow: var(--ombre-2);
+      }
+      .carte-lien {
+        transition: transform var(--d-moyen) var(--ease), box-shadow var(--d-moyen) var(--ease),
+          border-color var(--d-moyen) var(--ease);
+      }
+      .carte-lien:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--ombre-3);
+      }
+      .carte-entete {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 24px 16px;
+      }
+      .carte-desc {
+        margin-top: 2px;
+        color: var(--texte-3);
+        font-size: 0.8125rem;
+      }
+      .carte-corps {
+        padding: 0 24px 24px;
+      }
+      .grille {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 24px;
+        margin-top: 24px;
+      }
+      .s4 {
+        grid-column: span 4;
+      }
+      .s5 {
+        grid-column: span 5;
+      }
+      .s7 {
+        grid-column: span 7;
+      }
+      .s8 {
+        grid-column: span 8;
+      }
+      .s12 {
+        grid-column: span 12;
+      }
+
+      /* En-tête de page */
+      .page-entete {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      .page-sous-titre {
+        margin-top: 6px;
+        color: var(--texte-2);
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* ---------- Tableaux ---------- */
+      .tableau {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        --cellule-x: 16px;
+      }
+      .tableau th {
+        height: 40px;
+        padding: 0 var(--cellule-x);
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--texte-3);
+        background: var(--surface-2);
+        border-top: 1px solid var(--bordure);
+        border-bottom: 1px solid var(--bordure);
+        white-space: nowrap;
+      }
+      .tableau td {
+        height: 56px;
+        padding: 10px var(--cellule-x);
+        border-bottom: 1px solid var(--bordure);
+        vertical-align: middle;
+        transition: background-color var(--d-rapide) var(--ease);
+      }
+      .tableau tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .tableau tbody tr:hover td {
+        background: var(--surface-survol);
+      }
+      .tableau th:first-child,
+      .tableau td:first-child {
+        padding-left: 24px;
+      }
+      .tableau th:last-child,
+      .tableau td:last-child {
+        padding-right: 24px;
+      }
+      .tableau .droite {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .tableau .fort {
+        font-weight: 600;
+      }
+      .ligne-cliquable {
+        cursor: pointer;
+      }
+      .cellule-double {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.35;
+      }
+      .secondaire {
+        color: var(--texte-3);
+        font-size: 0.8125rem;
+      }
+      .numero {
+        white-space: nowrap;
+        font-weight: 500;
+        color: var(--texte);
+      }
+      .lien-ligne {
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--texte);
+      }
+      .tableau-pied {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 24px;
+        border-top: 1px solid var(--bordure);
+      }
+
+    </style>
+    <style>
+      /* ---------- Tableau de bord ---------- */
+      .bandeau {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 34px 40px 104px;
+        border-radius: var(--rayon-grand);
+        color: #fff;
+        box-shadow: var(--ombre-bandeau);
+      }
+      .maille::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background: radial-gradient(42% 85% at 94% 6%, var(--maille-e) 0%, transparent 72%),
+          radial-gradient(38% 95% at 74% 104%, var(--maille-d) 0%, transparent 72%),
+          radial-gradient(55% 120% at 46% -10%, var(--maille-c) 0%, transparent 70%),
+          radial-gradient(60% 140% at 6% 96%, var(--maille-a) 0%, transparent 76%),
+          linear-gradient(112deg, var(--maille-a) 0%, var(--maille-b) 38%, var(--maille-c) 68%, var(--maille-d) 100%);
+      }
+      .bandeau::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(90deg, var(--voile) 0%, rgba(19, 13, 66, 0.2) 48%, rgba(19, 13, 66, 0) 72%);
+      }
+      .bandeau h1 {
+        font-size: 2rem;
+      }
+      .bandeau-date {
+        margin-top: 6px;
+        font-size: 0.9375rem;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      .bandeau-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .btn-verre {
+        color: #fff;
+        background: rgba(20, 12, 70, 0.34);
+        border-color: rgba(255, 255, 255, 0.32);
+        backdrop-filter: blur(10px);
+      }
+      .btn-verre:hover {
+        background: rgba(20, 12, 70, 0.48);
+      }
+      .btn-blanc {
+        color: #2f27b8;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1), 0 4px 12px -4px rgba(20, 12, 70, 0.35);
+      }
+      .btn-blanc:hover {
+        background: #f4f3ff;
+      }
+      .indicateurs {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin: -72px 24px 0;
+        padding: 6px 0;
+      }
+      .indicateur {
+        padding: 16px 22px 18px;
+        border-left: 1px solid var(--bordure);
+      }
+      .indicateur:first-child {
+        border-left: 0;
+      }
+      .indicateur-libelle {
+        min-height: 2.6em;
+        color: var(--texte-2);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .indicateur-valeur {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        margin-top: 8px;
+        font-size: 1.5rem;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .compteur {
+        display: inline-block;
+      }
+      .unite {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--texte-2);
+      }
+      .indicateur-detail {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        color: var(--texte-3);
+        font-size: 0.8125rem;
+      }
+      .tendance {
+        align-self: center;
+        margin-left: 6px;
+        letter-spacing: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--vert-texte);
+        background: var(--vert-fond);
+      }
+      .jauge {
+        flex: 1;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        box-shadow: inset 0 0 0 1px var(--bordure);
+        overflow: hidden;
+      }
+      .jauge-remplie {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--accent);
+      }
+      .graphique {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .graphique .grille-ligne {
+        stroke: var(--bordure);
+        stroke-dasharray: 3 4;
+      }
+      .graphique .axe {
+        fill: var(--texte-3);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .graphique .valeur {
+        fill: var(--texte);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .graphique .trait {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 900ms var(--ease);
+      }
+      .graphique .point {
+        fill: var(--surface);
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        transition: r var(--d-rapide) var(--ease);
+      }
+      .graphique .point:hover {
+        r: 6.5;
+      }
+      .graphique .point-actuel {
+        fill: var(--accent);
+        stroke: var(--surface);
+      }
+      .aire-haut {
+        stop-color: var(--accent);
+        stop-opacity: 0.26;
+      }
+      .aire-bas {
+        stop-color: var(--accent);
+        stop-opacity: 0;
+      }
+      .carte:has(.graphique-pied) {
+        display: flex;
+        flex-direction: column;
+      }
+      .graphique-pied {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: auto 0 0;
+        border-top: 1px solid var(--bordure);
+      }
+      .graphique-pied > div {
+        padding: 14px 24px 16px;
+        border-left: 1px solid var(--bordure);
+      }
+      .graphique-pied > div:first-child {
+        border-left: 0;
+      }
+      .graphique-pied dt {
+        color: var(--texte-3);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .graphique-pied dd {
+        margin: 2px 0 0;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .total-graphique {
+        text-align: right;
+        font-size: 1.25rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+    </style>
+    <style>
+      .liste {
+        margin: 0;
+        list-style: none;
+      }
+      .tache {
+        display: flex;
+        gap: 14px;
+        padding: 14px 0;
+        border-top: 1px solid var(--bordure);
+      }
+      .tache:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .tache-icone {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex: none;
+        border-radius: 10px;
+        color: var(--t-texte);
+        background: var(--t-fond);
+        border: 1px solid var(--t-bord);
+      }
+      .tache-texte {
+        flex: 1;
+        min-width: 0;
+      }
+      .tache-titre {
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .tache-detail {
+        margin-top: 2px;
+        color: var(--texte-2);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+      }
+      .tache-action {
+        margin-top: 8px;
+      }
+      .stock-jauge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        max-width: 240px;
+      }
+      .stock-jauge .jauge-remplie {
+        background: var(--ambre-point);
+      }
+      .chantier-a-venir {
+        display: flex;
+        gap: 14px;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid var(--bordure);
+        background: var(--surface);
+        color: inherit;
+      }
+      .chantier-a-venir + .chantier-a-venir {
+        margin-top: 12px;
+      }
+      a.chantier-a-venir:hover {
+        text-decoration: none;
+      }
+      .date-tuile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 56px;
+        flex: none;
+        border-radius: 10px;
+        background: var(--accent-doux);
+        border: 1px solid var(--accent-bord);
+        color: var(--accent-texte);
+        line-height: 1.1;
+      }
+      .date-jour {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      .date-mois {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+    </style>
+    <style>
+      /* ---------- Clients ---------- */
+      .barre-outils {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 24px;
+      }
+      .barre-outils .recherche {
+        width: 340px;
+      }
+      .nom-client {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .initiales {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        flex: none;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--accent-texte);
+        background: var(--accent-doux);
+        border: 1px solid var(--accent-bord);
+      }
+      .pagination {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .page-num {
+        display: grid;
+        place-items: center;
+        min-width: 36px;
+        height: 36px;
+        border-radius: var(--rayon-ctrl);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--texte-2);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color var(--d-rapide) var(--ease);
+      }
+      .page-num:hover {
+        background: var(--surface-2);
+      }
+      .page-num[aria-current="page"] {
+        color: var(--accent-texte);
+        background: var(--accent-doux);
+        border-color: var(--accent-bord);
+        font-weight: 600;
+      }
+      .compte-pastille {
+        display: inline-grid;
+        place-items: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--bleu-texte);
+        background: var(--bleu-fond);
+        border: 1px solid var(--bleu-bord);
+      }
+      .zero {
+        color: var(--texte-3);
+      }
+
+      /* ---------- Fiche client ---------- */
+      .fiche-entete {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: 24px;
+      }
+      .fiche-entete .actions {
+        flex-wrap: nowrap;
+      }
+      .fiche-identite {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+      }
+      .initiales-grandes {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        font-size: 1.125rem;
+      }
+      .coordonnees {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        margin-top: 10px;
+        color: var(--texte-2);
+      }
+      .coordonnees span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .coordonnees .ic {
+        color: var(--texte-3);
+      }
+      .chiffres {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1px solid var(--bordure);
+      }
+      .chiffre {
+        padding: 16px 24px;
+        border-left: 1px solid var(--bordure);
+      }
+      .chiffre:first-child {
+        border-left: 0;
+      }
+      .chiffre-valeur {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+        font-size: 1.125rem;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+        font-variant-numeric: tabular-nums;
+      }
+      .chiffre-libelle {
+        color: var(--texte-3);
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+      .cartes-chantiers {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .chantier-carte {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px 20px;
+        color: inherit;
+      }
+      a.chantier-carte:hover {
+        text-decoration: none;
+      }
+      .ligne-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--texte-2);
+      }
+      .ligne-info .ic {
+        color: var(--texte-3);
+      }
+      .section-titre {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 28px 0 12px;
+      }
+
+    </style>
+    <style>
+      /* ---------- Devis ---------- */
+      .devis-entete {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 400px;
+        gap: 24px;
+        align-items: stretch;
+      }
+      .devis-infos {
+        display: flex;
+        flex-direction: column;
+        padding: 24px 28px;
+      }
+      .devis-numero {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--texte-2);
+        font-weight: 500;
+      }
+      .devis-infos h1 {
+        margin-top: 10px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 20px;
+        margin: 20px 0 0;
+      }
+      .meta dt {
+        color: var(--texte-3);
+        font-weight: 500;
+      }
+      .meta dd {
+        margin: 0;
+        color: var(--texte);
+      }
+      .devis-infos .actions {
+        margin-top: auto;
+        padding-top: 22px;
+      }
+      .carte-total {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 24px 26px;
+        border-radius: var(--rayon-grand);
+        color: #fff;
+        box-shadow: var(--ombre-bandeau);
+      }
+      .carte-total::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--voile);
+      }
+      .total-libelle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      .total-montant {
+        margin-top: 6px;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+      .total-lignes {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 16px;
+        margin: 16px 0 0;
+        font-size: 0.8125rem;
+      }
+      .total-lignes dt {
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .total-lignes dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .total-marge {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+      }
+      .total-marge-valeur {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 4px;
+        font-size: 1.375rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      .composition {
+        display: flex;
+        height: 8px;
+        margin-top: 12px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .composition-achat {
+        width: 73.8%;
+        background: rgba(255, 255, 255, 0.4);
+      }
+      .composition-marge {
+        width: 26.2%;
+        background: #fff;
+      }
+      .composition-legende {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      .confidentiel {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 14px;
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.92);
+      }
+    </style>
+    <style>
+      .alerte {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        margin-top: 20px;
+        padding: 14px 18px;
+        border-radius: var(--rayon);
+        color: var(--rouge-texte);
+        background: var(--rouge-fond);
+        border: 1px solid var(--rouge-bord);
+      }
+      .alerte-texte {
+        flex: 1;
+        color: var(--texte);
+      }
+      .alerte-texte strong {
+        color: var(--rouge-texte);
+      }
+      .alerte .ic {
+        margin-top: 1px;
+      }
+      .source-ouvrage {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        color: var(--texte-2);
+        font-size: 0.8125rem;
+      }
+      .legende-modif {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--texte-2);
+        font-size: 0.8125rem;
+      }
+      .qte {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qte .champ {
+        width: 56px;
+        height: 34px;
+        padding: 0 8px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .qte .champ-modifie {
+        border-color: var(--accent);
+        background: var(--accent-doux);
+        color: var(--accent-texte);
+        font-weight: 600;
+      }
+      .ligne-alerte td {
+        background: var(--rouge-fond);
+      }
+      .ligne-alerte .lien-ligne {
+        color: var(--rouge-texte);
+      }
+      .designation {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+      .designation .ic {
+        color: var(--rouge-texte);
+      }
+      .tableau-actions {
+        display: flex;
+        gap: 6px;
+        padding: 10px 14px;
+        border-top: 1px solid var(--bordure);
+      }
+      .sous-total {
+        margin-left: auto;
+        align-self: center;
+        padding-right: 10px;
+        color: var(--texte-2);
+      }
+      .sous-total strong {
+        margin-left: 10px;
+        color: var(--texte);
+        font-variant-numeric: tabular-nums;
+      }
+      .main-oeuvre {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .champ-groupe label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--texte-2);
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+      .champ-suffixe {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .champ-suffixe .champ {
+        width: 140px;
+        padding-right: 52px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .suffixe {
+        position: absolute;
+        right: 12px;
+        color: var(--texte-3);
+        font-size: 0.8125rem;
+        pointer-events: none;
+      }
+      .operateur {
+        padding-bottom: 9px;
+        color: var(--texte-3);
+        font-size: 1rem;
+      }
+      .resultat {
+        padding-bottom: 7px;
+        font-size: 1.125rem;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+      .note {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 16px 20px;
+        color: var(--texte-2);
+      }
+      .note .ic {
+        color: var(--accent-texte);
+        margin-top: 1px;
+      }
+
+    </style>
+    <style>
+      /* ---------- Chantiers ---------- */
+      .onglets {
+        position: relative;
+        display: flex;
+        gap: 4px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--bordure);
+      }
+      .onglet {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 48px;
+        padding: 0 10px;
+        border: 0;
+        background: transparent;
+        color: var(--texte-2);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color var(--d-rapide) var(--ease);
+      }
+      .onglet:hover {
+        color: var(--texte);
+      }
+      .onglet[aria-selected="true"] {
+        color: var(--texte);
+        font-weight: 600;
+      }
+      .onglet-compte {
+        display: inline-grid;
+        place-items: center;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--texte-2);
+        background: var(--surface-2);
+        border: 1px solid var(--bordure);
+      }
+      .onglet[aria-selected="true"] .onglet-compte {
+        color: var(--accent-texte);
+        background: var(--accent-doux);
+        border-color: var(--accent-bord);
+      }
+      .onglets-indicateur {
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 0;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--accent);
+        transition: transform var(--d-moyen) var(--ease), width var(--d-moyen) var(--ease);
+      }
+      .frise {
+        position: relative;
+        padding: 0 24px 22px;
+      }
+      .frise-entete {
+        display: grid;
+        grid-template-columns: 31fr 31fr;
+        margin-left: 220px;
+        color: var(--texte-2);
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+      .frise-entete span {
+        padding: 0 0 8px 8px;
+        border-left: 1px solid var(--bordure);
+      }
+      .frise-semaines {
+        position: relative;
+        height: 22px;
+        margin-left: 220px;
+        border-bottom: 1px solid var(--bordure);
+      }
+      .frise-semaines span {
+        position: absolute;
+        top: 0;
+        transform: translateX(-50%);
+        color: var(--texte-3);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .frise-ligne {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        align-items: center;
+        min-height: 52px;
+        border-bottom: 1px solid var(--bordure);
+      }
+      .frise-ligne:last-of-type {
+        border-bottom: 0;
+      }
+      .frise-nom {
+        padding-right: 16px;
+        line-height: 1.35;
+      }
+      .frise-piste {
+        position: relative;
+        height: 52px;
+      }
+      .frise-barre {
+        position: absolute;
+        top: 12px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        color: var(--t-texte);
+        z-index: 2;
+        background: linear-gradient(var(--t-fond), var(--t-fond)), var(--surface);
+        border: 1px solid var(--t-bord);
+        box-shadow: var(--ombre-1);
+      }
+      .frise-repere {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(220px + (100% - 220px) * var(--x));
+        border-left: 1px dashed var(--bordure-forte);
+        opacity: 0.6;
+      }
+      .aujourdhui {
+        z-index: 1;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(220px + (100% - 220px) * 0.1855);
+        width: 0;
+        border-left: 2px solid var(--accent);
+        pointer-events: none;
+      }
+      .aujourdhui span {
+        position: absolute;
+        top: -26px;
+        left: -1px;
+        transform: translateX(-50%);
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--accent);
+        white-space: nowrap;
+      }
+      .frise-zone {
+        position: relative;
+        margin-top: 30px;
+      }
+
+      @media (max-width: 1340px) {
+        .qte {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+        .tableau {
+          --cellule-x: 10px;
+        }
+        .barre .recherche .champ {
+          width: 240px;
+        }
+        .indicateur {
+          padding: 14px 16px 16px;
+        }
+        .indicateur-valeur {
+          font-size: 1.3125rem;
+        }
+        .devis-entete {
+          grid-template-columns: minmax(0, 1fr) 360px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-tableau" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="9" rx="1.5" />
+        <rect x="14" y="3" width="7" height="5" rx="1.5" />
+        <rect x="14" y="12" width="7" height="9" rx="1.5" />
+        <rect x="3" y="16" width="7" height="5" rx="1.5" />
+      </symbol>
+      <symbol id="i-clients" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-chantier" viewBox="0 0 24 24">
+        <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z" />
+        <path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" />
+        <path d="M4 15v-3a6 6 0 0 1 6-6" />
+        <path d="M14 6a6 6 0 0 1 6 6v3" />
+      </symbol>
+      <symbol id="i-devis" viewBox="0 0 24 24">
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+        <path d="M10 9H8" />
+        <path d="M16 13H8" />
+        <path d="M16 17H8" />
+      </symbol>
+      <symbol id="i-ouvrage" viewBox="0 0 24 24">
+        <path
+          d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"
+        />
+        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+      </symbol>
+      <symbol id="i-catalogue" viewBox="0 0 24 24">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </symbol>
+      <symbol id="i-stock" viewBox="0 0 24 24">
+        <path d="m7.5 4.27 9 5.15" />
+        <path
+          d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
+        />
+        <path d="m3.3 7 8.7 5 8.7-5" />
+        <path d="M12 22V12" />
+      </symbol>
+      <symbol id="i-reglages" viewBox="0 0 24 24">
+        <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
+      </symbol>
+      <symbol id="i-recherche" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7.5" />
+        <path d="m21 21-4.3-4.3" />
+      </symbol>
+      <symbol id="i-soleil" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+        />
+      </symbol>
+      <symbol id="i-lune" viewBox="0 0 24 24">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M5 12h14M12 5v14" />
+      </symbol>
+      <symbol id="i-alerte" viewBox="0 0 24 24">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+        <path d="M12 9v4M12 17h.01" />
+      </symbol>
+      <symbol id="i-horloge" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-calendrier" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </symbol>
+      <symbol id="i-lieu" viewBox="0 0 24 24">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </symbol>
+      <symbol id="i-tel" viewBox="0 0 24 24">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+        />
+      </symbol>
+      <symbol id="i-crayon" viewBox="0 0 24 24">
+        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      </symbol>
+      <symbol id="i-oeil" viewBox="0 0 24 24">
+        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-envoyer" viewBox="0 0 24 24">
+        <path d="m22 2-7 20-4-9-9-4Z" />
+        <path d="M22 2 11 13" />
+      </symbol>
+      <symbol id="i-chevron-d" viewBox="0 0 24 24">
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol id="i-chevron-g" viewBox="0 0 24 24">
+        <path d="m15 18-6-6 6-6" />
+      </symbol>
+      <symbol id="i-hausse" viewBox="0 0 24 24">
+        <path d="m22 7-8.5 8.5-5-5L2 17" />
+        <path d="M16 7h6v6" />
+      </symbol>
+      <symbol id="i-cadenas" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="i-oeil-barre" viewBox="0 0 24 24">
+        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+        <path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+        <path d="m2 2 20 20" />
+      </symbol>
+      <symbol id="i-cle" viewBox="0 0 24 24">
+        <path
+          d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+        />
+      </symbol>
+      <symbol id="i-liste" viewBox="0 0 24 24">
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+      </symbol>
+    </svg>
+
+    <div class="app">
+      <aside class="menu" aria-label="Navigation principale">
+        <div class="entreprise">
+          <span class="monogramme" aria-hidden="true">DE</span>
+          <span class="entreprise-nom">Delorme Électricité &amp; Audiovisuel</span>
+        </div>
+        <nav class="nav">
+          <a class="nav-item" href="#tableau-de-bord" data-menu="tableau-de-bord">
+            <svg class="ic" aria-hidden="true"><use href="#i-tableau" /></svg>Tableau de bord
+          </a>
+          <a class="nav-item" href="#clients" data-menu="clients">
+            <svg class="ic" aria-hidden="true"><use href="#i-clients" /></svg>Clients
+          </a>
+          <a class="nav-item" href="#chantiers" data-menu="chantiers">
+            <svg class="ic" aria-hidden="true"><use href="#i-chantier" /></svg>Chantiers
+          </a>
+          <a class="nav-item" href="#devis" data-menu="devis">
+            <svg class="ic" aria-hidden="true"><use href="#i-devis" /></svg>Devis
+          </a>
+          <div class="nav-sep" role="presentation"></div>
+          <span class="nav-item" aria-disabled="true" title="Hors du périmètre de la maquette">
+            <svg class="ic" aria-hidden="true"><use href="#i-ouvrage" /></svg>Ouvrages types
+          </span>
+          <span class="nav-item" aria-disabled="true" title="Hors du périmètre de la maquette">
+            <svg class="ic" aria-hidden="true"><use href="#i-catalogue" /></svg>Catalogue
+          </span>
+          <span class="nav-item" aria-disabled="true" title="Hors du périmètre de la maquette">
+            <svg class="ic" aria-hidden="true"><use href="#i-stock" /></svg>Stock
+          </span>
+          <span class="nav-item" aria-disabled="true" title="Hors du périmètre de la maquette">
+            <svg class="ic" aria-hidden="true"><use href="#i-reglages" /></svg>Équipe et réglages
+          </span>
+        </nav>
+        <div class="utilisateur">
+          <span class="avatar" aria-hidden="true">JF</span>
+          <div>
+            <div class="utilisateur-nom">Julien Ferrand</div>
+            <div class="utilisateur-role">chargé d'affaire</div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="colonne">
+        <header class="barre">
+          <nav class="fil" aria-label="Fil d'Ariane" data-fil-zone></nav>
+          <div class="barre-actions">
+            <div class="recherche">
+              <label class="vh" for="recherche-globale">Rechercher un client, un devis, un chantier</label>
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#i-recherche" /></svg>
+              <input class="champ" id="recherche-globale" type="search" placeholder="Rechercher…" />
+              <kbd class="raccourci">Ctrl K</kbd>
+            </div>
+            <button class="btn btn-secondaire btn-icone" type="button" data-bascule-theme aria-label="Passer en mode sombre">
+              <svg class="ic theme-clair-seul" aria-hidden="true"><use href="#i-lune" /></svg>
+              <svg class="ic theme-sombre-seul" aria-hidden="true"><use href="#i-soleil" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="contenu" id="contenu" tabindex="-1">
+          <!-- ===================== 1. TABLEAU DE BORD ===================== -->
+          <section class="ecran" data-ecran="tableau-de-bord" data-fil="Tableau de bord" aria-labelledby="t-accueil">
+            <div class="bandeau maille">
+              <h1 id="t-accueil" tabindex="-1">Bonjour Julien</h1>
+              <p class="bandeau-date">Vendredi 12 décembre 2026</p>
+              <div class="bandeau-actions">
+                <a class="btn btn-blanc" href="#devis">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus" /></svg>Nouveau devis
+                </a>
+                <a class="btn btn-verre" href="#clients">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#i-clients" /></svg>Voir les clients
+                </a>
+              </div>
+            </div>
+
+            <div class="carte indicateurs">
+              <div class="indicateur">
+                <div class="indicateur-libelle">Devis envoyés ce mois</div>
+                <div class="indicateur-valeur">
+                  <span class="compteur" data-cible="11" data-decimales="0">11</span
+                  ><span class="tendance"
+                    ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-hausse" /></svg>+3</span
+                  >
+                </div>
+                <div class="indicateur-detail">contre 8 en novembre</div>
+              </div>
+              <div class="indicateur">
+                <div class="indicateur-libelle">En attente de réponse</div>
+                <div class="indicateur-valeur">
+                  <span class="compteur" data-cible="38420" data-decimales="2">38&nbsp;420,00</span
+                  ><span class="unite">€&nbsp;HT</span>
+                </div>
+                <div class="indicateur-detail">6 devis</div>
+              </div>
+              <div class="indicateur">
+                <div class="indicateur-libelle">Marge moyenne des devis envoyés</div>
+                <div class="indicateur-valeur">
+                  <span class="compteur" data-cible="27.4" data-decimales="1">27,4</span><span class="unite">%</span>
+                </div>
+                <div class="indicateur-detail">sur le total HT</div>
+              </div>
+              <div class="indicateur">
+                <div class="indicateur-libelle">Taux d'acceptation sur 90&nbsp;jours</div>
+                <div class="indicateur-valeur">
+                  <span class="compteur" data-cible="58" data-decimales="0">58</span><span class="unite">%</span>
+                </div>
+                <div class="indicateur-detail">
+                  <span class="jauge" aria-hidden="true"><span class="jauge-remplie" style="width: 58%"></span></span>
+                </div>
+              </div>
+              <div class="indicateur">
+                <div class="indicateur-libelle">Acceptés, en attente de paiement</div>
+                <div class="indicateur-valeur">
+                  <span class="compteur" data-cible="9860" data-decimales="2">9&nbsp;860,00</span
+                  ><span class="unite">€&nbsp;TTC</span>
+                </div>
+                <div class="indicateur-detail">2 devis</div>
+              </div>
+            </div>
+
+            <div class="grille">
+              <article class="carte s7">
+                <div class="carte-entete">
+                  <div>
+                    <h2 id="t-graphique">Devis envoyés par semaine</h2>
+                    <p class="carte-desc">8 dernières semaines, de S43 à S50</p>
+                  </div>
+                  <div>
+                    <div class="total-graphique num">23</div>
+                    <div class="carte-desc">devis sur la période</div>
+                  </div>
+                </div>
+                <div class="carte-corps">
+                  <svg
+                    class="graphique"
+                    data-graphique
+                    viewBox="0 0 640 290"
+                    role="img"
+                    aria-labelledby="t-graphique"
+                    aria-describedby="d-graphique"
+                  >
+                    <title>Devis envoyés par semaine, de S43 à S50</title>
+                  </svg>
+                  <table class="vh" id="d-graphique">
+                    <caption>
+                      Devis envoyés par semaine
+                    </caption>
+                    <tr>
+                      <th scope="row">Semaine</th>
+                      <td>S43</td>
+                      <td>S44</td>
+                      <td>S45</td>
+                      <td>S46</td>
+                      <td>S47</td>
+                      <td>S48</td>
+                      <td>S49</td>
+                      <td>S50</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Devis</th>
+                      <td>2</td>
+                      <td>3</td>
+                      <td>1</td>
+                      <td>4</td>
+                      <td>3</td>
+                      <td>2</td>
+                      <td>5</td>
+                      <td>3</td>
+                    </tr>
+                  </table>
+                </div>
+                <dl class="graphique-pied">
+                  <div>
+                    <dt>Moyenne</dt>
+                    <dd>2,9 devis par semaine</dd>
+                  </div>
+                  <div>
+                    <dt>Meilleure semaine</dt>
+                    <dd>S49 · 5 devis</dd>
+                  </div>
+                  <div>
+                    <dt>Semaine en cours</dt>
+                    <dd>S50 · 3 devis</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <article class="carte s5">
+                <div class="carte-entete">
+                  <div>
+                    <h2>À traiter</h2>
+                    <p class="carte-desc">3 points demandent une action</p>
+                  </div>
+                </div>
+                <ul class="liste carte-corps">
+                  <li class="tache">
+                    <span class="tache-icone ton-rouge" aria-hidden="true"
+                      ><svg class="ic" aria-hidden="true"><use href="#i-alerte" /></svg
+                    ></span>
+                    <div class="tache-texte">
+                      <p class="tache-titre">1 produit sans prix de vente</p>
+                      <p class="tache-detail">
+                        «&nbsp;Boîtier de présentation sans fil&nbsp;» <span class="code">PRES-SF-2</span>, utilisé dans
+                        D-2026-0014.
+                      </p>
+                      <a class="btn btn-secondaire btn-petit tache-action" href="#devis">Ouvrir le devis</a>
+                    </div>
+                  </li>
+                  <li class="tache">
+                    <span class="tache-icone ton-ambre" aria-hidden="true"
+                      ><svg class="ic" aria-hidden="true"><use href="#i-stock" /></svg
+                    ></span>
+                    <div class="tache-texte">
+                      <p class="tache-titre">Stock bas&nbsp;: «&nbsp;Câble HDMI 2.1 — 10&nbsp;m&nbsp;»</p>
+                      <p class="tache-detail"><span class="code">HDMI21-10</span> · 3 restants, seuil 10.</p>
+                      <div class="stock-jauge">
+                        <span class="jauge" aria-hidden="true"><span class="jauge-remplie" style="width: 30%"></span></span>
+                        <span class="secondaire num">3 / 10</span>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="tache">
+                    <span class="tache-icone ton-bleu" aria-hidden="true"
+                      ><svg class="ic" aria-hidden="true"><use href="#i-horloge" /></svg
+                    ></span>
+                    <div class="tache-texte">
+                      <p class="tache-titre">Relancer Hôtel du Rhône</p>
+                      <p class="tache-detail">D-2026-0013 envoyé il y a 9 jours, sans réponse.</p>
+                      <button class="btn btn-secondaire btn-petit tache-action" type="button">
+                        <svg class="ic ic-sm" aria-hidden="true"><use href="#i-envoyer" /></svg>Relancer
+                      </button>
+                    </div>
+                  </li>
+                </ul>
+              </article>
+
+              <article class="carte s8">
+                <div class="carte-entete">
+                  <div>
+                    <h2>Devis récents</h2>
+                    <p class="carte-desc">Les 5 derniers devis établis</p>
+                  </div>
+                </div>
+                <table class="tableau">
+                  <thead>
+                    <tr>
+                      <th scope="col">N°</th>
+                      <th scope="col">Client et objet</th>
+                      <th scope="col">État</th>
+                      <th scope="col" class="droite">Total TTC</th>
+                      <th scope="col" class="droite">Marge</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="ligne-cliquable" data-lien="#devis">
+                      <td><a class="lien-ligne" href="#devis">D-2026-0014</a></td>
+                      <td>
+                        <div class="cellule-double">
+                          <span class="fort">Cabinet Morel &amp; Associés</span
+                          ><span class="secondaire">Salle de réunion visio 12 places</span>
+                        </div>
+                      </td>
+                      <td><span class="badge ton-gris">Brouillon</span></td>
+                      <td class="droite fort">4&nbsp;993,20&nbsp;€</td>
+                      <td class="droite">26,2&nbsp;%</td>
+                    </tr>
+                    <tr>
+                      <td class="numero">D-2026-0013</td>
+                      <td>
+                        <div class="cellule-double">
+                          <span class="fort">Hôtel du Rhône</span
+                          ><span class="secondaire">Sonorisation du hall d'accueil</span>
+                        </div>
+                      </td>
+                      <td><span class="badge ton-bleu">Envoyé</span></td>
+                      <td class="droite fort">12&nbsp;840,00&nbsp;€</td>
+                      <td class="droite">29,8&nbsp;%</td>
+                    </tr>
+                    <tr>
+                      <td class="numero">D-2026-0012</td>
+                      <td>
+                        <div class="cellule-double">
+                          <span class="fort">Collège Jean-Moulin</span
+                          ><span class="secondaire">Vidéoprojecteurs, 4 salles</span>
+                        </div>
+                      </td>
+                      <td><span class="badge ton-vert">Accepté</span></td>
+                      <td class="droite fort">7&nbsp;320,00&nbsp;€</td>
+                      <td class="droite">24,1&nbsp;%</td>
+                    </tr>
+                    <tr>
+                      <td class="numero">D-2026-0011</td>
+                      <td>
+                        <div class="cellule-double">
+                          <span class="fort">Clinique vétérinaire des Brotteaux</span
+                          ><span class="secondaire">Écran d'affichage salle d'attente</span>
+                        </div>
+                      </td>
+                      <td><span class="badge ton-violet">Payé</span></td>
+                      <td class="droite fort">3&nbsp;186,00&nbsp;€</td>
+                      <td class="droite">31,5&nbsp;%</td>
+                    </tr>
+                    <tr>
+                      <td class="numero">D-2026-0010</td>
+                      <td>
+                        <div class="cellule-double">
+                          <span class="fort">SCI Les Terrasses du Parc</span
+                          ><span class="secondaire">Interphonie vidéo, 12 logements</span>
+                        </div>
+                      </td>
+                      <td><span class="badge ton-rouge">Refusé</span></td>
+                      <td class="droite fort">2&nbsp;940,00&nbsp;€</td>
+                      <td class="droite">18,7&nbsp;%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="carte s4">
+                <div class="carte-entete">
+                  <div>
+                    <h2>Chantiers à venir</h2>
+                    <p class="carte-desc">Les deux prochaines interventions</p>
+                  </div>
+                </div>
+                <div class="carte-corps">
+                  <a class="chantier-a-venir carte-lien" href="#chantiers">
+                    <span class="date-tuile" aria-hidden="true"
+                      ><span class="date-jour">05</span><span class="date-mois">janv.</span></span
+                    >
+                    <span class="cellule-double">
+                      <span class="fort">Salle de réunion, 2ᵉ étage</span>
+                      <span class="secondaire">Cabinet Morel &amp; Associés</span>
+                      <span class="secondaire num">du 05/01/2027 au 16/01/2027</span>
+                    </span>
+                  </a>
+                  <a class="chantier-a-venir carte-lien" href="#chantiers">
+                    <span class="date-tuile" aria-hidden="true"
+                      ><span class="date-jour">11</span><span class="date-mois">janv.</span></span
+                    >
+                    <span class="cellule-double">
+                      <span class="fort">Hall d'accueil</span>
+                      <span class="secondaire">Hôtel du Rhône</span>
+                      <span class="secondaire num">du 11/01/2027 au 22/01/2027</span>
+                    </span>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ===================== 2. CLIENTS ===================== -->
+          <section class="ecran" data-ecran="clients" data-fil="Clients" aria-labelledby="t-clients" hidden>
+            <div class="page-entete">
+              <div>
+                <h1 id="t-clients" tabindex="-1">Clients</h1>
+                <p class="page-sous-titre">47 clients</p>
+              </div>
+              <button class="btn btn-primaire" type="button">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus" /></svg>Nouveau client
+              </button>
+            </div>
+            <div class="carte">
+              <div class="barre-outils">
+                <div class="recherche">
+                  <label class="vh" for="recherche-clients">Rechercher par nom</label>
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#i-recherche" /></svg>
+                  <input class="champ" id="recherche-clients" type="search" placeholder="Rechercher par nom" />
+                </div>
+                <span class="secondaire">Trié par nom, de A à Z</span>
+              </div>
+              <table class="tableau">
+                <thead>
+                  <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Téléphone</th>
+                    <th scope="col">Ville</th>
+                    <th scope="col" class="droite">Chantiers</th>
+                    <th scope="col" class="droite">Devis en cours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">AL</span
+                        ><span class="fort">Agence Lumen Communication</span></span
+                      >
+                    </td>
+                    <td class="secondaire">bonjour<wbr />@lumen.example.com</td>
+                    <td class="num">04&nbsp;78&nbsp;00&nbsp;00&nbsp;07</td>
+                    <td>Lyon</td>
+                    <td class="droite">1</td>
+                    <td class="droite zero">0</td>
+                  </tr>
+                  <tr class="ligne-cliquable" data-lien="#fiche-client">
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">CM</span
+                        ><a class="lien-ligne" href="#fiche-client">Cabinet Morel &amp; Associés</a></span
+                      >
+                    </td>
+                    <td class="secondaire">contact<wbr />@morel.example.com</td>
+                    <td class="num">04&nbsp;78&nbsp;00&nbsp;00&nbsp;14</td>
+                    <td>Lyon</td>
+                    <td class="droite">2</td>
+                    <td class="droite"><span class="compte-pastille">1</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">CV</span
+                        ><span class="fort">Clinique vétérinaire des Brotteaux</span></span
+                      >
+                    </td>
+                    <td class="secondaire">accueil<wbr />@brotteaux-veto.example.com</td>
+                    <td class="num">04&nbsp;72&nbsp;00&nbsp;00&nbsp;31</td>
+                    <td>Lyon</td>
+                    <td class="droite">1</td>
+                    <td class="droite zero">0</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">CJ</span
+                        ><span class="fort">Collège Jean-Moulin</span></span
+                      >
+                    </td>
+                    <td class="secondaire">intendance<wbr />@college-jmoulin.example.com</td>
+                    <td class="num">04&nbsp;78&nbsp;00&nbsp;00&nbsp;23</td>
+                    <td>Bron</td>
+                    <td class="droite">1</td>
+                    <td class="droite"><span class="compte-pastille">1</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">HR</span
+                        ><span class="fort">Hôtel du Rhône</span></span
+                      >
+                    </td>
+                    <td class="secondaire">direction<wbr />@hotel-rhone.example.com</td>
+                    <td class="num">04&nbsp;72&nbsp;00&nbsp;00&nbsp;48</td>
+                    <td>Lyon</td>
+                    <td class="droite">1</td>
+                    <td class="droite"><span class="compte-pastille">1</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">MV</span
+                        ><span class="fort">Mairie de Villeurbanne</span></span
+                      >
+                    </td>
+                    <td class="secondaire">services.techniques<wbr />@villeurbanne.example.com</td>
+                    <td class="num">04&nbsp;78&nbsp;00&nbsp;00&nbsp;52</td>
+                    <td>Villeurbanne</td>
+                    <td class="droite">2</td>
+                    <td class="droite zero">0</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">RE</span
+                        ><span class="fort">Restaurant L'Échoppe</span></span
+                      >
+                    </td>
+                    <td class="secondaire">contact<wbr />@lechoppe.example.com</td>
+                    <td class="num">04&nbsp;72&nbsp;00&nbsp;00&nbsp;66</td>
+                    <td style="white-space: nowrap">Caluire-et-Cuire</td>
+                    <td class="droite zero">0</td>
+                    <td class="droite zero">0</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="nom-client"
+                        ><span class="initiales" aria-hidden="true">ST</span
+                        ><span class="fort">SCI Les Terrasses du Parc</span></span
+                      >
+                    </td>
+                    <td class="secondaire">gestion<wbr />@terrasses-parc.example.com</td>
+                    <td class="num">04&nbsp;78&nbsp;00&nbsp;00&nbsp;75</td>
+                    <td>Écully</td>
+                    <td class="droite">1</td>
+                    <td class="droite zero">0</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tableau-pied">
+                <span class="secondaire">Clients 1 à 20 sur 47</span>
+                <nav class="pagination" aria-label="Pagination des clients">
+                  <button class="page-num" type="button" aria-label="Page précédente" disabled>
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron-g" /></svg>
+                  </button>
+                  <button class="page-num" type="button" aria-current="page">1</button>
+                  <button class="page-num" type="button">2</button>
+                  <button class="page-num" type="button">3</button>
+                  <button class="page-num" type="button" aria-label="Page suivante">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron-d" /></svg>
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===================== 3. FICHE CLIENT ===================== -->
+          <section
+            class="ecran"
+            data-ecran="fiche-client"
+            data-fil="Clients|Cabinet Morel &amp; Associés"
+            data-menu-actif="clients"
+            aria-labelledby="t-fiche"
+            hidden
+          >
+            <div class="carte">
+              <div class="fiche-entete">
+                <div class="fiche-identite">
+                  <span class="initiales initiales-grandes" aria-hidden="true">CM</span>
+                  <div>
+                    <h1 id="t-fiche" tabindex="-1">Cabinet Morel &amp; Associés</h1>
+                    <p class="page-sous-titre">Client depuis le 14/03/2025</p>
+                    <p class="coordonnees">
+                      <span
+                        ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-mail" /></svg
+                        ><a href="mailto:contact@morel.example.com">contact@morel.example.com</a></span
+                      >
+                      <span class="num"
+                        ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-tel" /></svg
+                        >04&nbsp;78&nbsp;00&nbsp;00&nbsp;14</span
+                      >
+                      <span
+                        ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lieu" /></svg>3 place Bellecour, 69002
+                        Lyon</span
+                      >
+                    </p>
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="btn btn-secondaire" type="button">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-crayon" /></svg>Modifier
+                  </button>
+                  <button class="btn btn-secondaire" type="button">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-chantier" /></svg>Nouveau chantier
+                  </button>
+                  <a class="btn btn-primaire" href="#devis">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus" /></svg>Nouveau devis
+                  </a>
+                </div>
+              </div>
+              <div class="chiffres">
+                <div class="chiffre">
+                  <div class="chiffre-libelle">Devis</div>
+                  <div class="chiffre-valeur">3 devis</div>
+                </div>
+                <div class="chiffre">
+                  <div class="chiffre-libelle">Accepté et payé</div>
+                  <div class="chiffre-valeur">
+                    <span class="badge ton-violet">1 payé</span><span>2&nbsp;148,00&nbsp;€ TTC</span>
+                  </div>
+                </div>
+                <div class="chiffre">
+                  <div class="chiffre-libelle">Brouillon</div>
+                  <div class="chiffre-valeur">
+                    <span class="badge ton-gris">1 brouillon</span><span>4&nbsp;993,20&nbsp;€ TTC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-titre">
+              <h2>Chantiers</h2>
+              <span class="secondaire">2 chantiers</span>
+            </div>
+            <div class="cartes-chantiers">
+              <a class="carte carte-lien chantier-carte" href="#chantiers">
+                <span class="badge ton-bleu" style="align-self: flex-start">À venir</span>
+                <h3>Salle de réunion, 2ᵉ étage</h3>
+                <span class="ligne-info"
+                  ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lieu" /></svg>14 rue des Tanneurs, 69007
+                  Lyon</span
+                >
+                <span class="ligne-info num"
+                  ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-calendrier" /></svg>du 05/01/2027 au
+                  16/01/2027</span
+                >
+              </a>
+              <a class="carte carte-lien chantier-carte" href="#chantiers">
+                <span class="badge ton-gris" style="align-self: flex-start">Terminé</span>
+                <h3>Open space, 3ᵉ étage (câblage réseau)</h3>
+                <span class="ligne-info"
+                  ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-lieu" /></svg>14 rue des Tanneurs, 69007
+                  Lyon</span
+                >
+                <span class="ligne-info num"
+                  ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-calendrier" /></svg>du 02/06/2025 au
+                  06/06/2025</span
+                >
+              </a>
+            </div>
+
+            <div class="section-titre">
+              <h2>Devis</h2>
+              <span class="secondaire">3 devis</span>
+            </div>
+            <div class="carte">
+              <table class="tableau">
+                <thead>
+                  <tr>
+                    <th scope="col">N°</th>
+                    <th scope="col">Objet</th>
+                    <th scope="col">Chantier</th>
+                    <th scope="col">État</th>
+                    <th scope="col">Date</th>
+                    <th scope="col" class="droite">Total TTC</th>
+                    <th scope="col" class="droite">Marge</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="ligne-cliquable" data-lien="#devis">
+                    <td><a class="lien-ligne" href="#devis">D-2026-0014</a></td>
+                    <td class="fort">Salle de réunion visio 12 places</td>
+                    <td class="secondaire">Salle de réunion, 2ᵉ étage</td>
+                    <td><span class="badge ton-gris">Brouillon</span></td>
+                    <td class="num">12/12/2026</td>
+                    <td class="droite fort">4&nbsp;993,20&nbsp;€</td>
+                    <td class="droite">26,2&nbsp;%</td>
+                  </tr>
+                  <tr>
+                    <td class="numero">D-2026-0009</td>
+                    <td class="fort">Salle de réunion visio, écran 86"</td>
+                    <td class="secondaire">Salle de réunion, 2ᵉ étage</td>
+                    <td><span class="badge ton-rouge">Refusé</span></td>
+                    <td class="num">28/11/2026</td>
+                    <td class="droite fort">6&nbsp;412,80&nbsp;€</td>
+                    <td class="droite">24,9&nbsp;%</td>
+                  </tr>
+                  <tr>
+                    <td class="numero">D-2025-0021</td>
+                    <td class="fort">Câblage réseau open space</td>
+                    <td class="secondaire">Open space, 3ᵉ étage</td>
+                    <td><span class="badge ton-violet">Payé</span></td>
+                    <td class="num">23/05/2025</td>
+                    <td class="droite fort">2&nbsp;148,00&nbsp;€</td>
+                    <td class="droite">33,0&nbsp;%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ===================== 4. DEVIS ===================== -->
+          <section class="ecran" data-ecran="devis" data-fil="Devis|D-2026-0014" aria-labelledby="t-devis" hidden>
+            <div class="devis-entete">
+              <div class="carte devis-infos">
+                <div class="devis-numero">
+                  <span>D-2026-0014 · indice A</span>
+                  <span class="badge ton-gris">Brouillon</span>
+                </div>
+                <h1 id="t-devis" tabindex="-1">Salle de réunion visio 12 places</h1>
+                <dl class="meta">
+                  <dt>Client</dt>
+                  <dd><a href="#fiche-client">Cabinet Morel &amp; Associés</a></dd>
+                  <dt>Chantier</dt>
+                  <dd>Salle de réunion, 2ᵉ étage</dd>
+                  <dt>Adresse</dt>
+                  <dd>14 rue des Tanneurs, 69007 Lyon</dd>
+                  <dt>Ouvrage</dt>
+                  <dd>Salle de réunion visio 12 places</dd>
+                  <dt>Établi par</dt>
+                  <dd>Julien Ferrand, le <span class="num">12/12/2026</span></dd>
+                </dl>
+                <div class="actions">
+                  <button class="btn btn-secondaire" type="button">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-oeil" /></svg>Aperçu du PDF
+                  </button>
+                  <button class="btn btn-primaire" type="button">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-envoyer" /></svg>Envoyer au client
+                  </button>
+                </div>
+              </div>
+
+              <aside class="carte-total maille" aria-label="Totaux et marge du devis">
+                <div class="total-libelle"><span>Total TTC</span></div>
+                <div class="total-montant">4&nbsp;993,20&nbsp;€</div>
+                <dl class="total-lignes">
+                  <dt>Matériel HT</dt>
+                  <dd>3&nbsp;576,00&nbsp;€</dd>
+                  <dt>Main d'œuvre HT</dt>
+                  <dd>585,00&nbsp;€</dd>
+                  <dt>Total HT</dt>
+                  <dd>4&nbsp;161,00&nbsp;€</dd>
+                  <dt>TVA 20&nbsp;%</dt>
+                  <dd>832,20&nbsp;€</dd>
+                </dl>
+                <div class="total-marge">
+                  <div class="total-libelle"><span>Marge sur le total HT</span></div>
+                  <div class="total-marge-valeur"><span>1&nbsp;090,80&nbsp;€</span><span>26,2&nbsp;%</span></div>
+                  <div class="composition" aria-hidden="true">
+                    <span class="composition-achat"></span><span class="composition-marge"></span>
+                  </div>
+                  <div class="composition-legende">
+                    <span>Coût d'achat 3&nbsp;070,20&nbsp;€</span><span>Marge 1&nbsp;090,80&nbsp;€</span>
+                  </div>
+                </div>
+                <p class="confidentiel">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#i-oeil-barre" /></svg>Prix d'achat et marge : jamais
+                  sur le PDF client
+                </p>
+              </aside>
+            </div>
+
+            <div class="alerte" role="alert">
+              <svg class="ic" aria-hidden="true"><use href="#i-alerte" /></svg>
+              <p class="alerte-texte">
+                <strong>1 produit sans prix de vente.</strong> «&nbsp;Boîtier de présentation sans fil&nbsp;» sort à
+                0,00&nbsp;€&nbsp;: sa ligne perd 610,00&nbsp;€. Fixez son prix dans le catalogue, ou ajustez la ligne.
+              </p>
+            </div>
+
+            <article class="carte" style="margin-top: 20px">
+              <div class="carte-entete">
+                <div>
+                  <h2>Matériel</h2>
+                  <p class="source-ouvrage">
+                    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-ouvrage" /></svg>Depuis l'ouvrage
+                    «&nbsp;Salle de réunion visio 12 places&nbsp;»
+                  </p>
+                </div>
+                <span class="legende-modif"
+                  ><span class="badge ton-violet badge-sans-point"
+                    ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-crayon" /></svg>Modifiée</span
+                  >quantité changée à la main</span
+                >
+              </div>
+              <table class="tableau">
+                <thead>
+                  <tr>
+                    <th scope="col">Désignation</th>
+                    <th scope="col">Réf.</th>
+                    <th scope="col">Qté</th>
+                    <th scope="col" class="droite">P.U. vente HT</th>
+                    <th scope="col" class="droite">Montant HT</th>
+                    <th scope="col" class="droite">P.U. achat</th>
+                    <th scope="col" class="droite">Marge ligne</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="designation">Écran 75" 4K professionnel</td>
+                    <td><span class="code">ECR-75-4K</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input class="champ" value="1" inputmode="decimal" aria-label="Quantité, Écran 75 pouces 4K professionnel"
+                      /></span>
+                    </td>
+                    <td class="droite">1&nbsp;790,00&nbsp;€</td>
+                    <td class="droite fort">1&nbsp;790,00&nbsp;€</td>
+                    <td class="droite secondaire">1&nbsp;290,00&nbsp;€</td>
+                    <td class="droite">500,00&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <td class="designation">Barre de visioconférence USB</td>
+                    <td><span class="code">VISIO-BAR-U</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input class="champ" value="1" inputmode="decimal" aria-label="Quantité, Barre de visioconférence USB"
+                      /></span>
+                    </td>
+                    <td class="droite">1&nbsp;290,00&nbsp;€</td>
+                    <td class="droite fort">1&nbsp;290,00&nbsp;€</td>
+                    <td class="droite secondaire">940,00&nbsp;€</td>
+                    <td class="droite">350,00&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <td class="designation">Support mural fixe grand écran</td>
+                    <td><span class="code">SUP-MUR-XL</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input class="champ" value="1" inputmode="decimal" aria-label="Quantité, Support mural fixe grand écran"
+                      /></span>
+                    </td>
+                    <td class="droite">139,00&nbsp;€</td>
+                    <td class="droite fort">139,00&nbsp;€</td>
+                    <td class="droite secondaire">85,00&nbsp;€</td>
+                    <td class="droite">54,00&nbsp;€</td>
+                  </tr>
+                  <tr class="ligne-alerte">
+                    <td>
+                      <span class="designation"
+                        ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-alerte" /></svg
+                        ><span class="lien-ligne">Boîtier de présentation sans fil</span></span
+                      >
+                    </td>
+                    <td><span class="code">PRES-SF-2</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input
+                          class="champ"
+                          value="1"
+                          inputmode="decimal"
+                          aria-label="Quantité, Boîtier de présentation sans fil"
+                      /></span>
+                    </td>
+                    <td class="droite"><span class="badge ton-rouge">sans prix</span></td>
+                    <td class="droite negatif">0,00&nbsp;€</td>
+                    <td class="droite secondaire">610,00&nbsp;€</td>
+                    <td class="droite negatif">−610,00&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <td class="designation">Câble HDMI 2.1 — 10&nbsp;m</td>
+                    <td><span class="code">HDMI21-10</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input class="champ" value="2" inputmode="decimal" aria-label="Quantité, Câble HDMI 2.1 10 m"
+                      /></span>
+                    </td>
+                    <td class="droite">54,00&nbsp;€</td>
+                    <td class="droite fort">108,00&nbsp;€</td>
+                    <td class="droite secondaire">32,00&nbsp;€</td>
+                    <td class="droite">44,00&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <td class="designation">Prise RJ45 cat. 6 encastrée</td>
+                    <td><span class="code">RJ45-C6-E</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input
+                          class="champ champ-modifie"
+                          value="4"
+                          inputmode="decimal"
+                          aria-label="Quantité modifiée à la main, Prise RJ45 cat. 6 encastrée" /><span
+                          class="badge ton-violet badge-sans-point"
+                          ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-crayon" /></svg>Modifiée</span
+                        ></span
+                      >
+                    </td>
+                    <td class="droite">18,00&nbsp;€</td>
+                    <td class="droite fort">72,00&nbsp;€</td>
+                    <td class="droite secondaire">9,50&nbsp;€</td>
+                    <td class="droite">34,00&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <td class="designation">Goulotte PVC 60×40 (m)</td>
+                    <td><span class="code">GOUL-6040</span></td>
+                    <td>
+                      <span class="qte"
+                        ><input
+                          class="champ champ-modifie"
+                          value="6"
+                          inputmode="decimal"
+                          aria-label="Quantité modifiée à la main, Goulotte PVC 60×40 en mètres" /><span
+                          class="badge ton-violet badge-sans-point"
+                          ><svg class="ic ic-sm" aria-hidden="true"><use href="#i-crayon" /></svg>Modifiée</span
+                        ></span
+                      >
+                    </td>
+                    <td class="droite">14,50&nbsp;€</td>
+                    <td class="droite fort">87,00&nbsp;€</td>
+                    <td class="droite secondaire">7,20&nbsp;€</td>
+                    <td class="droite">43,80&nbsp;€</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="cellule-double"
+                        ><span class="designation">Déplacement et évacuation des emballages</span
+                        ><span class="secondaire">Ligne libre</span></span
+                      >
+                    </td>
+                    <td class="secondaire">—</td>
+                    <td>
+                      <span class="qte"
+                        ><input
+                          class="champ"
+                          value="1"
+                          inputmode="decimal"
+                          aria-label="Quantité, Déplacement et évacuation des emballages"
+                      /></span>
+                    </td>
+                    <td class="droite">90,00&nbsp;€</td>
+                    <td class="droite fort">90,00&nbsp;€</td>
+                    <td class="droite secondaire">0,00&nbsp;€</td>
+                    <td class="droite">90,00&nbsp;€</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tableau-actions">
+                <button class="btn btn-discret" type="button">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus" /></svg>Ajouter un produit du catalogue
+                </button>
+                <button class="btn btn-discret" type="button">
+                  <svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus" /></svg>Ajouter une ligne libre
+                </button>
+                <span class="sous-total">Matériel HT<strong>3&nbsp;576,00&nbsp;€</strong></span>
+              </div>
+            </article>
+
+            <div class="grille">
+              <article class="carte s7">
+                <div class="carte-entete">
+                  <div>
+                    <h2>Main d'œuvre</h2>
+                    <p class="carte-desc">Temps de pose au taux horaire de l'entreprise</p>
+                  </div>
+                  <svg class="ic" aria-hidden="true" style="color: var(--texte-3)"><use href="#i-cle" /></svg>
+                </div>
+                <div class="carte-corps main-oeuvre">
+                  <div class="champ-groupe">
+                    <label for="temps-pose">Temps de pose</label>
+                    <div class="champ-suffixe">
+                      <input class="champ" id="temps-pose" value="9" inputmode="decimal" /><span class="suffixe">h</span>
+                    </div>
+                  </div>
+                  <span class="operateur" aria-hidden="true">×</span>
+                  <div class="champ-groupe">
+                    <label for="taux-horaire">Taux horaire</label>
+                    <div class="champ-suffixe">
+                      <input class="champ" id="taux-horaire" value="65,00" inputmode="decimal" /><span class="suffixe"
+                        >€&nbsp;HT</span
+                      >
+                    </div>
+                  </div>
+                  <span class="operateur" aria-hidden="true">=</span>
+                  <span class="resultat num">585,00&nbsp;€</span>
+                </div>
+              </article>
+              <article class="carte s5 note">
+                <svg class="ic" aria-hidden="true"><use href="#i-cadenas" /></svg>
+                <div>
+                  <h2>Prix figés au 12/12/2026</h2>
+                  <p class="carte-desc">
+                    Modifier le catalogue, l'ouvrage ou les réglages ne change plus ce devis.
+                  </p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ===================== 5. CHANTIERS ===================== -->
+          <section class="ecran" data-ecran="chantiers" data-fil="Chantiers" aria-labelledby="t-chantiers" hidden>
+            <div class="page-entete">
+              <div>
+                <h1 id="t-chantiers" tabindex="-1">Chantiers</h1>
+                <p class="page-sous-titre">6 chantiers, dont 1 en cours</p>
+              </div>
+              <button class="btn btn-primaire" type="button">
+                <svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus" /></svg>Nouveau chantier
+              </button>
+            </div>
+
+            <article class="carte">
+              <div class="carte-entete">
+                <div>
+                  <h2>Planning</h2>
+                  <p class="carte-desc">Décembre 2026 et janvier 2027 · chantiers en cours et à venir</p>
+                </div>
+              </div>
+              <div class="frise">
+                <div class="frise-entete"><span>Décembre 2026</span><span>Janvier 2027</span></div>
+                <div class="frise-semaines" aria-hidden="true">
+                  <span style="left: 15.32%">S50</span>
+                  <span style="left: 26.61%">S51</span>
+                  <span style="left: 37.90%">S52</span>
+                  <span style="left: 49.19%">S53</span>
+                  <span style="left: 60.48%">S01</span>
+                  <span style="left: 71.77%">S02</span>
+                  <span style="left: 83.06%">S03</span>
+                  <span style="left: 94.35%">S04</span>
+                </div>
+                <div class="frise-zone">
+                  <div class="frise-ligne">
+                    <div class="frise-nom cellule-double">
+                      <span class="fort">Salles 101 à 104</span><span class="secondaire">Collège Jean-Moulin</span>
+                    </div>
+                    <div class="frise-piste">
+                      <span class="frise-barre ton-ambre" style="left: 11.29%; width: 19.35%">08/12 → 19/12</span>
+                    </div>
+                  </div>
+                  <div class="frise-ligne">
+                    <div class="frise-nom cellule-double">
+                      <span class="fort">Salle de réunion, 2ᵉ étage</span
+                      ><span class="secondaire">Cabinet Morel &amp; Associés</span>
+                    </div>
+                    <div class="frise-piste">
+                      <span class="frise-barre ton-bleu" style="left: 56.45%; width: 19.35%">05/01 → 16/01</span>
+                    </div>
+                  </div>
+                  <div class="frise-ligne">
+                    <div class="frise-nom cellule-double">
+                      <span class="fort">Hall d'accueil</span><span class="secondaire">Hôtel du Rhône</span>
+                    </div>
+                    <div class="frise-piste">
+                      <span class="frise-barre ton-bleu" style="left: 66.13%; width: 19.35%">11/01 → 22/01</span>
+                    </div>
+                  </div>
+                  <span class="frise-repere" style="--x: 0.0968" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.2097" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.3226" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.4355" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.5484" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.6613" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.7742" aria-hidden="true"></span>
+                  <span class="frise-repere" style="--x: 0.8871" aria-hidden="true"></span>
+                  <div class="aujourdhui"><span>12 déc.</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="carte" style="margin-top: 24px">
+              <div class="onglets" role="tablist" aria-label="Filtrer les chantiers par statut" data-onglets>
+                <button class="onglet" type="button" role="tab" aria-selected="true" data-filtre="tous">
+                  Tous <span class="onglet-compte">6</span>
+                </button>
+                <button class="onglet" type="button" role="tab" aria-selected="false" tabindex="-1" data-filtre="a-venir">
+                  À venir <span class="onglet-compte">2</span>
+                </button>
+                <button class="onglet" type="button" role="tab" aria-selected="false" tabindex="-1" data-filtre="en-cours">
+                  En cours <span class="onglet-compte">1</span>
+                </button>
+                <button class="onglet" type="button" role="tab" aria-selected="false" tabindex="-1" data-filtre="termine">
+                  Terminés <span class="onglet-compte">3</span>
+                </button>
+                <span class="onglets-indicateur" data-indicateur aria-hidden="true"></span>
+              </div>
+              <table class="tableau" data-tableau-chantiers>
+                <thead>
+                  <tr>
+                    <th scope="col">Chantier</th>
+                    <th scope="col">Client</th>
+                    <th scope="col">Adresse d'intervention</th>
+                    <th scope="col">Période</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" class="droite">Devis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-statut="a-venir">
+                    <td class="fort">Salle de réunion, 2ᵉ étage</td>
+                    <td><a href="#fiche-client">Cabinet Morel &amp; Associés</a></td>
+                    <td class="secondaire">14 rue des Tanneurs, 69007 Lyon</td>
+                    <td class="num">05/01/2027 → 16/01/2027</td>
+                    <td><span class="badge ton-bleu">À venir</span></td>
+                    <td class="droite">2</td>
+                  </tr>
+                  <tr data-statut="a-venir">
+                    <td class="fort">Hall d'accueil</td>
+                    <td>Hôtel du Rhône</td>
+                    <td class="secondaire">8 quai Jules-Courmont, 69002 Lyon</td>
+                    <td class="num">11/01/2027 → 22/01/2027</td>
+                    <td><span class="badge ton-bleu">À venir</span></td>
+                    <td class="droite">1</td>
+                  </tr>
+                  <tr data-statut="en-cours">
+                    <td class="fort">Salles 101 à 104</td>
+                    <td>Collège Jean-Moulin</td>
+                    <td class="secondaire">12 avenue Franklin-Roosevelt, 69500 Bron</td>
+                    <td class="num">08/12/2026 → 19/12/2026</td>
+                    <td><span class="badge ton-ambre">En cours</span></td>
+                    <td class="droite">1</td>
+                  </tr>
+                  <tr data-statut="termine">
+                    <td class="fort">Salle d'attente</td>
+                    <td>Clinique vétérinaire des Brotteaux</td>
+                    <td class="secondaire">27 boulevard des Brotteaux, 69006 Lyon</td>
+                    <td class="num">17/11/2026 → 18/11/2026</td>
+                    <td><span class="badge ton-gris">Terminé</span></td>
+                    <td class="droite">1</td>
+                  </tr>
+                  <tr data-statut="termine">
+                    <td class="fort">Salle du conseil</td>
+                    <td>Mairie de Villeurbanne</td>
+                    <td class="secondaire">Place Lazare-Goujon, 69100 Villeurbanne</td>
+                    <td class="num">06/10/2026 → 10/10/2026</td>
+                    <td><span class="badge ton-gris">Terminé</span></td>
+                    <td class="droite">2</td>
+                  </tr>
+                  <tr data-statut="termine">
+                    <td class="fort">Open space, 3ᵉ étage</td>
+                    <td><a href="#fiche-client">Cabinet Morel &amp; Associés</a></td>
+                    <td class="secondaire">14 rue des Tanneurs, 69007 Lyon</td>
+                    <td class="num">02/06/2025 → 06/06/2025</td>
+                    <td><span class="badge ton-gris">Terminé</span></td>
+                    <td class="droite">1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const ECRANS = ["tableau-de-bord", "clients", "fiche-client", "devis", "chantiers"];
+      const SEMAINES = ["S43", "S44", "S45", "S46", "S47", "S48", "S49", "S50"];
+      const DEVIS = [2, 3, 1, 4, 3, 2, 5, 3];
+      const SVG = "http://www.w3.org/2000/svg";
+      const etat = { compteursJoues: false, graphiqueDessine: false };
+      const boutonTheme = document.querySelector("[data-bascule-theme]");
+      const onglets = [...document.querySelectorAll("[data-onglets] .onglet")];
+
+      function mouvementReduit() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      /* ---------- Thème clair / sombre ---------- */
+      function appliquerTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        localStorage.setItem("theme-b", theme);
+        const libelle = theme === "clair" ? "Passer en mode sombre" : "Passer en mode clair";
+        boutonTheme.setAttribute("aria-label", libelle);
+      }
+
+      /* ---------- Fil d'Ariane ---------- */
+      function chevron() {
+        const svg = document.createElementNS(SVG, "svg");
+        svg.setAttribute("class", "ic ic-sm");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS(SVG, "use");
+        use.setAttribute("href", "#i-chevron-d");
+        svg.append(use);
+        return svg;
+      }
+      function ecrireFil(section) {
+        const zone = document.querySelector("[data-fil-zone]");
+        const morceaux = section.dataset.fil.split("|");
+        zone.replaceChildren();
+        morceaux.forEach((texte, i) => {
+          if (i > 0) zone.append(chevron());
+          const span = document.createElement("span");
+          span.textContent = texte;
+          if (i === morceaux.length - 1) span.className = "fil-dernier";
+          zone.append(span);
+        });
+      }
+
+      /* ---------- Navigation entre écrans ---------- */
+      function ecranDemande() {
+        const demande = location.hash.slice(1);
+        return ECRANS.includes(demande) ? demande : null;
+      }
+      function montrerSection(id) {
+        let active = null;
+        for (const section of document.querySelectorAll("[data-ecran]")) {
+          section.hidden = section.dataset.ecran !== id;
+          if (!section.hidden) active = section;
+        }
+        return active;
+      }
+      function marquerMenu(menu) {
+        for (const lien of document.querySelectorAll("[data-menu]")) {
+          if (lien.dataset.menu === menu) lien.setAttribute("aria-current", "page");
+          else lien.removeAttribute("aria-current");
+        }
+      }
+      function afficherEcran(premiere) {
+        const demande = ecranDemande();
+        if (!premiere && !demande) return;
+        const id = demande ?? "tableau-de-bord";
+        const active = montrerSection(id);
+        marquerMenu(active.dataset.menuActif ?? id);
+        ecrireFil(active);
+        window.scrollTo(0, 0);
+        if (!premiere) active.querySelector("h1").focus({ preventScroll: true });
+        entrerSur(id);
+      }
+      function entrerSur(id) {
+        if (id === "tableau-de-bord") {
+          dessinerGraphique();
+          jouerCompteurs();
+        }
+        if (id === "chantiers") placerIndicateur(document.querySelector('.onglet[aria-selected="true"]'));
+      }
+
+      /* ---------- Compteurs des indicateurs ---------- */
+      function formater(valeur, decimales) {
+        return new Intl.NumberFormat("fr-FR", {
+          minimumFractionDigits: decimales,
+          maximumFractionDigits: decimales,
+        })
+          .format(valeur)
+          .replace(/ /g, " ");
+      }
+      function animerCompteur(el) {
+        const cible = Number(el.dataset.cible);
+        const decimales = Number(el.dataset.decimales);
+        el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+        const debut = performance.now();
+        const pas = (t) => {
+          const p = Math.min(1, (t - debut) / 900);
+          const lisse = p === 1 ? 1 : 1 - 2 ** (-10 * p);
+          el.textContent = formater(cible * lisse, decimales);
+          if (p < 1) requestAnimationFrame(pas);
+        };
+        requestAnimationFrame(pas);
+      }
+      function jouerCompteurs() {
+        if (etat.compteursJoues || mouvementReduit()) return;
+        etat.compteursJoues = true;
+        document.querySelectorAll(".compteur").forEach(animerCompteur);
+      }
+
+      /* ---------- Graphique en aire ---------- */
+      function creer(balise, attributs, parent) {
+        const el = document.createElementNS(SVG, balise);
+        for (const [cle, valeur] of Object.entries(attributs)) el.setAttribute(cle, valeur);
+        parent.append(el);
+        return el;
+      }
+      function tangente(pentes, i) {
+        if (i === 0) return pentes[0];
+        if (i === pentes.length) return pentes[i - 1];
+        const a = pentes[i - 1];
+        const b = pentes[i];
+        return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+      }
+      function cheminLisse(points) {
+        const pentes = points.slice(1).map((q, i) => (q.y - points[i].y) / (q.x - points[i].x));
+        const t = points.map((_, i) => tangente(pentes, i));
+        let d = `M${points[0].x},${points[0].y}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p = points[i];
+          const q = points[i + 1];
+          const h = (q.x - p.x) / 3;
+          d += ` C${p.x + h},${p.y + h * t[i]} ${q.x - h},${q.y - h * t[i + 1]} ${q.x},${q.y}`;
+        }
+        return d;
+      }
+      function hauteur(v) {
+        return 246 - v * 42;
+      }
+      function dessinerAxes(svg) {
+        for (let v = 0; v <= 5; v++) {
+          creer("line", { class: "grille-ligne", x1: 36, x2: 628, y1: hauteur(v), y2: hauteur(v) }, svg);
+          const etiquette = creer("text", { class: "axe", x: 20, y: hauteur(v) + 4, "text-anchor": "end" }, svg);
+          etiquette.textContent = v;
+        }
+      }
+      function dessinerPoints(svg, points) {
+        points.forEach((p, i) => {
+          const classe = i === points.length - 1 ? "point point-actuel" : "point";
+          creer("circle", { class: classe, cx: p.x, cy: p.y, r: 4.5 }, svg);
+          const valeur = creer("text", { class: "valeur", x: p.x, y: p.y - 12, "text-anchor": "middle" }, svg);
+          valeur.textContent = DEVIS[i];
+          const semaine = creer("text", { class: "axe", x: p.x, y: 278, "text-anchor": "middle" }, svg);
+          semaine.textContent = SEMAINES[i];
+        });
+      }
+      function dessinerGraphique() {
+        if (etat.graphiqueDessine) return;
+        etat.graphiqueDessine = true;
+        const svg = document.querySelector("[data-graphique]");
+        const points = DEVIS.map((v, i) => ({ x: 52 + i * 80, y: hauteur(v) }));
+        const defs = creer("defs", {}, svg);
+        const degrade = creer("linearGradient", { id: "aire-degrade", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+        creer("stop", { offset: "0", class: "aire-haut" }, degrade);
+        creer("stop", { offset: "1", class: "aire-bas" }, degrade);
+        dessinerAxes(svg);
+        const ligne = cheminLisse(points);
+        creer("path", { d: `${ligne} L612,${hauteur(0)} L52,${hauteur(0)} Z`, fill: "url(#aire-degrade)" }, svg);
+        const trait = creer("path", { class: "trait", d: ligne }, svg);
+        dessinerPoints(svg, points);
+        animerTrait(trait);
+      }
+      function animerTrait(trait) {
+        if (mouvementReduit()) return;
+        const longueur = trait.getTotalLength();
+        trait.style.strokeDasharray = `${longueur}`;
+        trait.style.strokeDashoffset = `${longueur}`;
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            trait.style.strokeDashoffset = "0";
+          }),
+        );
+      }
+
+      /* ---------- Filtres des chantiers ---------- */
+      function placerIndicateur(onglet) {
+        const indicateur = document.querySelector("[data-indicateur]");
+        indicateur.style.width = `${onglet.offsetWidth}px`;
+        indicateur.style.transform = `translateX(${onglet.offsetLeft}px)`;
+      }
+      function choisirOnglet(onglet) {
+        for (const o of onglets) {
+          const choisi = o === onglet;
+          o.setAttribute("aria-selected", String(choisi));
+          o.tabIndex = choisi ? 0 : -1;
+        }
+        const filtre = onglet.dataset.filtre;
+        for (const ligne of document.querySelectorAll("[data-tableau-chantiers] tbody tr")) {
+          ligne.hidden = filtre !== "tous" && ligne.dataset.statut !== filtre;
+        }
+        placerIndicateur(onglet);
+      }
+      function clavierOnglets(e, i) {
+        const sens = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!sens) return;
+        const suivant = onglets[(i + sens + onglets.length) % onglets.length];
+        suivant.focus();
+        choisirOnglet(suivant);
+      }
+
+      /* ---------- Branchements ---------- */
+      boutonTheme.addEventListener("click", () => {
+        appliquerTheme(document.documentElement.dataset.theme === "sombre" ? "clair" : "sombre");
+      });
+      window.addEventListener("hashchange", () => afficherEcran(false));
+      for (const ligne of document.querySelectorAll("[data-lien]")) {
+        ligne.addEventListener("click", (e) => {
+          if (e.target.closest("a, button, input")) return;
+          location.hash = ligne.dataset.lien;
+        });
+      }
+      onglets.forEach((onglet, i) => {
+        onglet.addEventListener("click", () => choisirOnglet(onglet));
+        onglet.addEventListener("keydown", (e) => clavierOnglets(e, i));
+      });
+      appliquerTheme(document.documentElement.dataset.theme);
+      afficherEcran(true);
+    </script>
+  </body>
+</html>

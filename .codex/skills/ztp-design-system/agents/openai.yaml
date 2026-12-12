@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-design-system"
+  short_description: "Set up the global design system and implement its foundations in the product — from an existing input, or from nothing through the design tool you choose. The tool draws the proposals; ZTP orchestrates, checks and implements."
+  default_prompt: "Run ztp-design-system (optional) the input — a file, a folder, a URL or a description"

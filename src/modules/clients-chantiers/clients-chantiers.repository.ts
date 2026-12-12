@@ -4,7 +4,7 @@
 // à lire ou à modifier une fiche. Un e-mail déjà pris est renvoyé comme refus, jamais comme
 // exception (règle `validation-et-erreurs`).
 import "server-only";
-import { and, asc, eq, like, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, like, type SQL } from "drizzle-orm";
 import type { Base, Transaction } from "@/core/db/client";
 import { motifLike, normaliserPourRecherche } from "@/core/recherche";
 import { clients } from "./clients-chantiers.schema";
@@ -96,7 +96,8 @@ async function lire(
 /**
  * Une page de la liste de l'entreprise, triée par nom (sans casse ni accents), filtrée par
  * nom quand `q` n'est pas vide. Une ligne de plus que la page est lue pour savoir s'il en
- * reste une suivante, sans compter toute la table.
+ * reste une suivante ; le total compte, en une requête, exactement ce que la page filtre
+ * (l'entreprise, puis la recherche).
  */
 async function lister(
   db: ExecuteurClients,
@@ -113,10 +114,16 @@ async function lister(
     .orderBy(asc(clients.nomRecherche), asc(clients.nom), asc(clients.id))
     .limit(TAILLE_PAGE_CLIENTS + 1)
     .offset((page - 1) * TAILLE_PAGE_CLIENTS);
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(clients)
+    .where(and(...filtres));
   return {
     clients: lignes.slice(0, TAILLE_PAGE_CLIENTS),
     page,
     suivante: lignes.length > TAILLE_PAGE_CLIENTS,
+    total,
+    taillePage: TAILLE_PAGE_CLIENTS,
   };
 }
 

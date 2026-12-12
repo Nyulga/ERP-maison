@@ -16,14 +16,17 @@ Ordre de livraison, et il est voulu :
   tourne déjà.
 - `s12` → `s13` ouvrent le serveur MCP, quand il y a enfin des données à exposer.
 - `s14` → `s15` encaissent le devis accepté.
+- Ajout de l'intention `i001-champs-fiche-client` : `s19` se livre **avant `s12`** (l'agent
+  lit la fiche typée), `s20` après `s19`, `s21` après `s07` et `s19`.
 
 `s16` est **écrite en fin de fichier mais livrée en deuxième** : elle est née de la revue
 du découpage, donc elle prend le prochain numéro libre plutôt que de décaler quinze ids
 déjà posés. Elle ne dépend que de `s01`, et sans elle l'entreprise reste à un seul compte.
 
-16 stories, **aucune notée 5**. Distribution : trois notées 2 (`s02`, `s03`, `s04`), six
-notées 3 (`s05`, `s06`, `s08`, `s09`, `s10`, `s11`), sept notées 4 (`s01`, `s07`, `s12`,
-`s13`, `s14`, `s15`, `s16`). Chaque note suit le signal de l'échelle du PRD — 2 formulaire,
+19 stories (`s17` et `s18` sont des tickets de correction, pas des stories), **aucune notée
+5**. Distribution : trois notées 2 (`s02`, `s03`, `s04`), huit notées 3 (`s05`, `s06`, `s08`,
+`s09`, `s10`, `s11`, `s19`, `s21`), huit notées 4 (`s01`, `s07`, `s12`, `s13`, `s14`, `s15`,
+`s16`, `s20`). Chaque note suit le signal de l'échelle du PRD — 2 formulaire,
 persistance, liste · 3 logique métier, plusieurs états · 4 intégrations, paiement, rôles —
 et aucune n'a été ajustée pour arranger un chiffrage.
 
@@ -529,10 +532,15 @@ ouvrir l'application.
   membre, ni changement de rôle, ni modification des réglages de l'entreprise.
 - [ ] AC9 — Le jeton d'un membre désactivé (`s16`, AC6) est refusé dès la requête suivante,
   sans révéler aucune donnée.
+- [ ] AC10 — Pour chaque client, l'agent obtient son type (particulier, entreprise, organisme
+  public ou « à préciser ») et, s'ils sont renseignés, sa raison sociale, son SIRET et son
+  numéro de TVA — les mêmes valeurs que la fiche de l'application (ajout de l'intention
+  `i001-champs-fiche-client`, `s19`).
 
 ### Dependencies
 s05-ouvrages-types, s06-devis-depuis-ouvrage, s09-stock-et-mouvements,
-s16-administration-equipe (AC9 s'appuie sur la désactivation d'un membre)
+s16-administration-equipe (AC9 s'appuie sur la désactivation d'un membre),
+s19-fiche-client-typee (AC10 lit la fiche typée)
 
 ### Agentic notes
 **Complexité 4 — le risque est une porte d'entrée sur toutes les données de
@@ -754,3 +762,147 @@ invariant, vu de l'autre côté.
 
 Livrée en deuxième malgré son numéro : sans elle, l'entreprise reste au compte unique créé
 à l'installation.
+
+---
+
+# Ajout — intention `i001-champs-fiche-client` (2026-12-12)
+
+Trois stories, ajoutées à la suite sans toucher aux seize premières. Ordre : `s19` (la fiche
+typée, la base de tout) → `s20` (le remplissage depuis l'annuaire) ; `s21` attend `s07` (le PDF
+du devis) en plus de `s19`. Le périmètre de l'intention exclut tout export vers un outil
+comptable (Pennylane ou autre) : aucune de ces stories n'en livre.
+
+---
+## Story s19-fiche-client-typee — Préciser le type et l'identité légale d'un client
+Source: docs/intents/i001-champs-fiche-client.md
+
+**As a** secrétaire **I want** indiquer si un client est un particulier, une entreprise ou un
+organisme public, avec son identité légale **so that** un devis soit adressé au bon nom légal
+et que ces informations soient reprises plus tard sans ressaisie.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Créer un client « particulier » avec les seuls champs actuels (nom, e-mail,
+  téléphone, adresse) l'enregistre ; aucun champ d'entreprise n'est demandé ni enregistré.
+- [ ] AC2 — Créer un client « entreprise » ou « organisme public » sans SIRET ou sans raison
+  sociale est refusé, avec une erreur sur le champ manquant, et rien n'est enregistré.
+- [ ] AC3 — Un SIRET qui n'a pas 14 chiffres, ou dont la clé de contrôle est fausse, est refusé
+  avec une erreur sur le champ — sauf un établissement de La Poste (SIREN 356 000 000), accepté
+  selon la règle d'exception confirmée en recherche ; un SIRET valide saisi avec des espaces est
+  enregistré sans eux.
+- [ ] AC4 — Un numéro de TVA intracommunautaire mal formé (sans préfixe de pays de deux lettres,
+  ou de longueur impossible) est refusé avec une erreur sur le champ ; un numéro français dont la
+  clé ne correspond pas au SIREN du client est refusé de même ; un numéro étranger bien formé et
+  un champ vide sont acceptés.
+- [ ] AC5 — Forme juridique, adresse de facturation et contact (nom, fonction) sont
+  facultatifs ; renseignés, ils sont relus à l'identique sur la fiche.
+- [ ] AC6 — Un client enregistré avant cette story apparaît avec le type « à préciser », reste
+  modifiable, et la liste le signale comme « à compléter ».
+- [ ] AC7 — La recherche retrouve un client par sa raison sociale ou par son SIRET complet, en
+  plus de son nom, et seulement parmi les clients de l'entreprise de la session.
+
+### Dependencies
+s02-gerer-clients
+
+### Agentic notes
+Évolution de la fiche de `s02` : l'e-mail reste obligatoire et unique par entreprise pour les
+trois types (règle 9 de la stratégie de tests, déjà prouvée — ne pas la retester). La
+distinction particulier / professionnel, écartée de `s02`, entre ici par décision du PO
+(intention, « Scope decisions »).
+
+- **Migration additive** (commit séparé) : nouvelles colonnes facultatives, un type dont la
+  valeur des lignes existantes est « à préciser ». À la création, l'écran ne propose que les
+  trois vrais types ; « à préciser » ne sert qu'aux fiches anciennes.
+- **SIRET** : 14 chiffres, clé de Luhn. Piège connu : les établissements de La Poste (SIREN
+  356 000 000) ne respectent pas la clé — à vérifier en recherche et à traiter explicitement.
+- **TVA française** : `FR` + clé à 2 chiffres + SIREN ; clé = (12 + 3 × (SIREN mod 97)) mod 97.
+  À confirmer en recherche ; un numéro étranger n'est pas contrôlé au-delà de sa forme.
+- **Écran** : écran dérivé du gabarit Formulaire ; les champs d'entreprise n'apparaissent que
+  pour les types concernés. Un composant de choix absent du design system (boutons radio,
+  liste déroulante) est un écart à demander au PO, pas à inventer.
+- **Recherche** : même normalisation sans casse ni accents (`src/core/recherche.ts`) ; le SIRET
+  se compare sans espaces.
+- **Données de démo** : la base de démonstration reçoit des clients des trois types et
+  quelques fiches « à préciser ».
+- **Agent (MCP)** : `s12` (AC10) lit ces champs ; l'agent ne crée ni ne modifie aucun client
+  (exclusion du PRD, `s13` AC7). La validation vit dans le service, jamais dans l'écran. Aucune
+  donnée client dans le journal.
+- `s19` se livre avant `s12`.
+
+---
+## Story s20-annuaire-entreprises — Remplir une fiche pro depuis l'annuaire public
+Source: docs/intents/i001-champs-fiche-client.md
+
+**As a** chargé d'affaire **I want** taper le SIRET ou le nom d'une entreprise pour retrouver sa
+raison sociale, son adresse et sa forme juridique **so that** la fiche soit juste sans tout
+taper, même depuis un téléphone.
+
+### Complexity
+4
+
+### Acceptance criteria
+- [ ] AC1 — Taper le SIRET d'une entreprise ou d'un organisme public connu de l'annuaire
+  pré-remplit raison sociale, adresse et forme juridique ; ces champs restent modifiables avant
+  l'enregistrement.
+- [ ] AC2 — Taper un nom propose les entreprises et organismes publics correspondants ; en choisir
+  un pré-remplit SIRET, raison sociale, adresse et forme juridique.
+- [ ] AC3 — Annuaire en panne, trop lent (au-delà d'un délai fixé au plan) ou sans résultat : un
+  message le dit, la saisie à la main reste possible et l'enregistrement aboutit avec les
+  contrôles de `s19`.
+- [ ] AC4 — Pour un client « particulier », l'annuaire n'est jamais appelé.
+
+### Dependencies
+s19-fiche-client-typee
+
+### Agentic notes
+**Complexité 4 — le risque est celui d'un service externe** : il peut tomber, ralentir, changer
+ou limiter ses appels. Il ne sert qu'à pré-remplir ; il ne bloque jamais la création (AC3).
+
+- **Quel annuaire** est une question ouverte de l'intention : la recherche compare l'API
+  « Recherche d'entreprises » de l'État et l'API Sirene de l'INSEE (gratuité, clé, limites,
+  entreprises « non diffusibles », organismes publics présents ou non), et le plan tranche. Un
+  annuaire qui ne couvre pas les organismes publics est un écart à remonter au PO avant le plan.
+- **Prise remplaçable** : un adaptateur dans `src/adapters/`, appelé côté serveur seulement.
+  Une clé éventuelle va dans `.env.local`, jamais dans une variable `NEXT_PUBLIC_*`. Les tests
+  utilisent un faux adaptateur : aucun test n'appelle le vrai service.
+- **Délai** : un appel borné dans le temps ; au-delà, AC3. Aucune réponse de l'annuaire ni
+  saisie de l'utilisateur dans le journal, seulement l'issue de l'appel.
+- **Téléphone** : la recherche par nom doit rester utilisable à 390 px (liste de propositions).
+- Piste complète (service externe, adaptateur) : `full`, quel que soit le score.
+
+---
+## Story s21-devis-identite-legale — Un devis qui porte l'identité légale du client
+Source: docs/intents/i001-champs-fiche-client.md
+
+**As a** chef d'entreprise **I want** que le devis envoyé à une entreprise ou à un organisme
+public porte sa raison sociale, son SIRET, son numéro de TVA et son adresse de facturation
+**so that** le devis soit sérieux et conforme.
+
+### Complexity
+3
+
+### Acceptance criteria
+- [ ] AC1 — Le PDF d'un devis pour un client « entreprise » ou « organisme public » affiche sa
+  raison sociale, son SIRET, son numéro de TVA s'il est renseigné, et son adresse de
+  facturation — à défaut, l'adresse du client.
+- [ ] AC2 — Le PDF d'un devis pour un client « particulier » affiche son nom et son adresse, sans
+  aucune mention d'entreprise.
+- [ ] AC3 — Envoyer un devis à un client « à préciser » est refusé avec un message qui invite à
+  compléter sa fiche ; le devis reste en brouillon et rien n'est envoyé.
+- [ ] AC4 — Quand la fiche porte un contact, le PDF l'affiche (« À l'attention de » son nom et
+  sa fonction) ; sans contact, aucune ligne vide n'apparaît.
+
+### Dependencies
+s07-devis-pdf-mail, s19-fiche-client-typee
+
+### Agentic notes
+Prolonge `s07` sans en changer les critères : le PDF garde sa règle « ni prix d'achat, ni
+marge » (déjà testée en `s07`, ne pas la retester).
+
+- **Mentions du client exigées sur un devis du bâtiment** : question ouverte de l'intention, à
+  vérifier en recherche (sources officielles) avant le plan.
+- AC3 est la règle « fiche à compléter avant d'envoyer un devis » de l'intention ; elle se
+  vérifie dans le service d'envoi, pas seulement dans l'écran.
+- La vue client du devis reste un objet de vue explicite (règle `entrees-et-sorties`).

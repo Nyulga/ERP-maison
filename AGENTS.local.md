@@ -250,6 +250,15 @@ synthèse : `docs/architecture.md`.
   (environnement, puis `.env.local`, qui n'écrase jamais une variable posée) ; refusée si
   une entreprise existe. Base de l'e2e : `erp_e2e`, remise à zéro par `Sandbox reset`
   (`DATABASE_URL_E2E`, sinon `DATABASE_URL`) ; le script refuse toute autre base.
+- **Base de démonstration** : `erp_demo`, pour regarder les écrans avec des données
+  fournies (au moins trois pages de clients, cas difficiles compris). Remise à zéro et
+  remplie par `pnpm exec tsx scripts/reinitialiser-base-demo.ts` (URL dans
+  `DATABASE_URL_DEMO`, par exemple `postgres://erp:erp@localhost:5432/erp_demo` ; refuse
+  toute autre base et tout serveur non local). L'appli lancée dessus :
+  `DATABASE_URL=postgres://erp:erp@localhost:5432/erp_demo pnpm dev --port <port>` (Git
+  Bash ; PowerShell : `$env:DATABASE_URL="postgres://erp:erp@localhost:5432/erp_demo";
+  pnpm dev --port <port>`) — une variable posée l'emporte sur `.env.local`. Compte de démo
+  et contenu : `.claude/rules/tests/donnees-de-test.md`.
 - **Session** : toute page ou action qui lit une donnée d'entreprise appelle
   `exigerSession()` (`src/assemblage/session.ts`) ; un test qui importe du code serveur
   commence par `vi.mock("server-only", () => ({}))`.
@@ -270,6 +279,9 @@ erreurs, journal, cache et routes : ADR 015 ; sécurité, tests et qualité : AD
 | ecrans | `**/src/app/**` | .claude/rules/01-ecrans/ecrans.md | pages et actions minces, appellent l'`index.ts` d'un module, textes en français |
 | flux-et-formulaires | `**/src/app/**` | .claude/rules/01-ecrans/flux-et-formulaires.md | lecture par la page serveur, écriture formulaire → action → service, routes HTTP MCP et paiement seulement, aucun cache, routes françaises au pluriel |
 | formulaires-accessibles | `**/src/app/**` | .claude/rules/01-ecrans/formulaires-accessibles.md | label relié, erreur reliée (`aria-describedby`) et annoncée, clavier, champs obligatoires marqués |
+| design-system | `**/src/app/**`, `**/src/components/**` | .claude/rules/01-ecrans/design-system.md | jetons seulement (aucune couleur ni taille en dur), gabarits → blocs → `ui/`, variante plutôt que copie, pièce manquante = écart demandé au PO, ajout documenté dans le même commit |
+| layout-gabarits | `**/src/app/**`, `**/src/components/coque/**`, `**/src/components/gabarits/**` | .claude/rules/01-ecrans/layout-gabarits.md | page connectée sous `(app)` dans la coque, gabarit de son type, emplacements fixes, écart corrigé dans le gabarit, bureau et téléphone |
+| implementation-ui | `**/src/app/**`, `**/src/components/**` | .claude/rules/01-ecrans/implementation-ui.md | composant `ui/` jamais recréé, Lucide seul, états des listes et des boutons, `ChampFormulaire`, vérifié en 390 px et en sombre |
 | validation-et-erreurs | `**/src/modules/**` | .claude/rules/02-modules/validation-et-erreurs.md | Zod dans `<domaine>.validation.ts` appelé par le service, résultat `{ ok, valeur }` / `{ ok: false, erreur }` |
 | montants-et-dates | `**/src/modules/**`, `**/src/core/**` | .claude/rules/02-modules/montants-et-dates.md | centimes entiers, une seule fonction d'arrondi, unités explicites, UTC stocké / Europe/Paris affiché, horloge injectée |
 | base-et-performance | `**/src/modules/**`, `**/src/core/db/**` | .claude/rules/02-modules/base-et-performance.md | pas de N+1, listes paginées, index entreprise et clés étrangères, transaction, migration destructive en deux livraisons |

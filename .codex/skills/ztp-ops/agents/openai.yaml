@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-ops"
+  short_description: "Observe a deployment or a recent period, report production signals and route follow-up"
+  default_prompt: "Run ztp-ops <post-ship release timestamp | last N days>"

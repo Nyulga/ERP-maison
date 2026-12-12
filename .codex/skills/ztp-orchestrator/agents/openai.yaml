@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-orchestrator"
+  short_description: "Chain a story's full cycle — Research → Design → Plan → Execute → Review → Ship — with blocking human checkpoints (design validation for UI stories, plan validation, ship confirmation)"
+  default_prompt: "Run ztp-orchestrator <story id or name>"

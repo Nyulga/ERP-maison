@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-research"
+  short_description: "Explore a story's real context before planning — current code, APIs, traps"
+  default_prompt: "Run ztp-research <story id or name>"

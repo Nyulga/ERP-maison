@@ -16,4 +16,4 @@ paths:
 - **Routes en français, au pluriel** : `/clients`, `/clients/[id]`, `/chantiers`,
   `/devis/[id]`, `/catalogue`, `/equipe`, `/reglages` ; les routes techniques sous `/api/`.
 
-Anchor: src/app/clients/page.tsx, src/app/clients/actions.ts
+Anchor: src/app/(app)/clients/page.tsx, src/app/(app)/clients/actions.ts

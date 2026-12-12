@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-stories"
+  short_description: "Break the PRD or an accepted change intent down into shippable user stories"
+  default_prompt: "Run ztp-stories <optional intent id>"

@@ -82,6 +82,8 @@ export class FauxRepositoryClients implements RepositoryClients {
       clients: trouves.slice(debut, debut + TAILLE_PAGE).map(copie),
       page,
       suivante: trouves.length > debut + TAILLE_PAGE,
+      total: trouves.length,
+      taillePage: TAILLE_PAGE,
     };
   }
 }
