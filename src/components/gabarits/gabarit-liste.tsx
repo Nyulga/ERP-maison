@@ -69,7 +69,7 @@ function PiedDeListe({
 }: Pick<ProprietesCarteListe, "piedGauche" | "pagination">) {
   if (!piedGauche && !pagination) return null;
   return (
-    <div className="flex items-center justify-between gap-4 border-t px-4 py-3.5 text-[13.5px] text-texte-2">
+    <div className="flex items-center justify-between gap-4 border-t px-4 py-3.5 text-detail text-texte-2">
       <div>{piedGauche}</div>
       {pagination}
     </div>
@@ -99,7 +99,7 @@ export function CarteListe(proprietes: ProprietesCarteListe) {
 /** Compteur de la carte, en pastille grise (« 47 clients »). */
 export function CompteurListe({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full bg-surface-3 px-2.75 py-1 text-[13px] font-semibold whitespace-nowrap text-texte-2">
+    <span className="rounded-full bg-surface-3 px-2.75 py-1 text-note font-semibold whitespace-nowrap text-texte-2">
       {children}
     </span>
   );

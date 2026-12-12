@@ -30,11 +30,11 @@ function Entreprise({ nom, initiales }: { nom: string; initiales: string }) {
     <div className="flex items-center gap-3">
       <span
         aria-hidden
-        className="grid size-10.5 shrink-0 place-items-center rounded-lg bg-ambre text-[15px] font-extrabold tracking-[-0.02em] text-sur-ambre"
+        className="grid size-10.5 shrink-0 place-items-center rounded-lg bg-ambre text-fort font-extrabold tracking-[-0.02em] text-sur-ambre"
       >
         {initiales}
       </span>
-      <p className="text-[14.5px] leading-snug font-bold">{nom}</p>
+      <p className="text-corps leading-snug font-bold">{nom}</p>
     </div>
   );
 }
@@ -49,7 +49,7 @@ export function FormulaireConnexion(proprietes: ProprietesFormulaireConnexion) {
   return (
     <Card className="gap-4.5 px-6 pt-6.5 pb-6">
       <Entreprise {...entreprise} />
-      <Titre className="text-[22px] font-extrabold tracking-[-0.02em]">
+      <Titre className="text-chiffre font-extrabold tracking-[-0.02em]">
         Connexion
       </Titre>
       <form

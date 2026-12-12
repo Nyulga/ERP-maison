@@ -8,7 +8,7 @@ import type * as React from "react";
 import { cn } from "@/lib/classes";
 
 const avatarVariants = cva(
-  "group/avatar relative flex size-8.5 shrink-0 overflow-hidden rounded-md text-[12.5px] font-extrabold select-none data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=sm]:text-[10px]",
+  "group/avatar relative flex size-8.5 shrink-0 overflow-hidden rounded-md text-mini font-extrabold select-none data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=sm]:text-micro",
   {
     variants: {
       couleur: {
@@ -113,7 +113,7 @@ function AvatarGroupCount({
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-8.5 shrink-0 items-center justify-center rounded-md bg-surface-3 text-[12.5px] font-extrabold text-texte-2 ring-2 ring-card [&>svg]:size-4",
+        "relative flex size-8.5 shrink-0 items-center justify-center rounded-md bg-surface-3 text-mini font-extrabold text-texte-2 ring-2 ring-card [&>svg]:size-4",
         className,
       )}
       {...props}

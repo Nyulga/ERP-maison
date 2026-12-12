@@ -98,12 +98,12 @@ function LigneDuTableau({ ligne }: { ligne: LigneDevis }) {
       <TableCell>
         <span className="font-bold">{ligne.designation}</span>
         {ligne.libre ? (
-          <span className="block text-[12.5px] font-semibold text-texte-2">
+          <span className="block text-mini font-semibold text-texte-2">
             (ligne libre)
           </span>
         ) : null}
       </TableCell>
-      <TableCell className="text-[13px] whitespace-nowrap text-texte-2">
+      <TableCell className="text-note whitespace-nowrap text-texte-2">
         {ligne.reference}
       </TableCell>
       <TableCell className="text-right whitespace-nowrap">

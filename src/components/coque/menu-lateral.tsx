@@ -26,12 +26,12 @@ function EnteteEntreprise({ nom }: { nom: string }) {
     <div className="flex items-center gap-3 px-1.5 py-1">
       <span
         aria-hidden
-        className="grid size-10.5 shrink-0 place-items-center rounded-lg bg-sidebar-primary text-[15px] font-extrabold tracking-[-0.02em] text-sidebar-primary-foreground"
+        className="grid size-10.5 shrink-0 place-items-center rounded-lg bg-sidebar-primary text-fort font-extrabold tracking-[-0.02em] text-sidebar-primary-foreground"
       >
         {initialesDe(nom)}
       </span>
       <p
-        className="text-[14.5px] leading-tight font-bold"
+        className="text-corps leading-tight font-bold"
         data-testid="menu-entreprise"
       >
         {nom}
@@ -58,7 +58,7 @@ function MenuUtilisateur({
           <p className="truncate font-bold" data-testid="menu-membre-nom">
             {membre.nom}
           </p>
-          <p className="text-[13px] text-sur-sombre-2">{membre.role}</p>
+          <p className="text-note text-sur-sombre-2">{membre.role}</p>
         </div>
       </div>
       <form action={actionDeconnexion}>

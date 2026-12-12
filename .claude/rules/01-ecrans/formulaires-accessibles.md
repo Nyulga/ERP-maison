@@ -10,6 +10,7 @@ paths:
 - Tout le formulaire s'utilise au clavier, dans l'ordre de lecture.
 - Les champs obligatoires sont marqués, visiblement et pour les lecteurs d'écran
   (`required`).
-- Le détail visuel (composants, styles) viendra du design system (DS-05).
+- Le détail visuel vient du design system : `ChampFormulaire` et le gabarit Formulaire
+  (`implementation-ui.md`, `layout-gabarits.md`).
 
 Anchor: src/app/(app)/clients/formulaire-client.tsx

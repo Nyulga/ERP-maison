@@ -114,7 +114,7 @@ export function FormulaireClient(proprietes: ProprietesFormulaireClient) {
     <Card>
       <CardHeader>
         <CardTitle>{titre}</CardTitle>
-        <CardAction className="text-[13px] text-texte-2">
+        <CardAction className="text-note text-texte-2">
           <span aria-hidden className="font-extrabold text-danger">
             *
           </span>{" "}

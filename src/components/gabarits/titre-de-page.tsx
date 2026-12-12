@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 /** Le titre de l'écran. */
 export function TitreDePage({ children }: { children: ReactNode }) {
   return (
-    <h1 className="text-[30px] leading-[1.15] font-extrabold tracking-[-0.025em] text-balance">
+    <h1 className="text-titre leading-[1.15] font-extrabold tracking-[-0.025em] text-balance">
       {children}
     </h1>
   );

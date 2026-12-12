@@ -45,7 +45,7 @@ function Echelle() {
 function Contenu({ marge }: { marge: MargeDevis | null }) {
   return (
     <>
-      <p className="mt-1 flex items-center gap-3 text-[32px] leading-tight font-extrabold tracking-[-0.03em] tabular-nums">
+      <p className="mt-1 flex items-center gap-3 text-marge leading-tight font-extrabold tracking-[-0.03em] tabular-nums">
         {marge ? <span>{marge.montant}</span> : <span aria-hidden>—</span>}
         {marge ? (
           <span

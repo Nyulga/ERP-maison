@@ -55,8 +55,8 @@ export function EtatVide({
       className="mx-4 mb-4 flex flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-7.5 text-center"
     >
       {icone ? <Tuile grande>{icone}</Tuile> : null}
-      <p className="text-[15px] font-bold">{titre}</p>
-      <p className="max-w-[46ch] text-[13.5px] text-texte-2">{texte}</p>
+      <p className="text-fort font-bold">{titre}</p>
+      <p className="max-w-[46ch] text-detail text-texte-2">{texte}</p>
       {actions ? (
         <div className="mt-2 flex flex-wrap justify-center gap-2.5">
           {actions}

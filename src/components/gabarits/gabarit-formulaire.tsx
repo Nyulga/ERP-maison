@@ -35,7 +35,7 @@ export type ProprietesGabaritFormulaire = {
 /** Mention des champs obligatoires, à droite du titre. */
 function MentionObligatoire() {
   return (
-    <CardAction className="text-[13px] text-texte-2">
+    <CardAction className="text-note text-texte-2">
       <span aria-hidden className="font-extrabold text-danger">
         *
       </span>{" "}
@@ -49,7 +49,7 @@ export function GabaritFormulaire(proprietes: ProprietesGabaritFormulaire) {
   return (
     <Card>
       <CardHeader>
-        <h1 className="text-[16.5px] leading-snug font-bold tracking-[-0.01em]">
+        <h1 className="text-intertitre leading-snug font-bold tracking-[-0.01em]">
           {proprietes.titre}
         </h1>
         <MentionObligatoire />

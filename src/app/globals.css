@@ -104,6 +104,26 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
 
+  /* Tailles de texte : la hiérarchie de la vitrine (docs/design/design-system.html), nommée.
+     Utilitaires `text-<nom>` ; la hauteur de ligne reste celle du parent ou d'un `leading-*`.
+     Toute taille ajoutée ici l'est aussi dans TAILLES_DE_TEXTE de src/lib/classes.ts. */
+  --text-micro: 10px;
+  --text-petit: 12px;
+  --text-mini: 12.5px;
+  --text-note: 13px;
+  --text-detail: 13.5px;
+  --text-tableau: 14px;
+  --text-corps: 14.5px;
+  --text-fort: 15px;
+  --text-intertitre: 16.5px;
+  --text-chiffre: 22px;
+  --text-total: 24px;
+  --text-verre: 25px;
+  --text-titre: 30px;
+  --text-marge: 32px;
+  --text-bandeau: 38px;
+  --text-indicateur: 40px;
+
   /* Profondeur et mouvement */
   --shadow-carte: var(--ombre-1);
   --shadow-flottant: var(--ombre-2);

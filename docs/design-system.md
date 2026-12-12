@@ -32,7 +32,13 @@ Choisies par le PO le 2026-12-12 (leçon DS-03).
   `--primary`, `--sidebar*`, `--chart-1…5`…) pointent vers ces jetons et suivent donc le thème.
 - Typography: Plus Jakarta Sans (variable 200–800), chargée par `next/font/google` dans
   `src/app/layout.tsx`, exposée en `--font-plus-jakarta` et lue par `--police`. Hiérarchie :
-  `docs/design/design-system.html`.
+  `docs/design/design-system.html`, nommée en tailles `--text-*` (`src/app/globals.css`,
+  utilitaires `text-<nom>`) : `micro` 10, `petit` 12, `mini` 12,5, `note` 13, `detail` 13,5,
+  `tableau` 14, `corps` 14,5 (texte courant), `fort` 15, `intertitre` 16,5, `chiffre` 22,
+  `total` 24, `verre` 25, `titre` 30 (titre de page), `marge` 32, `bandeau` 38, `indicateur` 40
+  (px). Aucune taille en dur (`text-[13px]`) : une taille qui manque est un écart. Chaque nom
+  est aussi déclaré dans `TAILLES_DE_TEXTE` de `src/lib/classes.ts` (sinon `cn()` le prend pour
+  une couleur).
 - Spacing / radius: `--radius: 14px` (cartes ≈ 20 px, bandeau ≈ 25 px par l'échelle shadcn ;
   boutons et champs en pastille) ; espacements sur l'échelle de 4 px de Tailwind. Ombres
   `--ombre-1/2`, courbes `--sortie` et `--ressort`.
@@ -70,8 +76,6 @@ Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà 
 | FriseChantiers | `rempli`, `vide` | s03 |
 | BadgeEtatDevis, BadgeStatutChantier | libellés français des états | s03, s08 |
 
-Page de vérification jetable : `/design-system` (`src/app/design-system/`), à supprimer après
-validation (leçon DS-03).
 
 ## Layout and page templates
 Relevés sur `docs/design/app.html` (formulaire et connexion : `docs/design/blocs.html`, absents
@@ -123,14 +127,27 @@ validés par le PO le 2026-12-12 (deux listes de vérification, même structure)
 A story's screen starts from one of these; a screen that fits none is a design system gap.
 
 ## Themes and form factors
-Clair et sombre, tous deux complets. Bureau d'abord (navigateur d'ordinateur, voir `PRODUCT.md`) ;
-le mobile n'est pas une cible.
+Clair et sombre, tous deux complets. Bureau d'abord (navigateur d'ordinateur, voir `PRODUCT.md`),
+**et téléphone** : on se connecte et on consulte depuis un mobile (décision du PO, 2026-12-12 ;
+l'application mobile installée reste hors périmètre, `docs/prd.md`). Chaque écran se vérifie
+à 1440 px et à 390 px de large. L'adaptation de la coque et des gabarits au téléphone est à
+faire : tant qu'elle manque, le menu latéral ne se replie pas.
 
 ## UI patterns
-- Forms: _à remplir à l'étape 5_
-- States (empty / loading / error / success): _à remplir à l'étape 5_
-- Feedback (toast, inline): _à remplir à l'étape 5_
+- Forms: gabarit Formulaire ; chaque champ par `ChampFormulaire` (label relié, `*` des
+  obligatoires, erreur sous le champ reliée par `aria-describedby`) ; erreur générale en
+  `Alert` au-dessus des champs ; bouton principal avec `enCours` pendant l'envoi.
+- States (empty / loading / error / success): chaque bloc de données prend une prop `etat` ;
+  vide, sans résultat et erreur par les états de `etats-de-bloc.tsx`, **à la place du contenu,
+  dans la carte** ; chargement par `Skeleton` immobile qui garde la forme du bloc.
+- Feedback (toast, inline): en ligne seulement (`Alert` `succes`, `info`, `attention`,
+  `destructive`) ; aucun toast installé — en ajouter un est un écart.
 
 ## Do / Don't
-- ✅ _à remplir à l'étape 5_
+- ✅ Composer un écran avec les gabarits, les blocs et `src/components/ui/` ; étendre un
+  composant par une variante (`cva`), jamais le recopier.
+- ✅ « Payé » en ambre ; l'action principale d'une page à droite de son en-tête (en bas à
+  gauche dans un formulaire).
+- ❌ Aucune couleur, taille de texte ni ombre en dur ; aucune autre librairie d'icônes que Lucide.
+- ❌ Aucun bouton `destructive` plein ; aucune page qui refait le menu ou la barre du haut.
 - ❌ Aucun effet animé en boucle (`docs/design/references.md`).

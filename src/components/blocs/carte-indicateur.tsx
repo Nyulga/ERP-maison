@@ -44,10 +44,10 @@ const LISERE_VEDETTE =
 /** Grand chiffre, et sa pastille de tendance. */
 function Valeur({ valeur, tendance }: { valeur: string; tendance?: string }) {
   return (
-    <p className="mt-3.5 flex items-baseline gap-3 text-[40px] leading-none font-extrabold tracking-[-0.03em]">
+    <p className="mt-3.5 flex items-baseline gap-3 text-indicateur leading-none font-extrabold tracking-[-0.03em]">
       <span className="tabular-nums">{valeur}</span>
       {tendance ? (
-        <span className="inline-flex items-center gap-1.5 self-center rounded-full bg-ambre px-2.75 py-1 text-[13px] font-extrabold tracking-normal text-sur-ambre">
+        <span className="inline-flex items-center gap-1.5 self-center rounded-full bg-ambre px-2.75 py-1 text-note font-extrabold tracking-normal text-sur-ambre">
           <TrendingUp aria-hidden className="size-4.5" />
           {tendance}
         </span>
@@ -75,12 +75,12 @@ function Corps(proprietes: ProprietesCarteIndicateur) {
       {rempli ? (
         <Valeur valeur={proprietes.valeur} tendance={proprietes.tendance} />
       ) : (
-        <p className="mt-3.5 text-[40px] leading-none font-extrabold">
+        <p className="mt-3.5 text-indicateur leading-none font-extrabold">
           <span aria-hidden>—</span>
           <span className="sr-only">aucune donnée</span>
         </p>
       )}
-      <p className="mt-2.5 text-[13.5px] text-texte-2">{proprietes.pied}</p>
+      <p className="mt-2.5 text-detail text-texte-2">{proprietes.pied}</p>
     </>
   );
 }
@@ -93,7 +93,7 @@ export function CarteIndicateur(proprietes: ProprietesCarteIndicateur) {
       aria-busy={proprietes.etat === "chargement" || undefined}
       className={cn("px-5.5 py-5", proprietes.vedette && LISERE_VEDETTE)}
     >
-      <p className="flex items-center gap-2.5 text-[13.5px] font-semibold text-texte-2">
+      <p className="flex items-center gap-2.5 text-detail font-semibold text-texte-2">
         <Tuile>{proprietes.icone}</Tuile>
         {proprietes.libelle}
       </p>

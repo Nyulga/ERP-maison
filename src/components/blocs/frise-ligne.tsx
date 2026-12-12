@@ -57,7 +57,7 @@ function HorsPeriode({
   return (
     <span
       className={cn(
-        "absolute top-3.75 inline-flex h-6.5 items-center gap-1.5 rounded-sm border border-dashed bg-surface-2 pr-2.5 pl-1.5 text-[12.5px] font-semibold text-texte-2",
+        "absolute top-3.75 inline-flex h-6.5 items-center gap-1.5 rounded-sm border border-dashed bg-surface-2 pr-2.5 pl-1.5 text-mini font-semibold text-texte-2",
         cote === "avant" ? "left-2" : "right-2",
       )}
     >
@@ -77,7 +77,7 @@ export function FriseLigne({
 }) {
   return (
     <div aria-hidden className={cn(COLONNES_FRISE, "min-h-14")}>
-      <p className="pr-4 text-[13.5px] leading-snug">
+      <p className="pr-4 text-detail leading-snug">
         <strong className="block">{chantier.nom}</strong>
         <span className="block truncate text-texte-2">{chantier.client}</span>
       </p>
@@ -99,7 +99,7 @@ export function FriseLigne({
           <HorsPeriode {...chantier.horsPeriode} />
         ) : null}
       </div>
-      <p className="pl-4 text-right text-[13px] font-semibold whitespace-nowrap text-texte-2 tabular-nums">
+      <p className="pl-4 text-right text-note font-semibold whitespace-nowrap text-texte-2 tabular-nums">
         {chantier.dates}
       </p>
     </div>

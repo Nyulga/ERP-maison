@@ -38,7 +38,7 @@ function MessageErreur({ id, message }: { id: string; message: string }) {
     <p
       id={id}
       role="alert"
-      className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-danger"
+      className="mt-1.5 flex items-center gap-1.5 text-note font-semibold text-danger"
     >
       <TriangleAlert aria-hidden className="size-3.75 shrink-0" />
       {message}

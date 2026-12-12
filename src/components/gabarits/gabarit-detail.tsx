@@ -33,7 +33,7 @@ function LienRetour({ href, libelle }: ProprietesGabaritDetail["retour"]) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1.5 self-start text-[13.5px] font-bold text-marque-texte no-underline hover:underline"
+      className="inline-flex items-center gap-1.5 self-start text-detail font-bold text-marque-texte no-underline hover:underline"
     >
       <ChevronLeft aria-hidden className="size-4" />
       {libelle}
@@ -101,7 +101,7 @@ export function SectionDetail({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="mt-1 flex items-center justify-between gap-3">
-        <h2 id={id} className="text-[16.5px] font-bold tracking-[-0.01em]">
+        <h2 id={id} className="text-intertitre font-bold tracking-[-0.01em]">
           {titre}
         </h2>
         {action}

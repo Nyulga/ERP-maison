@@ -59,7 +59,7 @@ function Legende() {
   return (
     <div
       aria-hidden
-      className="flex gap-4 text-[13px] font-semibold text-texte-2"
+      className="flex gap-4 text-note font-semibold text-texte-2"
     >
       {LEGENDE.map(({ statut, libelle }) => (
         <span key={statut} className="inline-flex items-center gap-1.75">
@@ -82,7 +82,7 @@ function EnteteDesMois({ mois }: { mois: MoisFrise[] }) {
         {mois.map((m) => (
           <span
             key={m.libelle}
-            className="absolute bottom-1.5 z-3 rounded-full bg-card px-2 py-px text-[12.5px] font-bold text-texte-2"
+            className="absolute bottom-1.5 z-3 rounded-full bg-card px-2 py-px text-mini font-bold text-texte-2"
             style={{ left: m.position }}
           >
             {m.libelle}

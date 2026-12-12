@@ -16,12 +16,7 @@ import {
 } from "@/components/ui/breadcrumb";
 
 /** Segments au libellé fixe, où qu'ils apparaissent. */
-const LIBELLES_FIXES = new Map([
-  ["clients", "Clients"],
-  ["design-system", "Design system"],
-  ["liste-clients", "Liste des clients"],
-  ["liste-chantiers", "Liste des chantiers"],
-]);
+const LIBELLES_FIXES = new Map([["clients", "Clients"]]);
 
 /** Sous une liste : la création (`nouveau`) et une fiche (`[id]`, tout autre segment). */
 const LIBELLES_SOUS_UNE_LISTE = new Map([

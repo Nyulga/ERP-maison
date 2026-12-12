@@ -74,7 +74,7 @@ function Outils({
 /** Pastille grise du nombre total de clients. */
 function Compte({ texte }: { texte: string }) {
   return (
-    <span className="rounded-full bg-surface-3 px-2.75 py-1 text-[13px] font-semibold text-texte-2">
+    <span className="rounded-full bg-surface-3 px-2.75 py-1 text-note font-semibold text-texte-2">
       {texte}
     </span>
   );

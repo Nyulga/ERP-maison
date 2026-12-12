@@ -14,6 +14,9 @@ ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 | `01-ecrans/ecrans.md` | pages et actions minces, pas d'accès direct à la base | `**/src/app/**` | avant d'écrire une page ou une action serveur |
 | `01-ecrans/flux-et-formulaires.md` | lecture, écriture par formulaire, routes HTTP, cache, noms de routes | `**/src/app/**` | avant d'ajouter une page, un formulaire ou une route |
 | `01-ecrans/formulaires-accessibles.md` | label, erreur reliée et annoncée, clavier, champs obligatoires | `**/src/app/**` | avant d'écrire un formulaire |
+| `01-ecrans/design-system.md` | jetons, composants, blocs, conduite face à un écart | `**/src/app/**`, `**/src/components/**` | avant de créer ou de modifier un écran ou un composant |
+| `01-ecrans/layout-gabarits.md` | coque, gabarit de chaque type de page, emplacements fixes | `**/src/app/**`, `**/src/components/coque/**`, `**/src/components/gabarits/**` | avant d'ajouter une page ou de toucher la coque ou un gabarit |
+| `01-ecrans/implementation-ui.md` | composants réutilisés, icônes, états, bureau / téléphone, clair / sombre | `**/src/app/**`, `**/src/components/**` | avant de coder un écran |
 | `02-modules/validation-et-erreurs.md` | schéma Zod du module, résultat typé `ok` / `erreur` | `**/src/modules/**` | avant d'écrire un service ou sa validation |
 | `02-modules/montants-et-dates.md` | centimes entiers, arrondi unique, unités, UTC / Europe/Paris, horloge injectée | `**/src/modules/**`, `**/src/core/**` | avant tout calcul de montant, de TVA, de quantité ou de date |
 | `02-modules/base-et-performance.md` | pas de N+1, pagination, index, transaction, migration en deux temps | `**/src/modules/**`, `**/src/core/db/**` | avant d'écrire un repository, une table ou une migration |
@@ -43,8 +46,8 @@ ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 | Structure | helpers | couverte — `principes` (noms fourre-tout interdits) |
 | Structure | nommage | couverte — `principes` §4 |
 | Structure | routes | couverte — `flux-et-formulaires` |
-| Structure | layouts | à venir DS-04 |
-| Structure | gabarits de page | à venir DS-04 |
+| Structure | layouts | couverte — `layout-gabarits` ; ancre `src/app/(app)/layout.tsx` (DS-04) |
+| Structure | gabarits de page | couverte — `layout-gabarits` ; ancre `src/components/gabarits/` (DS-04) |
 | Flux | appels client-serveur | couverte — `flux-et-formulaires` |
 | Flux | accès aux données | couverte — `cloisonnement-et-roles`, `base-et-performance` ; ancre `src/modules/equipe/equipe.repository.ts` (s01) |
 | Flux | autorisation | couverte — `cloisonnement-et-roles` (ADR 002) ; ancre `src/assemblage/session.ts` (s01) |
