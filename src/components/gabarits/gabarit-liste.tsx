@@ -1,8 +1,9 @@
 // Gabarit « Liste » (clients, chantiers, devis), tel que validé par le PO dans
 // docs/design-system.md, « Layout and page templates » (leçon DS-04). Des emplacements
 // nommés, aucun contenu métier : le gabarit impose la place de chaque élément, la page les
-// remplit. En-tête (titre à gauche, action principale à droite), filtres en pastille dessous,
-// une vue en plus éventuelle (la frise des chantiers), puis la carte de la liste.
+// remplit. En-tête (titre à gauche, action principale à droite), le message d'une action
+// réussie, filtres en pastille dessous, une vue en plus éventuelle (la frise des chantiers),
+// puis la carte de la liste.
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { TitreDePage } from "./titre-de-page";
@@ -12,13 +13,18 @@ export type ProprietesGabaritListe = {
   titre: string;
   /** Action principale, en haut à droite (« Nouveau client »). Jamais dans la barre du haut. */
   action?: ReactNode;
+  /**
+   * Message de la page, sous l'en-tête : le retour d'une action réussie (`Alert` `succes`,
+   * « Le client est enregistré. »). Jamais une erreur de chargement, qui va dans la carte.
+   */
+  alerte?: ReactNode;
   /** Filtres en pastille, sous l'en-tête, à gauche (« Tous (6) · À venir (2) »…). */
   filtres?: ReactNode;
   /** Vue en plus, entre les filtres et la carte de la liste (frise des chantiers). */
   vue?: ReactNode;
   /**
-   * La carte de la liste : `CarteListe` remplie par la page, ou un bloc qui est déjà cette
-   * carte (`ListeClients`, qui gère lui-même ses états vide, sans résultat, chargement, erreur).
+   * La carte de la liste : `CarteListe`, remplie par la page ou par un bloc de liste qui la pose
+   * lui-même (`ListeClients`, qui y place ses états vide, sans résultat, chargement, erreur).
    */
   carte: ReactNode;
 };
@@ -27,6 +33,7 @@ export type ProprietesGabaritListe = {
 export function GabaritListe({
   titre,
   action,
+  alerte,
   filtres,
   vue,
   carte,
@@ -37,6 +44,7 @@ export function GabaritListe({
         <TitreDePage>{titre}</TitreDePage>
         {action ? <div className="flex flex-wrap gap-2.5">{action}</div> : null}
       </div>
+      {alerte}
       {filtres ? (
         <div className="max-w-full self-start overflow-x-auto">{filtres}</div>
       ) : null}
@@ -47,8 +55,11 @@ export function GabaritListe({
 }
 
 export type ProprietesCarteListe = {
-  /** Recherche, en haut à gauche de la carte. */
-  recherche: ReactNode;
+  /**
+   * Recherche, en haut à gauche de la carte. Absente (avec le compteur) quand il n'y a rien à
+   * chercher, la liste étant vide : la barre d'outils disparaît alors.
+   */
+  recherche?: ReactNode;
   /** Compteur, en haut à droite (« 6 chantiers »). */
   compteur?: ReactNode;
   /**
@@ -78,6 +89,20 @@ function PiedDeListe({
   );
 }
 
+/** Barre d'outils de la carte : la recherche à gauche, le compteur à droite. */
+function OutilsDeListe({
+  recherche,
+  compteur,
+}: Pick<ProprietesCarteListe, "recherche" | "compteur">) {
+  if (!recherche && !compteur) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3.5 sm:gap-4">
+      {recherche}
+      {compteur}
+    </div>
+  );
+}
+
 /** Carte d'une liste : recherche et compteur, le tableau ou son état, puis la pagination. */
 export function CarteListe(proprietes: ProprietesCarteListe) {
   return (
@@ -85,10 +110,10 @@ export function CarteListe(proprietes: ProprietesCarteListe) {
       className="overflow-hidden"
       aria-busy={proprietes.occupee || undefined}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3.5 sm:gap-4">
-        {proprietes.recherche}
-        {proprietes.compteur}
-      </div>
+      <OutilsDeListe
+        recherche={proprietes.recherche}
+        compteur={proprietes.compteur}
+      />
       {proprietes.contenu}
       <PiedDeListe
         piedGauche={proprietes.piedGauche}

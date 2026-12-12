@@ -1,6 +1,7 @@
-// Pied d'une liste paginée (docs/design/blocs.html) : à gauche ce qui est montré
-// (« Clients 1 à 20 sur 47 »), à droite les pages. Tout arrive prêt : le résumé, les
-// numéros et leurs adresses ; le bloc ne calcule aucune page.
+// Pages d'une liste paginée (docs/design/blocs.html) : précédente, numéros, suivante. Le
+// résumé (« Clients 1 à 20 sur 47 ») et la place du pied viennent de `CarteListe` (gabarit
+// Liste) : ce bloc ne pose que la navigation. Tout arrive prêt : le résumé, les numéros et
+// leurs adresses ; le bloc ne calcule aucune page.
 import {
   Pagination,
   PaginationContent,
@@ -24,37 +25,34 @@ export type ProprietesPaginationListe = {
   hrefSuivante?: string;
 };
 
-/** Résumé et pages d'une liste, sous son tableau. */
+/** Pages d'une liste, à droite du pied de sa carte ; le résumé se pose à gauche. */
 export function PaginationListe(proprietes: ProprietesPaginationListe) {
-  const { resume, libelle, pages, hrefPrecedente, hrefSuivante } = proprietes;
+  const { libelle, pages, hrefPrecedente, hrefSuivante } = proprietes;
   return (
-    <div className="flex flex-col items-start gap-3 border-t px-4 py-3.5 text-detail text-texte-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-      <p>{resume}</p>
-      <Pagination aria-label={libelle}>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              href={hrefPrecedente}
-              inactif={!hrefPrecedente}
-              data-testid="page-precedente"
-            />
+    <Pagination aria-label={libelle}>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            href={hrefPrecedente}
+            inactif={!hrefPrecedente}
+            data-testid="page-precedente"
+          />
+        </PaginationItem>
+        {pages.map((page) => (
+          <PaginationItem key={page.numero}>
+            <PaginationLink href={page.href} isActive={page.courante}>
+              {page.numero}
+            </PaginationLink>
           </PaginationItem>
-          {pages.map((page) => (
-            <PaginationItem key={page.numero}>
-              <PaginationLink href={page.href} isActive={page.courante}>
-                {page.numero}
-              </PaginationLink>
-            </PaginationItem>
-          ))}
-          <PaginationItem>
-            <PaginationNext
-              href={hrefSuivante}
-              inactif={!hrefSuivante}
-              data-testid="page-suivante"
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
-    </div>
+        ))}
+        <PaginationItem>
+          <PaginationNext
+            href={hrefSuivante}
+            inactif={!hrefSuivante}
+            data-testid="page-suivante"
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
   );
 }

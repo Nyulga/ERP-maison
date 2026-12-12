@@ -41,8 +41,9 @@ servir ; elle ne recopie aucune valeur : un jeton qui change ne change qu'à un 
 
 ## Comment vérifier
 
-- Couleur ou taille en dur — aucune ligne :
-  `grep -rnE '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(|text-\[[0-9.]+(px|rem)\]' src/app src/components --include='*.tsx'`
+- Couleur ou taille en dur — aucune ligne ; la taille en dur comprend l'échelle par défaut
+  de Tailwind (`text-sm`, `text-lg`…), hors des jetons `--text-*` :
+  `grep -rnE '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(|text-\[[0-9.]+(px|rem)\]|\btext-(xs|sm|base|lg|[2-9]?xl)\b' src/app src/components --include='*.tsx' --include='*.ts'`
 - Tailles déclarées des deux côtés — les deux listes sont identiques :
   `grep -oE '^\s+--text-[a-z]+' src/app/globals.css | grep -oE '[a-z]+$'` et
   `grep -oE '^\s+"[a-z]+",$' src/lib/classes.ts | grep -oE '[a-z]+'`

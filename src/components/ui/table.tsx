@@ -18,7 +18,10 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full min-w-xl text-sm tabular-nums", className)}
+        className={cn(
+          "w-full min-w-xl text-tableau leading-5 tabular-nums",
+          className,
+        )}
         {...props}
       />
     </div>
@@ -108,7 +111,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-texte-2", className)}
+      className={cn("mt-4 text-tableau leading-5 text-texte-2", className)}
       {...props}
     />
   );

@@ -137,7 +137,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-texte-2", className)}
+      className={cn("text-tableau leading-5 text-texte-2", className)}
       {...props}
     />
   );

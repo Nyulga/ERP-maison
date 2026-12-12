@@ -34,9 +34,13 @@ Choisies par le PO le 2026-12-12 (leçon DS-03).
   `src/app/layout.tsx`, exposée en `--font-plus-jakarta` et lue par `--police`. Hiérarchie :
   `docs/design/design-system.html`, nommée en tailles `--text-*` (`src/app/globals.css`,
   utilitaires `text-<nom>`) : `micro` 10, `petit` 12, `mini` 12,5, `note` 13, `detail` 13,5,
-  `tableau` 14, `corps` 14,5 (texte courant), `fort` 15, `intertitre` 16,5, `chiffre` 22,
+  `tableau` 14, `corps` 14,5 (texte courant), `fort` 15, `intertitre` 16,5, `pastille` 18
+  (pourcentage de la carte de marge), `chiffre` 22,
   `total` 24, `verre` 25, `titre` 30 (titre de page), `marge` 32, `bandeau` 38, `indicateur` 40
-  (px). Aucune taille en dur (`text-[13px]`) : une taille qui manque est un écart. Chaque nom
+  (px). Le texte courant de la page (`body`, `globals.css`) lit `var(--text-corps)`. Aucune
+  taille en dur (`text-[13px]`), ni l'échelle par défaut de Tailwind (`text-sm`, `text-lg`…) :
+  une taille qui manque est un écart. Une hauteur de ligne fixe s'écrit à part (`leading-5`
+  avec `text-tableau` là où `text-sm` donnait 14 / 20 px). Chaque nom
   est aussi déclaré dans `TAILLES_DE_TEXTE` de `src/lib/classes.ts` (sinon `cn()` le prend pour
   une couleur).
 - Spacing / radius: `--radius: 14px` (cartes ≈ 20 px, bandeau ≈ 25 px par l'échelle shadcn ;
@@ -61,7 +65,7 @@ Composants de base (shadcn/ui `new-york`, copiés et habillés dans `src/compone
 | ToggleGroup, Toggle | installés, habillés | filtres en pastille |
 | Progress, Breadcrumb, Separator | installés, habillés | jauges, fil d'Ariane, séparateurs |
 | Sheet | installé, habillé | tiroir (Dialog de radix-ui) : le menu sur téléphone ; voile bleu nuit, « Fermer » ; glissement unique |
-| FournisseurTheme, BasculeTheme | `src/components/theme/` | next-themes ; bouton « Mode sombre » / « Mode clair » (les deux libellés rendus, le CSS montre le bon) |
+| FournisseurTheme, BasculeTheme | `src/components/theme/` | next-themes ; bouton « Mode sombre » / « Mode clair » (les deux libellés rendus, le CSS montre le bon), réduit à son icône sur téléphone (libellé gardé pour les lecteurs d'écran) ; script anti-flash en bloc de données quand le navigateur rend seul la page (404), sans avertissement React |
 
 Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà prêtes à afficher
 (montants formatés, booléens de décision), ne calcule rien, et prend une prop `etat`.
@@ -70,7 +74,7 @@ Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà 
 |---|---|---|
 | FormulaireConnexion | vide, en cours, erreur ; erreurs de saisie sous leur champ ; en-tête de l'entreprise seulement quand elle est fournie (l'écran public ne la lit pas encore) | s01 |
 | ChampsClient (champs de la fiche client, posés dans `GabaritFormulaire`) | vide, rempli, envoi en cours, erreurs par champ | s02 |
-| ListeClients (recherche + tableau + pagination) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` ; compteur seulement quand le total est connu ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne | s02 |
+| ListeClients (recherche + tableau + pagination, posés dans `CarteListe`) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` (« Réessayer » : un lien, ou la relance `retry` d'un `error.tsx`) ; compteur seulement quand le total est connu ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne | s02 |
 | LignesDevis | `rempli`, `vide`, `chargement`, `erreur` | s06 |
 | TotauxEtMarge | `rempli`, `vide`, `chargement` ; marge négative = `marge.negative` | s06 |
 | CarteIndicateur | `rempli`, `chargement`, `sansDonnee` ; variante `vedette` | accueil |
@@ -81,6 +85,8 @@ Pièces de formulaire communes : `ChampFormulaire` (un champ) et `AlerteFormulai
 générale, alerte compacte ; rien sans message) dans `champ-formulaire.tsx` ; `AnnulerFormulaire`
 (lien, bouton inactif pendant l'envoi) dans `gabarit-formulaire.tsx`. La loupe de
 `RechercheListe` est le bouton « Rechercher » (souris, doigt), Entrée marche toujours.
+`PaginationListe` ne pose que les pages ; le résumé et la place du pied viennent de
+`CarteListe`. Les initiales d'un nom (monogramme, avatar) : `initialesDe`, `src/lib/initiales.ts`.
 
 
 ## Layout and page templates
@@ -98,8 +104,15 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     20 px.
   - **Sous 1024 px** (tablette, téléphone) : le menu latéral disparaît ; un bouton « Menu »
     (icône, `data-testid="menu-ouvrir"`) à gauche de la barre du haut l'ouvre en **tiroir**
-    depuis la gauche (`Sheet`), même contenu, même bleu nuit ; il se ferme à Échap, au voile ou
-    en changeant de page. Marges de 24 px, puis 16 px sur téléphone ; barre du haut de 64 px.
+    depuis la gauche (`Sheet`), même contenu, même bleu nuit ; il se ferme à Échap, au voile, en
+    touchant un lien du menu (même celui de la page où l'on est) ou en changeant de page. Marges
+    de 24 px, puis 16 px sur téléphone ; barre du haut de 64 px ; sous 640 px, la bascule du
+    thème n'est plus qu'une icône, pour que le fil d'Ariane tienne sur une ligne.
+  - **Page introuvable** (`src/app/(app)/not-found.tsx`) : une fiche absente (`notFound()`) et
+    toute adresse inconnue (`src/app/(app)/[...introuvable]/page.tsx`) s'affichent dans la coque,
+    en français : en-tête du gabarit Liste (« Page introuvable »), puis une carte avec l'état vide
+    et « Retour au tableau de bord ». Le fil d'Ariane dit alors « Page introuvable »
+    (`data-page-introuvable`, lu par le CSS du fil sur le groupe `coque`).
   - **Public** (`src/app/(public)/layout.tsx`) : sans menu ni barre ; la connexion seule.
 - Templates (une story part toujours de l'un d'eux) :
   - **Liste** (clients, chantiers, devis) → en-tête : titre `h1` à gauche, **action principale à
@@ -107,8 +120,12 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     puis **une carte** qui contient, dans l'ordre : recherche en haut à gauche et compteur
     (« 47 clients ») en haut à droite, le tableau, puis en bas « Clients 1 à 20 sur 47 » à gauche
     et la **pagination à droite**. Vide, sans résultat, chargement, erreur : **dans la carte, à
-    la place du tableau** (bloc `ListeClients`), l'en-tête et la recherche restent. Une vue en
-    plus (frise des chantiers) se place entre les filtres et la carte du tableau.
+    la place du tableau** (bloc `ListeClients`), l'en-tête et la recherche restent ; chargement et
+    erreur viennent du `loading.tsx` et du `error.tsx` de la liste, rangés avec sa page dans un
+    groupe `(liste)` pour ne pas valoir aussi pour la création ou la modification. Après un
+    enregistrement, un message de réussite (`Alert` `succes`) s'affiche sous l'en-tête
+    (emplacement `alerte` de `GabaritListe`), une seule fois. Une vue en plus (frise des
+    chantiers) se place entre les filtres et la carte du tableau.
   - **Détail** (fiche client, fiche chantier) → lien « ← Tous les clients » en haut à gauche ;
     **carte d'identité** : monogramme, titre `h1`, méta (dates, coordonnées) à gauche, **actions
     à droite** (secondaires d'abord, la principale tout à droite) ; une rangée de chiffres clés
@@ -160,7 +177,10 @@ page). La vitrine `app.html` reste dessinée pour le bureau : la référence té
   vide, sans résultat et erreur par les états de `etats-de-bloc.tsx`, **à la place du contenu,
   dans la carte** ; chargement par `Skeleton` immobile qui garde la forme du bloc.
 - Feedback (toast, inline): en ligne seulement (`Alert` `succes`, `info`, `attention`,
-  `destructive`) ; aucun toast installé — en ajouter un est un écart.
+  `destructive`) ; aucun toast installé — en ajouter un est un écart. Une écriture réussie
+  revient à la liste avec « Le client est enregistré. » (témoin d'un cookie de 60 s, effacé par
+  le navigateur une fois le message montré : l'adresse reste `/clients`). Après un refus, la
+  saisie reste dans ses champs, l'e-mail de la connexion compris (jamais le mot de passe).
 
 ## Do / Don't
 - ✅ Composer un écran avec les gabarits, les blocs et `src/components/ui/` ; étendre un

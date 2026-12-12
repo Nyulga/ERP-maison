@@ -31,7 +31,7 @@ const badgeVariants = cva(
         avenir: `${POINT} bg-avenir-fond text-avenir`,
         encours: `${POINT} border-ambre text-ambre-texte`,
         termine: `${POINT} bg-termine-fond text-termine`,
-        modifiee: "gap-1 px-2 text-xs bg-alerte-fond text-alerte",
+        modifiee: "gap-1 px-2 text-petit leading-4 bg-alerte-fond text-alerte",
         sansPrix: "gap-1.25 px-2.25 bg-danger-plein text-sur-sombre",
       },
     },

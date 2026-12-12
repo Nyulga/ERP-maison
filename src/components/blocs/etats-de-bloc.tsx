@@ -73,15 +73,47 @@ export function EtatVide({
 export type ProprietesEtatErreur = {
   titre: string;
   texte: string;
-  /** Adresse qui recharge les données ; sans elle, pas de bouton « Réessayer ». */
+  /** Adresse qui recharge les données ; sans elle ni `reessayer`, pas de « Réessayer ». */
   hrefReessayer?: string;
+  /**
+   * Relance le chargement sur place, sans changer d'adresse : le `retry` que Next.js donne à
+   * un `error.tsx` (une adresse identique ne referait pas le rendu). L'emporte sur `href`.
+   */
+  reessayer?: () => void;
 };
+
+/** Bouton « Réessayer » : un lien vers l'adresse à recharger, ou la relance reçue. */
+function BoutonReessayer({
+  hrefReessayer,
+  reessayer,
+}: Pick<ProprietesEtatErreur, "hrefReessayer" | "reessayer">) {
+  const contenu = (
+    <>
+      <RefreshCw aria-hidden />
+      Réessayer
+    </>
+  );
+  if (reessayer) {
+    return (
+      <Button type="button" variant="destructive" onClick={reessayer}>
+        {contenu}
+      </Button>
+    );
+  }
+  if (!hrefReessayer) return null;
+  return (
+    <Button asChild variant="destructive">
+      <Link href={hrefReessayer}>{contenu}</Link>
+    </Button>
+  );
+}
 
 /** Le chargement a échoué : alerte rouge, rassurante (rien n'est perdu), avec « Réessayer ». */
 export function EtatErreur({
   titre,
   texte,
   hrefReessayer,
+  reessayer,
 }: ProprietesEtatErreur) {
   return (
     <Alert variant="destructive" className="mx-4 mb-4 w-auto">
@@ -89,14 +121,7 @@ export function EtatErreur({
       <AlertTitle>{titre}</AlertTitle>
       <AlertDescription>
         <p>{texte}</p>
-        {hrefReessayer ? (
-          <Button asChild variant="destructive">
-            <Link href={hrefReessayer}>
-              <RefreshCw aria-hidden />
-              Réessayer
-            </Link>
-          </Button>
-        ) : null}
+        <BoutonReessayer hrefReessayer={hrefReessayer} reessayer={reessayer} />
       </AlertDescription>
     </Alert>
   );

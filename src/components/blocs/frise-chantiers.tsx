@@ -112,7 +112,7 @@ function RepereDuJour({
         style={{ left: position }}
       />
       <span
-        className="absolute top-0 z-3 -translate-x-1/2 rounded-full bg-ambre px-2.25 py-0.5 text-xs font-extrabold whitespace-nowrap text-sur-ambre"
+        className="absolute top-0 z-3 -translate-x-1/2 rounded-full bg-ambre px-2.25 py-0.5 text-petit leading-4 font-extrabold whitespace-nowrap text-sur-ambre"
         style={{ left: position }}
       >
         {libelle}

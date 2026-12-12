@@ -9,11 +9,11 @@ import type {
   CouleurAvatar,
   LigneClient,
 } from "@/components/blocs/tableau-clients";
-import { initialesDe } from "@/components/coque/initiales";
+import { initialesDe } from "@/lib/initiales";
 import type { Client, PageDeClients } from "@/modules/clients-chantiers";
 
 /** Adresse de la liste ; la recherche y revient en paramètre `q`. */
-const ADRESSE_LISTE = "/clients";
+export const ADRESSE_LISTE = "/clients";
 
 /** Les couleurs d'avatar du design system (`avatar-*`), dans un ordre fixe. */
 const COULEURS: CouleurAvatar[] = [

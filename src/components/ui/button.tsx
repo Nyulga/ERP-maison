@@ -12,7 +12,7 @@ import { cn } from "@/lib/classes";
 
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent text-sm font-bold whitespace-nowrap no-underline",
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent text-tableau leading-5 font-bold whitespace-nowrap no-underline",
     "[transition:background-color_.18s_var(--sortie),border-color_.18s_var(--sortie),transform_.22s_var(--ressort)] active:scale-96",
     "motion-reduce:transition-none motion-reduce:active:scale-100",
     "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -39,7 +39,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-4.5",
-        xs: "h-7 gap-1 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+        xs: "h-7 gap-1 px-2.5 text-petit leading-4 [&_svg:not([class*='size-'])]:size-3.5",
         sm: "h-9 px-3.5",
         lg: "h-11 px-6",
         icon: "size-10",

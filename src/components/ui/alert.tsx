@@ -7,7 +7,7 @@ import type * as React from "react";
 import { cn } from "@/lib/classes";
 
 const alertVariants = cva(
-  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-xl border text-sm has-[>svg]:grid-cols-[2rem_1fr] has-[>svg]:gap-x-3.5 [&>svg]:row-span-2 [&>svg]:box-border [&>svg]:rounded-md",
+  "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-xl border text-tableau leading-5 has-[>svg]:grid-cols-[2rem_1fr] has-[>svg]:gap-x-3.5 [&>svg]:row-span-2 [&>svg]:box-border [&>svg]:rounded-md",
   {
     variants: {
       variant: {

@@ -58,7 +58,7 @@ function ListeTotaux({ totaux }: { totaux: TotauxDevis }) {
       <Ligne libelle={totaux.libelleTva} montant={totaux.tva} />
       <div className="mt-2 flex items-baseline justify-between rounded-lg bg-surface-2 px-3.5 py-3 font-extrabold">
         <dt>Total TTC</dt>
-        <dd className="text-2xl font-extrabold tracking-[-0.02em] tabular-nums">
+        <dd className="text-total leading-8 font-extrabold tracking-[-0.02em] tabular-nums">
           {totaux.totalTtc}
         </dd>
       </div>

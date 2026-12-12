@@ -2,7 +2,10 @@
 // Fil d'Ariane de la barre du haut (docs/design-system.md, « Layout ») : un libellé français
 // par segment de l'adresse, les niveaux parents en liens, la page courante en gras.
 // Composant client : l'adresse se lit avec `usePathname`, un layout ne se réaffichant pas
-// d'une page à l'autre (guide Next.js, `layout.md`).
+// d'une page à l'autre (guide Next.js, `layout.md`). Sur une page introuvable, l'adresse ne
+// dit pas que la fiche manque : la page le signale par `data-page-introuvable`
+// (`src/app/(app)/not-found.tsx`), et le CSS (`:has`, sur le groupe `coque` de la coque)
+// remplace les niveaux par « Page introuvable » — dès le rendu serveur, sans effet ni clignement.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment } from "react";
@@ -54,7 +57,12 @@ export function FilAriane() {
   const dernier = niveaux.length - 1;
   return (
     <Breadcrumb data-testid="fil-ariane">
-      <BreadcrumbList>
+      <BreadcrumbList className="hidden group-has-[[data-page-introuvable]]/coque:flex">
+        <BreadcrumbItem>
+          <BreadcrumbPage>Page introuvable</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+      <BreadcrumbList className="group-has-[[data-page-introuvable]]/coque:hidden">
         {niveaux.map((niveau, rang) => (
           <Fragment key={niveau.href}>
             {rang > 0 ? <BreadcrumbSeparator /> : null}

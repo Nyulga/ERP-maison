@@ -117,6 +117,7 @@
   --text-corps: 14.5px;
   --text-fort: 15px;
   --text-intertitre: 16.5px;
+  --text-pastille: 18px;
   --text-chiffre: 22px;
   --text-total: 24px;
   --text-verre: 25px;
@@ -137,11 +138,12 @@
     @apply border-border outline-ring/50;
   }
 
-  /* Corps de page de la vitrine validée (docs/design/app.html) : texte à 14,5 px, mots un peu
-     espacés (l'espace de Plus Jakarta Sans est étroite), fond à motif de points discret. */
+  /* Corps de page de la vitrine validée (docs/design/app.html) : texte courant à la taille
+     `corps` de l'échelle, mots un peu espacés (l'espace de Plus Jakarta Sans est étroite),
+     fond à motif de points discret. */
   body {
     @apply bg-background font-sans text-foreground antialiased;
-    font-size: 14.5px;
+    font-size: var(--text-corps);
     line-height: 1.5;
     word-spacing: 0.06em;
     background-image: radial-gradient(var(--point) 1px, transparent 1.4px);

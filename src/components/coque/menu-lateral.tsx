@@ -7,8 +7,8 @@ import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { initialesDe } from "@/lib/initiales";
 import { CLASSES_DU_MENU } from "./classes-du-menu";
-import { initialesDe } from "./initiales";
 import { NavigationPrincipale } from "./navigation-principale";
 
 /** Le membre connecté, tel qu'il s'affiche : son nom et le libellé de son rôle. */

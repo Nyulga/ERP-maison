@@ -18,6 +18,7 @@ const TAILLES_DE_TEXTE = [
   "corps",
   "fort",
   "intertitre",
+  "pastille",
   "chiffre",
   "total",
   "verre",

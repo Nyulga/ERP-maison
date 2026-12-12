@@ -25,14 +25,14 @@ const FOND_NUIT =
   "[background:radial-gradient(color-mix(in_srgb,var(--sur-sombre)_8%,transparent)_1px,transparent_1.4px)_0_0/16px_16px,linear-gradient(140deg,var(--bandeau-1),var(--bandeau-2))]";
 const SQUELETTE_NUIT = "bg-sur-sombre/14";
 const PLAQUE_VERRE =
-  "mt-auto rounded-lg border border-sur-sombre/20 bg-sur-sombre/8 px-3.5 py-2.5 text-sm text-sur-sombre-2 backdrop-blur-md";
+  "mt-auto rounded-lg border border-sur-sombre/20 bg-sur-sombre/8 px-3.5 py-2.5 text-tableau leading-5 text-sur-sombre-2 backdrop-blur-md";
 
 /** Graduation sous la jauge. */
 function Echelle() {
   return (
     <div
       aria-hidden
-      className="mt-1.5 mb-4.5 flex justify-between text-xs font-semibold text-sur-sombre-2"
+      className="mt-1.5 mb-4.5 flex justify-between text-petit leading-4 font-semibold text-sur-sombre-2"
     >
       <span>0 %</span>
       <span>50 %</span>
@@ -50,7 +50,7 @@ function Contenu({ marge }: { marge: MargeDevis | null }) {
         {marge ? (
           <span
             className={cn(
-              "rounded-full px-3 py-1 text-lg tracking-[-0.01em]",
+              "rounded-full px-3 py-1 text-pastille leading-7 tracking-[-0.01em]",
               marge.negative
                 ? "bg-danger-plein text-sur-sombre"
                 : "bg-ambre text-sur-ambre",

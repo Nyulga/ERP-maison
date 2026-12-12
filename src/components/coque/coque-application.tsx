@@ -3,7 +3,8 @@
 // d'Ariane à gauche, bascule du thème à droite) et le contenu centré, 1104 px au plus,
 // marges de 36 px, blocs espacés de 20 px. Sous 1024 px, le menu passe dans un tiroir ouvert
 // par le bouton « Menu » de la barre du haut, et les marges se resserrent (16 px sur téléphone). La barre du haut ne porte jamais l'action
-// principale d'une page : celle-ci reste dans l'en-tête du gabarit.
+// principale d'une page : celle-ci reste dans l'en-tête du gabarit. Le groupe `coque` permet
+// au fil d'Ariane de lire ce que la page signale (page introuvable, `fil-ariane.tsx`).
 import type { ReactNode } from "react";
 import { BasculeTheme } from "@/components/theme/bascule-theme";
 import { FilAriane } from "./fil-ariane";
@@ -26,7 +27,7 @@ export function CoqueApplication({
 }: ProprietesCoqueApplication) {
   const contenuDuMenu = <ContenuDuMenu {...menu} />;
   return (
-    <div className="flex min-h-screen">
+    <div className="group/coque flex min-h-screen">
       <MenuLateral>{contenuDuMenu}</MenuLateral>
       <div className="min-w-0 flex-1 px-4 pb-10 sm:px-6 lg:px-9 lg:pb-14">
         <header className="flex h-16 items-center justify-between gap-3 lg:h-17 lg:gap-4">

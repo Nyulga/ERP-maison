@@ -1,5 +1,6 @@
-// Initiales affichées par la coque : le monogramme de l'entreprise et l'avatar du membre
-// connecté. Calculées à l'affichage à partir du nom, rien n'est stocké.
+// Initiales d'un nom, pour un monogramme ou un avatar : l'entreprise et le membre connecté
+// dans la coque, chaque client dans la liste des clients. Calculées à l'affichage à partir du
+// nom, rien n'est stocké. Dans `src/lib/` parce que la coque et les écrans s'en servent.
 
 /** Nombre de lettres d'un monogramme (« DE » pour « Delorme Électricité »). */
 const LETTRES_DU_MONOGRAMME = 2;

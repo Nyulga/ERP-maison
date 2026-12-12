@@ -51,7 +51,7 @@ function CarteIdentite(proprietes: ProprietesGabaritDetail) {
       <div className="w-full min-w-0 flex-1">
         <TitreDePage>{proprietes.titre}</TitreDePage>
         {proprietes.meta ? (
-          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-texte-2">
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-tableau leading-5 text-texte-2">
             {proprietes.meta}
           </div>
         ) : null}
