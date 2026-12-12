@@ -87,4 +87,6 @@ serait trait à générer un devis… même si on passe par Pennylane en API, il
 informations-là ».
 
 ## Stories
-None
+- s19-fiche-client-typee
+- s20-annuaire-entreprises
+- s21-devis-identite-legale
