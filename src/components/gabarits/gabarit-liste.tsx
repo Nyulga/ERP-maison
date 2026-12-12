@@ -33,11 +33,13 @@ export function GabaritListe({
 }: ProprietesGabaritListe) {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-end justify-between gap-5 pt-1">
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
         <TitreDePage>{titre}</TitreDePage>
         {action ? <div className="flex flex-wrap gap-2.5">{action}</div> : null}
       </div>
-      {filtres ? <div className="self-start">{filtres}</div> : null}
+      {filtres ? (
+        <div className="max-w-full self-start overflow-x-auto">{filtres}</div>
+      ) : null}
       {vue}
       {carte}
     </div>
@@ -69,7 +71,7 @@ function PiedDeListe({
 }: Pick<ProprietesCarteListe, "piedGauche" | "pagination">) {
   if (!piedGauche && !pagination) return null;
   return (
-    <div className="flex items-center justify-between gap-4 border-t px-4 py-3.5 text-detail text-texte-2">
+    <div className="flex flex-col items-start gap-3 border-t px-4 py-3.5 text-detail text-texte-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div>{piedGauche}</div>
       {pagination}
     </div>
@@ -83,7 +85,7 @@ export function CarteListe(proprietes: ProprietesCarteListe) {
       className="overflow-hidden"
       aria-busy={proprietes.occupee || undefined}
     >
-      <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3.5 sm:gap-4">
         {proprietes.recherche}
         {proprietes.compteur}
       </div>

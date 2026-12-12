@@ -60,7 +60,8 @@ Composants de base (shadcn/ui `new-york`, copiés et habillés dans `src/compone
 | Avatar | installé, habillé | initiales ; `couleur` parmi les `avatar-*` |
 | ToggleGroup, Toggle | installés, habillés | filtres en pastille |
 | Progress, Breadcrumb, Separator | installés, habillés | jauges, fil d'Ariane, séparateurs |
-| FournisseurTheme, BasculeTheme | `src/components/theme/` | next-themes ; bouton « Mode sombre » / « Mode clair » |
+| Sheet | installé, habillé | tiroir (Dialog de radix-ui) : le menu sur téléphone ; voile bleu nuit, « Fermer » ; glissement unique |
+| FournisseurTheme, BasculeTheme | `src/components/theme/` | next-themes ; bouton « Mode sombre » / « Mode clair » (les deux libellés rendus, le CSS montre le bon) |
 
 Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà prêtes à afficher
 (montants formatés, booléens de décision), ne calcule rien, et prend une prop `etat`.
@@ -90,6 +91,10 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     sombre / Mode clair » à droite. Elle ne porte jamais l'action principale de la page.
   - **Zone principale** : contenu centré, largeur max 1104 px, marges de 36 px ; blocs espacés de
     20 px.
+  - **Sous 1024 px** (tablette, téléphone) : le menu latéral disparaît ; un bouton « Menu »
+    (icône, `data-testid="menu-ouvrir"`) à gauche de la barre du haut l'ouvre en **tiroir**
+    depuis la gauche (`Sheet`), même contenu, même bleu nuit ; il se ferme à Échap, au voile ou
+    en changeant de page. Marges de 24 px, puis 16 px sur téléphone ; barre du haut de 64 px.
   - **Public** (`src/app/(public)/layout.tsx`) : sans menu ni barre ; la connexion seule.
 - Templates (une story part toujours de l'un d'eux) :
   - **Liste** (clients, chantiers, devis) → en-tête : titre `h1` à gauche, **action principale à
@@ -130,8 +135,12 @@ A story's screen starts from one of these; a screen that fits none is a design s
 Clair et sombre, tous deux complets. Bureau d'abord (navigateur d'ordinateur, voir `PRODUCT.md`),
 **et téléphone** : on se connecte et on consulte depuis un mobile (décision du PO, 2026-12-12 ;
 l'application mobile installée reste hors périmètre, `docs/prd.md`). Chaque écran se vérifie
-à 1440 px et à 390 px de large. L'adaptation de la coque et des gabarits au téléphone est à
-faire : tant qu'elle manque, le menu latéral ne se replie pas.
+à 1440 px et à 390 px de large. Sur téléphone : menu en tiroir, en-têtes empilés (titre puis
+action, titre à 24 px), formulaires sur une colonne, chiffres clés les uns sous les autres,
+pagination sous son texte, tableaux d'au moins 576 px qui défilent de côté dans leur carte.
+Rendu vérifié le 2026-12-12 (Chromium, 390 et 1440 px, clair et sombre, aucun débordement de
+page). La vitrine `app.html` reste dessinée pour le bureau : la référence téléphone est le code
+(coque et gabarits).
 
 ## UI patterns
 - Forms: gabarit Formulaire ; chaque champ par `ChampFormulaire` (label relié, `*` des

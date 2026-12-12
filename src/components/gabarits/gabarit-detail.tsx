@@ -46,9 +46,9 @@ function CarteIdentite(proprietes: ProprietesGabaritDetail) {
   const aDesActions =
     proprietes.actionsSecondaires || proprietes.actionPrincipale;
   return (
-    <Card className="flex-row items-center gap-5.5 p-6">
+    <Card className="flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:gap-5.5 sm:p-6">
       {proprietes.monogramme}
-      <div className="min-w-0 flex-1">
+      <div className="w-full min-w-0 flex-1">
         <TitreDePage>{proprietes.titre}</TitreDePage>
         {proprietes.meta ? (
           <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-texte-2">
@@ -73,7 +73,9 @@ export function GabaritDetail(proprietes: ProprietesGabaritDetail) {
       <LienRetour {...proprietes.retour} />
       <CarteIdentite {...proprietes} />
       {proprietes.chiffres ? (
-        <div className="grid grid-cols-3 gap-4">{proprietes.chiffres}</div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {proprietes.chiffres}
+        </div>
       ) : null}
       {proprietes.sections}
     </div>
@@ -100,7 +102,7 @@ export function SectionDetail({
 }: ProprietesSectionDetail) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
-      <div className="mt-1 flex items-center justify-between gap-3">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
         <h2 id={id} className="text-intertitre font-bold tracking-[-0.01em]">
           {titre}
         </h2>

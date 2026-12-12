@@ -58,7 +58,7 @@ function Outils({
   aDroite?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3.5 sm:gap-4">
       <RechercheListe
         id={`${proprietes.prefixe ?? "clients"}-recherche`}
         action={proprietes.actionRecherche}
@@ -157,7 +157,7 @@ function Chargement(proprietes: Commun) {
       <TableauClientsEsquisse />
       <div
         aria-hidden
-        className="flex items-center justify-between border-t px-4 py-3.5"
+        className="flex flex-col items-start gap-3 border-t px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
       >
         <Skeleton className="w-35" />
         <Skeleton className="h-9 w-45" />

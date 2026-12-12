@@ -6,7 +6,10 @@
 import type * as React from "react";
 import { cn } from "@/lib/classes";
 
-/** Tableau et son conteneur défilant ; il va d'un bord à l'autre de sa carte. */
+/**
+ * Tableau et son conteneur défilant ; il va d'un bord à l'autre de sa carte. Il garde au
+ * moins 576 px de large : sur téléphone il défile de côté au lieu de couper les noms mot à mot.
+ */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
@@ -15,7 +18,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full text-sm tabular-nums", className)}
+        className={cn("w-full min-w-xl text-sm tabular-nums", className)}
         {...props}
       />
     </div>

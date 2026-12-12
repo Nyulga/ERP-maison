@@ -62,10 +62,10 @@ export function GabaritFormulaire(proprietes: ProprietesGabaritFormulaire) {
           className="flex flex-col gap-4"
         >
           {proprietes.alerte}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3.5 sm:grid-cols-2">
             {proprietes.champs}
           </div>
-          <div className="flex gap-2.5">
+          <div className="flex flex-wrap gap-2.5">
             {proprietes.actionPrincipale}
             {proprietes.annuler}
           </div>

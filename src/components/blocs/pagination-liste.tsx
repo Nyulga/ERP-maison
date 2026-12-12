@@ -28,7 +28,7 @@ export type ProprietesPaginationListe = {
 export function PaginationListe(proprietes: ProprietesPaginationListe) {
   const { resume, libelle, pages, hrefPrecedente, hrefSuivante } = proprietes;
   return (
-    <div className="flex items-center justify-between gap-4 border-t px-4 py-3.5 text-detail text-texte-2">
+    <div className="flex flex-col items-start gap-3 border-t px-4 py-3.5 text-detail text-texte-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <p>{resume}</p>
       <Pagination aria-label={libelle}>
         <PaginationContent>

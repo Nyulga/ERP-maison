@@ -3,7 +3,7 @@
 // aujourd'hui la connexion seule.
 export default function LayoutPublic({ children }: LayoutProps<"/">) {
   return (
-    <div className="grid min-h-screen place-items-center px-6 py-10">
+    <div className="grid min-h-screen place-items-center px-4 py-10 sm:px-6">
       {children}
     </div>
   );

@@ -1,11 +1,13 @@
 // Menu latéral de la coque (docs/design-system.md, « Layout » ; vitrine docs/design/app.html) :
-// plein bleu nuit, fixe à gauche sur 264 px. En haut l'entreprise connectée et son
-// monogramme, au milieu les écrans, en bas le membre connecté et « Se déconnecter ».
-// Composant serveur : il ne reçoit que des textes à afficher, jamais d'identifiant de
-// session, de jeton ni d'`entrepriseId` (règle `secrets-et-donnees-sensibles`).
+// plein bleu nuit, fixe à gauche sur 264 px au bureau, dans un tiroir sur téléphone. En haut
+// l'entreprise connectée et son monogramme, au milieu les écrans, en bas le membre connecté
+// et « Se déconnecter ». Composant serveur : il ne reçoit que des textes à afficher, jamais
+// d'identifiant de session, de jeton ni d'`entrepriseId` (règle `secrets-et-donnees-sensibles`).
 import { LogOut } from "lucide-react";
+import type { ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CLASSES_DU_MENU } from "./classes-du-menu";
 import { initialesDe } from "./initiales";
 import { NavigationPrincipale } from "./navigation-principale";
 
@@ -77,19 +79,31 @@ function MenuUtilisateur({
   );
 }
 
-/** Le menu de l'application, à gauche de chaque écran connecté. */
-export function MenuLateral(proprietes: ProprietesMenuLateral) {
+/** Ce que contient le menu : l'entreprise, les écrans, puis le membre connecté. */
+export function ContenuDuMenu(proprietes: ProprietesMenuLateral) {
   return (
-    <aside
-      aria-label="Menu de l'application"
-      className="sticky top-0 flex h-screen w-66 shrink-0 flex-col gap-5.5 bg-sidebar px-4 pt-5.5 pb-4.5 text-sidebar-foreground"
-    >
+    <>
       <EnteteEntreprise nom={proprietes.entreprise} />
       <NavigationPrincipale />
       <MenuUtilisateur
         membre={proprietes.membre}
         actionDeconnexion={proprietes.actionDeconnexion}
       />
+    </>
+  );
+}
+
+/**
+ * Le menu de l'application, fixe à gauche de chaque écran connecté, à partir de 1024 px de
+ * large ; en dessous, il est dans le tiroir (`MenuTiroir`).
+ */
+export function MenuLateral({ children }: { children: ReactNode }) {
+  return (
+    <aside
+      aria-label="Menu de l'application"
+      className={`sticky top-0 hidden h-screen w-66 shrink-0 lg:flex ${CLASSES_DU_MENU}`}
+    >
+      {children}
     </aside>
   );
 }
