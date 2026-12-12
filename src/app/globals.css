@@ -1,12 +1,134 @@
-/* Styles globaux minimaux. Les jetons et les styles du produit sont posés par
-   /ztp-design-system (docs/design-system.md). */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Styles globaux : Tailwind CSS v4 branché sur les jetons de jetons.css (design system,
+   docs/design-system.md, ADR 024). Chaque utilitaire lit un jeton : aucune valeur en dur ici. */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Le thème sombre est la classe `dark` que next-themes pose sur <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/* `inline` : les utilitaires gardent la référence au jeton, donc suivent le thème actif. */
+@theme inline {
+  --font-sans: var(--police);
+
+  /* Noms shadcn/ui */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Jetons du projet sans équivalent shadcn : surfaces, marque, ambre, bandeau, signaux */
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-texte-2: var(--texte-2);
+  --color-marque: var(--marque);
+  --color-marque-vif: var(--marque-vif);
+  --color-marque-teinte: var(--marque-teinte);
+  --color-marque-texte: var(--marque-texte);
+  --color-bandeau-1: var(--bandeau-1);
+  --color-bandeau-2: var(--bandeau-2);
+  --color-sur-sombre: var(--sur-sombre);
+  --color-sur-sombre-2: var(--sur-sombre-2);
+  --color-ambre: var(--ambre);
+  --color-ambre-fonce: var(--ambre-fonce);
+  --color-sur-ambre: var(--sur-ambre);
+  --color-danger: var(--danger);
+  --color-danger-fond: var(--danger-fond);
+  --color-danger-trait: var(--danger-trait);
+  --color-danger-texte: var(--danger-texte);
+  --color-danger-plein: var(--danger-plein);
+  --color-alerte: var(--alerte);
+  --color-alerte-fond: var(--alerte-fond);
+  --color-alerte-trait: var(--alerte-trait);
+  --color-info: var(--info);
+  --color-info-fond: var(--info-fond);
+  --color-info-trait: var(--info-trait);
+  --color-succes: var(--succes);
+  --color-succes-fond: var(--succes-fond);
+  --color-succes-trait: var(--succes-trait);
+
+  /* Badges des devis et des chantiers */
+  --color-brouillon: var(--b-brouillon);
+  --color-brouillon-fond: var(--b-brouillon-fond);
+  --color-envoye: var(--b-envoye);
+  --color-envoye-fond: var(--b-envoye-fond);
+  --color-accepte: var(--b-accepte);
+  --color-accepte-fond: var(--b-accepte-fond);
+  --color-refuse: var(--b-refuse);
+  --color-refuse-fond: var(--b-refuse-fond);
+  --color-paye: var(--b-paye);
+  --color-paye-fond: var(--b-paye-fond);
+  --color-avenir: var(--b-avenir);
+  --color-avenir-fond: var(--b-avenir-fond);
+  --color-termine: var(--b-termine);
+  --color-termine-fond: var(--b-termine-fond);
+
+  /* Avatars d'initiales des clients */
+  --color-avatar-sarcelle: var(--avatar-sarcelle);
+  --color-avatar-violet: var(--avatar-violet);
+  --color-avatar-rose: var(--avatar-rose);
+  --color-avatar-bleu: var(--avatar-bleu);
+  --color-avatar-orange: var(--avatar-orange);
+  --color-avatar-ardoise: var(--avatar-ardoise);
+
+  /* Rayons : échelle shadcn dérivée de --radius (14 px) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  /* Profondeur et mouvement */
+  --shadow-carte: var(--ombre-1);
+  --shadow-flottant: var(--ombre-2);
+  --ease-sortie: var(--sortie);
+  --ease-ressort: var(--ressort);
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Corps de page de la vitrine validée (docs/design/app.html) : texte à 14,5 px, mots un peu
+     espacés (l'espace de Plus Jakarta Sans est étroite), fond à motif de points discret. */
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-size: 14.5px;
+    line-height: 1.5;
+    word-spacing: 0.06em;
+    background-image: radial-gradient(var(--point) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    caret-color: var(--marque-vif);
+  }
+
+  ::selection {
+    @apply bg-ambre text-sur-ambre;
+  }
 }

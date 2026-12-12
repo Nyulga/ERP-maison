@@ -1,0 +1,106 @@
+// Gabarit « Liste » (clients, chantiers, devis), tel que validé par le PO dans
+// docs/design-system.md, « Layout and page templates » (leçon DS-04). Des emplacements
+// nommés, aucun contenu métier : le gabarit impose la place de chaque élément, la page les
+// remplit. En-tête (titre à gauche, action principale à droite), filtres en pastille dessous,
+// une vue en plus éventuelle (la frise des chantiers), puis la carte de la liste.
+import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
+import { TitreDePage } from "./titre-de-page";
+
+export type ProprietesGabaritListe = {
+  /** Titre de l'écran, posé en `h1` à gauche (« Clients »). */
+  titre: string;
+  /** Action principale, en haut à droite (« Nouveau client »). Jamais dans la barre du haut. */
+  action?: ReactNode;
+  /** Filtres en pastille, sous l'en-tête, à gauche (« Tous (6) · À venir (2) »…). */
+  filtres?: ReactNode;
+  /** Vue en plus, entre les filtres et la carte de la liste (frise des chantiers). */
+  vue?: ReactNode;
+  /**
+   * La carte de la liste : `CarteListe` remplie par la page, ou un bloc qui est déjà cette
+   * carte (`ListeClients`, qui gère lui-même ses états vide, sans résultat, chargement, erreur).
+   */
+  carte: ReactNode;
+};
+
+/** Écran de liste : en-tête, filtres, vue en plus, puis la carte de la liste. */
+export function GabaritListe({
+  titre,
+  action,
+  filtres,
+  vue,
+  carte,
+}: ProprietesGabaritListe) {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-end justify-between gap-5 pt-1">
+        <TitreDePage>{titre}</TitreDePage>
+        {action ? <div className="flex flex-wrap gap-2.5">{action}</div> : null}
+      </div>
+      {filtres ? <div className="self-start">{filtres}</div> : null}
+      {vue}
+      {carte}
+    </div>
+  );
+}
+
+export type ProprietesCarteListe = {
+  /** Recherche, en haut à gauche de la carte. */
+  recherche: ReactNode;
+  /** Compteur, en haut à droite (« 6 chantiers »). */
+  compteur?: ReactNode;
+  /**
+   * Le tableau ; ou, à sa place, l'état de la liste (vide, sans résultat, chargement,
+   * erreur) : la recherche et le compteur restent au-dessus.
+   */
+  contenu: ReactNode;
+  /** Texte du pied, à gauche (« Chantiers 1 à 6 sur 6 »). Absent avec un état. */
+  piedGauche?: ReactNode;
+  /** Pagination, en bas à droite. Absente avec un état. */
+  pagination?: ReactNode;
+  /** Vrai pendant le chargement : la carte est annoncée occupée. */
+  occupee?: boolean;
+};
+
+/** Pied de la carte : le texte de pagination à gauche, les pages à droite. */
+function PiedDeListe({
+  piedGauche,
+  pagination,
+}: Pick<ProprietesCarteListe, "piedGauche" | "pagination">) {
+  if (!piedGauche && !pagination) return null;
+  return (
+    <div className="flex items-center justify-between gap-4 border-t px-4 py-3.5 text-[13.5px] text-texte-2">
+      <div>{piedGauche}</div>
+      {pagination}
+    </div>
+  );
+}
+
+/** Carte d'une liste : recherche et compteur, le tableau ou son état, puis la pagination. */
+export function CarteListe(proprietes: ProprietesCarteListe) {
+  return (
+    <Card
+      className="overflow-hidden"
+      aria-busy={proprietes.occupee || undefined}
+    >
+      <div className="flex items-center justify-between gap-4 px-4 pt-4 pb-3.5">
+        {proprietes.recherche}
+        {proprietes.compteur}
+      </div>
+      {proprietes.contenu}
+      <PiedDeListe
+        piedGauche={proprietes.piedGauche}
+        pagination={proprietes.pagination}
+      />
+    </Card>
+  );
+}
+
+/** Compteur de la carte, en pastille grise (« 47 clients »). */
+export function CompteurListe({ children }: { children: ReactNode }) {
+  return (
+    <span className="rounded-full bg-surface-3 px-2.75 py-1 text-[13px] font-semibold whitespace-nowrap text-texte-2">
+      {children}
+    </span>
+  );
+}

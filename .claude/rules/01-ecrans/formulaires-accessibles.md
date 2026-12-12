@@ -12,4 +12,4 @@ paths:
   (`required`).
 - Le détail visuel (composants, styles) viendra du design system (DS-05).
 
-Anchor: src/app/clients/formulaire-client.tsx
+Anchor: src/app/(app)/clients/formulaire-client.tsx

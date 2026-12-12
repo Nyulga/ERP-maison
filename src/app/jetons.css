@@ -1,0 +1,201 @@
+/* Jetons du design system (docs/design-system.md) : direction C « Couleur franche »,
+   palette bleu électrique et ambre. Valeurs reprises telles quelles de la vitrine validée
+   (docs/design/app.html, docs/design/design-system.html) : ne jamais les retoucher à l'œil.
+   Le thème sombre est la classe `dark` que next-themes pose sur <html>. */
+
+:root {
+  --police: var(--font-plus-jakarta), system-ui, sans-serif;
+
+  /* Surfaces et texte */
+  --fond: #f2f5fa;
+  --point: #d3dbe8;
+  --surface: #ffffff;
+  --surface-2: #f1f4f9;
+  --surface-3: #e3e9f2;
+  --trait: #dbe2ed;
+  --texte: #0d1830;
+  --texte-2: #4c5a72;
+
+  /* Marque : le bleu électrique */
+  --marque: #1d4ed8;
+  --marque-fonce: #1e3a8a;
+  --marque-vif: #2563eb;
+  --marque-teinte: #e0e9fd;
+  --marque-texte: #1d4ed8;
+
+  /* Menu et bandeau, surfaces bleu nuit */
+  --bandeau-1: #172554;
+  --bandeau-2: #1e3a8a;
+  --menu: #172554;
+  --menu-survol: rgb(255 255 255 / 0.09);
+  --menu-trait: rgb(255 255 255 / 0.12);
+  --sur-sombre: #ffffff;
+  --sur-sombre-2: #d4e2ff;
+
+  /* Accent : l'ambre (« --lime » dans les maquettes) */
+  --ambre: #fbbf24;
+  --ambre-fonce: #f59e0b;
+  --sur-ambre: #2b1a02;
+
+  /* Action principale et focus */
+  --primaire: #1d4ed8;
+  --primaire-survol: #1e3a8a;
+  --sur-primaire: #ffffff;
+  --focus: #1d4ed8;
+
+  /* Graphiques et frise */
+  --barre: #cddcfb;
+  --barre-active: #1d4ed8;
+  --ligne-jour: #1d4ed8;
+
+  /* États des devis et des chantiers (badges) */
+  --b-brouillon-fond: #e3e9f2;
+  --b-brouillon: #4c5a72;
+  --b-envoye-fond: #e2ecff;
+  --b-envoye: #1b4db0;
+  --b-accepte-fond: #d9f4e7;
+  --b-accepte: #0a6741;
+  --b-refuse-fond: #fde4e1;
+  --b-refuse: #b0221a;
+  --b-paye-fond: #fbbf24;
+  --b-paye: #2b1a02;
+  --b-avenir-fond: #e0e9fd;
+  --b-avenir: #1e40af;
+  --b-termine-fond: #e3e9f2;
+  --b-termine: #4c5a72;
+
+  /* Signaux : danger, alerte, information, succès */
+  --danger: #b3261e;
+  --danger-fond: #fdeceb;
+  --danger-trait: #f3b8b2;
+  --danger-texte: #7d1c15;
+  --danger-plein: #b3261e;
+  --alerte: #8a4a00;
+  --alerte-fond: #fff0d4;
+  --alerte-trait: #f2c27a;
+  --info: #1b4db0;
+  --info-fond: #e2ecff;
+  --info-trait: color-mix(in srgb, var(--info) 35%, transparent);
+  --succes: var(--b-accepte);
+  --succes-fond: var(--b-accepte-fond);
+  --succes-trait: color-mix(in srgb, var(--b-accepte) 35%, transparent);
+
+  /* Profondeur et mouvement */
+  --ombre-1:
+    0 1px 2px rgb(14 31 34 / 0.05), 0 6px 18px -10px rgb(14 31 34 / 0.12);
+  --ombre-2:
+    0 2px 4px rgb(14 31 34 / 0.05), 0 18px 34px -16px rgb(14 31 34 / 0.2);
+  --ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Avatars d'initiales des clients : mêmes couleurs dans les deux thèmes, texte blanc */
+  --avatar-sarcelle: #0b5d57;
+  --avatar-violet: #6d28d9;
+  --avatar-rose: #be185d;
+  --avatar-bleu: #1d4ed8;
+  --avatar-orange: #c2410c;
+  --avatar-ardoise: #475569;
+
+  /* Noms attendus par shadcn/ui : chacun pointe vers un jeton ci-dessus, donc suit le thème. */
+  --background: var(--fond);
+  --foreground: var(--texte);
+  --card: var(--surface);
+  --card-foreground: var(--texte);
+  --popover: var(--surface);
+  --popover-foreground: var(--texte);
+  --primary: var(--primaire);
+  --primary-foreground: var(--sur-primaire);
+  --secondary: var(--marque-teinte);
+  --secondary-foreground: var(--marque-texte);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--texte-2);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--texte);
+  --destructive: var(--danger);
+  --border: var(--trait);
+  --input: var(--trait);
+  --ring: var(--focus);
+  --chart-1: var(--barre-active);
+  --chart-2: var(--barre);
+  --chart-3: var(--marque-vif);
+  --chart-4: var(--ambre);
+  --chart-5: var(--b-accepte);
+  --sidebar: var(--menu);
+  --sidebar-foreground: var(--sur-sombre);
+  --sidebar-primary: var(--ambre);
+  --sidebar-primary-foreground: var(--sur-ambre);
+  --sidebar-accent: var(--menu-survol);
+  --sidebar-accent-foreground: var(--sur-sombre);
+  --sidebar-border: var(--menu-trait);
+  --sidebar-ring: var(--ambre);
+  /* Rayon de base : cartes ≈ ×1,4 (20 px), bandeau ≈ ×1,8 (25 px) ; boutons et champs en pastille. */
+  --radius: 14px;
+
+  color-scheme: light;
+}
+
+.dark {
+  --fond: #0a0f1c;
+  --point: #1a2236;
+  --surface: #111829;
+  --surface-2: #161e31;
+  --surface-3: #1f2840;
+  --trait: #27324b;
+  --texte: #e8edf7;
+  --texte-2: #9fabc2;
+
+  --marque: #1d4ed8;
+  --marque-fonce: #1e3a8a;
+  --marque-vif: #60a5fa;
+  --marque-teinte: #15244a;
+  --marque-texte: #9cc0ff;
+
+  --bandeau-1: #0f1d44;
+  --bandeau-2: #172a5e;
+  --menu: #0b1530;
+  --menu-survol: rgb(255 255 255 / 0.07);
+  --sur-sombre-2: #c9dbff;
+
+  --ambre: #fbbf24;
+  --ambre-fonce: #fcd34d;
+  --sur-ambre: #2b1a02;
+
+  --primaire: #fbbf24;
+  --primaire-survol: #fcd34d;
+  --sur-primaire: #2b1a02;
+  --focus: #fbbf24;
+
+  --barre: #233866;
+  --barre-active: #fbbf24;
+  --ligne-jour: #fbbf24;
+
+  --b-brouillon-fond: #1f2840;
+  --b-brouillon: #9fabc2;
+  --b-envoye-fond: rgb(96 146 255 / 0.17);
+  --b-envoye: #a9c5ff;
+  --b-accepte-fond: rgb(52 211 153 / 0.15);
+  --b-accepte: #79e7bd;
+  --b-refuse-fond: rgb(248 113 113 / 0.16);
+  --b-refuse: #fdaaa4;
+  --b-paye-fond: #fbbf24;
+  --b-paye: #2b1a02;
+  --b-avenir-fond: rgb(96 165 250 / 0.18);
+  --b-avenir: #a9cbff;
+  --b-termine-fond: #1f2840;
+  --b-termine: #9fabc2;
+
+  --danger: #fd8f86;
+  --danger-fond: rgb(248 113 113 / 0.1);
+  --danger-trait: rgb(248 113 113 / 0.38);
+  --danger-texte: #fecdc8;
+  --alerte: #fcc77a;
+  --alerte-fond: rgb(251 191 36 / 0.12);
+  --alerte-trait: rgb(251 191 36 / 0.4);
+  --info: #a9c5ff;
+  --info-fond: rgb(96 146 255 / 0.15);
+
+  --ombre-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -12px rgb(0 0 0 / 0.5);
+  --ombre-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 36px -16px rgb(0 0 0 / 0.7);
+
+  color-scheme: dark;
+}

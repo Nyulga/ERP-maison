@@ -3,14 +3,14 @@
 // Sans style jusqu'au cours DS-06.
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { serviceEquipe } from "@/assemblage/equipe";
-import { exigerSession } from "@/assemblage/session";
-import { seDeconnecter } from "./actions-session";
+import { seDeconnecter } from "@/app/actions-session";
 import {
   formaterCentimes,
   formaterPointsDeBase,
   libelleDuRole,
-} from "./affichage";
+} from "@/app/affichage";
+import { serviceEquipe } from "@/assemblage/equipe";
+import { exigerSession } from "@/assemblage/session";
 
 export default async function Accueil() {
   const contexte = await exigerSession();
@@ -19,7 +19,7 @@ export default async function Accueil() {
   const { membre, entreprise, reglages } = accueil;
 
   return (
-    <main>
+    <div>
       <h1>{entreprise.nom}</h1>
       <p>
         <span data-testid="membre-nom">{membre.nom}</span>
@@ -47,6 +47,6 @@ export default async function Accueil() {
           Se déconnecter
         </button>
       </form>
-    </main>
+    </div>
   );
 }

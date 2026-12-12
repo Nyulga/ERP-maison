@@ -1,0 +1,76 @@
+// Gabarit « Formulaire » (nouveau ou modifier un client, un chantier), tel que validé par le
+// PO dans docs/design-system.md, « Layout and page templates » (leçon DS-04). Des
+// emplacements nommés, aucun contenu métier : une carte, le titre à gauche et
+// « * obligatoire » à droite, l'erreur générale en alerte au-dessus des champs, les champs
+// sur deux colonnes, puis les actions en bas à gauche — la principale d'abord, « Annuler »
+// ensuite.
+import type { ReactNode } from "react";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+} from "@/components/ui/card";
+
+export type ProprietesGabaritFormulaire = {
+  /** Titre de l'écran, en `h1` dans l'en-tête de la carte (« Nouveau client »). */
+  titre: string;
+  /** Action du formulaire : l'action serveur (ou celle de `useActionState`). */
+  action: (formulaire: FormData) => void | Promise<void>;
+  /** Erreur générale, en alerte au-dessus des champs ; l'erreur d'un champ reste sous lui. */
+  alerte?: ReactNode;
+  /**
+   * Les champs, posés sur deux colonnes ; un champ long prend toute la largeur
+   * (`col-span-full`, propriété `large` de `ChampFormulaire`).
+   */
+  champs: ReactNode;
+  /** Action principale, en bas à gauche (« Enregistrer le client »). */
+  actionPrincipale: ReactNode;
+  /** « Annuler », juste après l'action principale. */
+  annuler: ReactNode;
+  /** Envoi en cours : le formulaire est annoncé occupé. */
+  enCours?: boolean;
+};
+
+/** Mention des champs obligatoires, à droite du titre. */
+function MentionObligatoire() {
+  return (
+    <CardAction className="text-[13px] text-texte-2">
+      <span aria-hidden className="font-extrabold text-danger">
+        *
+      </span>{" "}
+      obligatoire
+    </CardAction>
+  );
+}
+
+/** Écran de formulaire : une carte, ses champs sur deux colonnes et ses actions. */
+export function GabaritFormulaire(proprietes: ProprietesGabaritFormulaire) {
+  return (
+    <Card>
+      <CardHeader>
+        <h1 className="text-[16.5px] leading-snug font-bold tracking-[-0.01em]">
+          {proprietes.titre}
+        </h1>
+        <MentionObligatoire />
+      </CardHeader>
+      <CardContent className="pt-1">
+        <form
+          action={proprietes.action}
+          noValidate
+          aria-busy={proprietes.enCours || undefined}
+          className="flex flex-col gap-4"
+        >
+          {proprietes.alerte}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+            {proprietes.champs}
+          </div>
+          <div className="flex gap-2.5">
+            {proprietes.actionPrincipale}
+            {proprietes.annuler}
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

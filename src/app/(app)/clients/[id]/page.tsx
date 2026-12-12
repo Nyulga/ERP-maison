@@ -19,7 +19,7 @@ export default async function ModifierClient({
   const { nom, email, telephone, rue, codePostal, ville } = client;
 
   return (
-    <main>
+    <div>
       <p>
         <Link href="/clients">Retour à la liste des clients</Link>
       </p>
@@ -35,6 +35,6 @@ export default async function ModifierClient({
           ville: ville ?? "",
         }}
       />
-    </main>
+    </div>
   );
 }

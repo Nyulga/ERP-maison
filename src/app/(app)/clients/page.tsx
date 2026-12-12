@@ -88,7 +88,7 @@ export default async function Clients({ searchParams }: PageProps<"/clients">) {
     : "Aucun client pour l'instant.";
 
   return (
-    <main>
+    <div>
       <p>
         <Link href="/">Retour à l'accueil</Link>
       </p>
@@ -117,6 +117,6 @@ export default async function Clients({ searchParams }: PageProps<"/clients">) {
         <p data-testid="liste-vide">{vide}</p>
       )}
       <Pagination q={recherche} liste={liste} />
-    </main>
+    </div>
   );
 }

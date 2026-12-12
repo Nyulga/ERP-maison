@@ -11,7 +11,7 @@ Tests sous `src/app/` (actions serveur, routes, fonctions d'affichage) et `src/a
 ## Ce qu'on teste, et comment
 - **Composant** : seulement sa vraie logique conditionnelle, sortie dans une fonction pure
   `.ts` testée en tableau de cas ; sinon E2E + contrôle visuel. Pas de test de rendu.
-- **Action** : son analyse de la saisie (`lireSaisie`, `src/app/clients/actions.ts`) est
+- **Action** : son analyse de la saisie (`lireSaisie`, `src/app/(app)/clients/actions.ts`) est
   couverte par l'E2E ; une **conversion** (nombre, euros → centimes) se teste.
 - « Un refus devient un 403 ou un message » se vérifie **une fois** pour l'appli (dès s16),
   jamais par rôle ni par règle.
@@ -27,4 +27,4 @@ Tests sous `src/app/` (actions serveur, routes, fonctions d'affichage) et `src/a
 
 - Rappels communs : critère = `it("AC<n> — …")` ; constat de revue = `it("F<n> — …")` ; un test figé ne se renomme jamais. Tests écrits avant le code, figés pendant le code. Budget : 25 tests par story (`Test budget`). Test focused : `pnpm vitest run {files}`.
 
-Anchor: src/app/affichage.ts, src/app/clients/actions.ts
+Anchor: src/app/affichage.ts, src/app/(app)/clients/actions.ts

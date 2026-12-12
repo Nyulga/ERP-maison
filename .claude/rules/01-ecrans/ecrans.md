@@ -16,4 +16,4 @@ paths:
 - Une donnée réservée au bureau (prix d'achat, marge) n'est jamais passée à un composant
   `"use client"` qui n'en a pas besoin.
 
-Anchor: src/app/page.tsx
+Anchor: src/app/(app)/page.tsx, src/app/(app)/layout.tsx

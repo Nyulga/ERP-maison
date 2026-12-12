@@ -28,15 +28,21 @@
       "complexity": {
         "noExcessiveCognitiveComplexity": {
           "level": "error",
-          "options": { "maxAllowedComplexity": 10 }
+          "options": {
+            "maxAllowedComplexity": 10
+          }
         },
         "noExcessiveLinesPerFunction": {
           "level": "error",
-          "options": { "maxLines": 60 }
+          "options": {
+            "maxLines": 60
+          }
         },
         "useMaxParams": {
           "level": "error",
-          "options": { "max": 3 }
+          "options": {
+            "max": 3
+          }
         }
       },
       "suspicious": {
@@ -48,7 +54,9 @@
       "nursery": {
         "noExcessiveLinesPerFile": {
           "level": "error",
-          "options": { "maxLines": 250 }
+          "options": {
+            "maxLines": 250
+          }
         }
       }
     },
@@ -62,6 +70,11 @@
       "source": {
         "organizeImports": "on"
       }
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   }
 }

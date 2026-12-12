@@ -8,12 +8,12 @@ import { FormulaireClient } from "../formulaire-client";
 export default async function NouveauClient() {
   await exigerSession();
   return (
-    <main>
+    <div>
       <p>
         <Link href="/clients">Retour à la liste des clients</Link>
       </p>
       <h1>Nouveau client</h1>
       <FormulaireClient action={creerClient} />
-    </main>
+    </div>
   );
 }
