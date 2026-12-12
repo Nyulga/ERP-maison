@@ -51,6 +51,11 @@ d'intégration `erp_test` (`docker/postgres-init/`). Les bases `erp_e2e` (tests 
 bout) et `erp_demo` (démonstration) sont créées par leur propre script de remise à zéro.
 Les données restent dans le volume Docker `erp-postgres-17` d'un démarrage à l'autre.
 
+**Le port 5432 doit être libre.** Si un autre PostgreSQL tourne déjà sur la machine (installé
+en service, ou un autre conteneur), `docker compose up -d` échoue avec une erreur de port déjà
+utilisé : arrêter cet autre serveur avant, puis relancer la commande. Pour vérifier qui occupe
+le port : `netstat -ano | findstr :5432` sous Windows, `lsof -i :5432` sous macOS ou Linux.
+
 ## 4. Le fichier d'environnement
 
 ```bash
