@@ -3,7 +3,9 @@
 // emplacements nommés, aucun contenu métier : une carte, le titre à gauche et
 // « * obligatoire » à droite, l'erreur générale en alerte au-dessus des champs, les champs
 // sur deux colonnes, puis les actions en bas à gauche — la principale d'abord, « Annuler »
-// ensuite. `AnnulerFormulaire` est ce « Annuler », le même pour tous les formulaires.
+// ensuite. `AnnulerFormulaire` est ce « Annuler », le même pour tous les formulaires. La
+// carte fait 880 px au plus, alignée à gauche : sur grand écran, des champs étirés sur toute
+// la largeur se lisent mal (décision du PO, 2026-12-12).
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -49,7 +51,7 @@ function MentionObligatoire() {
 /** Écran de formulaire : une carte, ses champs sur deux colonnes et ses actions. */
 export function GabaritFormulaire(proprietes: ProprietesGabaritFormulaire) {
   return (
-    <Card>
+    <Card className="w-full max-w-220">
       <CardHeader>
         <h1 className="text-intertitre leading-snug font-bold tracking-[-0.01em]">
           {proprietes.titre}

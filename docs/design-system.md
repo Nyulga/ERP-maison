@@ -138,7 +138,8 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     à droite** (secondaires d'abord, la principale tout à droite) ; une rangée de chiffres clés
     (cartes d'indicateur) ; puis des **sections titrées** (« Chantiers », « Devis »), chacune une
     grille de cartes ou un tableau dans une carte, avec son propre état vide.
-  - **Formulaire** (nouveau ou modifier un client, un chantier) → une carte : titre à gauche,
+  - **Formulaire** (nouveau ou modifier un client, un chantier) → une carte de **880 px au
+    plus, alignée à gauche** (PO, 2026-12-12 : des champs étirés se lisent mal) : titre à gauche,
     « * obligatoire » à droite ; champs sur deux colonnes (pleine largeur pour les longs) ;
     **actions en bas à gauche** : la principale (« Enregistrer le client ») puis « Annuler » ;
     erreur générale en alerte au-dessus des champs, erreur de champ sous le champ. L'état de
