@@ -1,7 +1,8 @@
 // Tableau de la liste des clients (s02, docs/design/blocs.html) : avatar d'initiales, nom
 // (lien vers la fiche quand il y en a une), e-mail, téléphone, ville et, quand le produit les
 // connaît (`avecChiffres`), le nombre de chantiers et de devis en cours. Plus son esquisse de
-// chargement, aux mêmes colonnes. Les `data-testid` sont ceux de l'E2E de s02.
+// chargement, aux mêmes colonnes. Les `data-testid` sont ceux de l'E2E de s02. Sous 768 px,
+// chaque client se lit en fiche (variante `enFichesSurTelephone`, s23) : nom, puis le reste.
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -52,7 +53,15 @@ export type ProprietesTableauClients = {
 };
 
 const ENTETES = ["Nom", "E-mail", "Téléphone", "Ville"];
-const ENTETES_CHIFFRES = ["Chantiers", "Devis en cours"];
+const [TITRE_CHANTIERS, TITRE_DEVIS] = ["Chantiers", "Devis en cours"];
+
+/**
+ * En fiche : sous le nom, alignées sur lui (retrait 3,5 + avatar 8,5 + écart 3), sans vide.
+ * Une cellule vide (client sans téléphone) est repliée à hauteur nulle, jamais masquée : elle
+ * reste dans l'arbre d'accessibilité, sinon la ville serait lue sous l'en-tête « Téléphone ».
+ */
+const FICHE =
+  "max-md:[&>td:first-child]:pb-1 max-md:[&>td+td]:pl-15 max-md:[&>td:empty]:py-0";
 
 /** Intitulés des colonnes, communs au tableau rempli et à son esquisse. */
 function EnteteClients({ avecChiffres }: { avecChiffres: boolean }) {
@@ -65,7 +74,7 @@ function EnteteClients({ avecChiffres }: { avecChiffres: boolean }) {
           </TableHead>
         ))}
         {avecChiffres
-          ? ENTETES_CHIFFRES.map((titre) => (
+          ? [TITRE_CHANTIERS, TITRE_DEVIS].map((titre) => (
               <TableHead key={titre} scope="col" className="text-right">
                 {titre}
               </TableHead>
@@ -76,31 +85,46 @@ function EnteteClients({ avecChiffres }: { avecChiffres: boolean }) {
   );
 }
 
-/** Petit compteur en pastille ; `plein` le met en ambre pour attirer l'œil. */
-function Compteur({ valeur, plein }: { valeur: string; plein: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-grid h-6 min-w-7 place-items-center rounded-full px-2 font-bold",
-        plein ? "bg-ambre text-sur-ambre" : "bg-surface-3 text-texte-2",
-      )}
+/** Compteurs en pastille (devis en attente : ambre) ; en fiche, derrière leur intitulé. */
+function CellulesChiffres({ chiffres }: { chiffres?: ChiffresClient }) {
+  const compteurs = [
+    { titre: TITRE_CHANTIERS, valeur: chiffres?.chantiers, plein: false },
+    {
+      titre: TITRE_DEVIS,
+      valeur: chiffres?.devisEnCours,
+      plein: chiffres?.devisEnAttente,
+    },
+  ];
+  return compteurs.map(({ titre, valeur, plein }) => (
+    <TableCell
+      key={titre}
+      className="text-right max-md:flex max-md:items-center max-md:gap-2"
     >
-      {valeur}
-    </span>
-  );
+      <span aria-hidden className="text-texte-2 md:hidden">
+        {titre}
+      </span>
+      <span
+        className={cn(
+          "inline-grid h-6 min-w-7 place-items-center rounded-full px-2 font-bold",
+          plein ? "bg-ambre text-sur-ambre" : "bg-surface-3 text-texte-2",
+        )}
+      >
+        {valeur}
+      </span>
+    </TableCell>
+  ));
 }
 
 /**
- * Nom du client, en lien étiré sur toute la ligne quand la fiche existe. La fiche est
- * aujourd'hui l'écran de modification (s02) : le lien garde l'identifiant `lien-modifier`.
- * Un nom très long passe à la ligne au lieu de pousser les autres colonnes hors de la carte
- * (au plus `max-w-xs`) ; sur téléphone, où le tableau défile de côté, sa colonne garde au
- * moins `min-w-60` au lieu d'être écrasée par les autres sur une ligne de quelques lettres.
+ * Nom du client, en lien étiré sur toute la ligne (ou la fiche) quand la fiche existe. La fiche
+ * est aujourd'hui l'écran de modification (s02) : le lien garde l'identifiant `lien-modifier`.
+ * Dans le tableau, un nom très long passe à la ligne au plus à `max-w-xs` et sa colonne garde
+ * `min-w-60` (jamais écrasée) ; en fiche, il passe à la ligne où il faut, sans déborder.
  */
 function NomClient({ client }: { client: LigneClient }) {
   const nom = (
     <span
-      className="block max-w-xs min-w-60 font-bold"
+      className="block font-bold max-md:wrap-anywhere md:max-w-xs md:min-w-60"
       data-testid="client-nom"
     >
       {client.nom}
@@ -118,23 +142,6 @@ function NomClient({ client }: { client: LigneClient }) {
   );
 }
 
-/** Les deux compteurs d'un client, quand le produit les connaît. */
-function CellulesChiffres({ chiffres }: { chiffres?: ChiffresClient }) {
-  return (
-    <>
-      <TableCell className="text-right">
-        <Compteur valeur={chiffres?.chantiers ?? ""} plein={false} />
-      </TableCell>
-      <TableCell className="text-right">
-        <Compteur
-          valeur={chiffres?.devisEnCours ?? ""}
-          plein={chiffres?.devisEnAttente ?? false}
-        />
-      </TableCell>
-    </>
-  );
-}
-
 /** Une ligne de client. */
 function LigneDuTableau({
   client,
@@ -146,7 +153,10 @@ function LigneDuTableau({
   return (
     <TableRow
       data-testid="ligne-client"
-      className={cn(client.href && "group/ligne relative cursor-pointer")}
+      className={cn(
+        FICHE,
+        client.href && "group/ligne relative cursor-pointer",
+      )}
     >
       <TableCell>
         <div className="flex items-center gap-3">
@@ -156,7 +166,10 @@ function LigneDuTableau({
           <NomClient client={client} />
         </div>
       </TableCell>
-      <TableCell className="text-texte-2" data-testid="client-email">
+      <TableCell
+        className="text-texte-2 max-md:wrap-anywhere"
+        data-testid="client-email"
+      >
         {client.email}
       </TableCell>
       <TableCell
@@ -165,19 +178,21 @@ function LigneDuTableau({
       >
         {client.telephone}
       </TableCell>
-      <TableCell data-testid="client-ville">{client.ville}</TableCell>
+      <TableCell className="max-md:text-texte-2" data-testid="client-ville">
+        {client.ville}
+      </TableCell>
       {avecChiffres ? <CellulesChiffres chiffres={client.chiffres} /> : null}
     </TableRow>
   );
 }
 
-/** Tableau des clients d'une page de la liste. */
+/** Tableau des clients d'une page de la liste ; en fiches sur téléphone. */
 export function TableauClients({
   clients,
   avecChiffres,
 }: ProprietesTableauClients) {
   return (
-    <Table>
+    <Table enFichesSurTelephone>
       <EnteteClients avecChiffres={avecChiffres} />
       <TableBody>
         {clients.map((client) => (
@@ -199,43 +214,37 @@ const ESQUISSES = [
   { id: "c", nom: "w-52.5", email: "w-55", ville: "w-17.5" },
 ];
 
-/** Esquisse du tableau pendant le chargement : les colonnes restent, les lignes sont grisées. */
+/** Esquisse pendant le chargement, aux mêmes colonnes (en fiches sur téléphone). */
 export function TableauClientsEsquisse({
   avecChiffres,
 }: {
   avecChiffres: boolean;
 }) {
+  const barresSousLeNom = (ligne: (typeof ESQUISSES)[number]) => [
+    ligne.email,
+    "w-27.5",
+    ligne.ville,
+    ...(avecChiffres
+      ? ["ml-auto w-7 max-md:ml-0", "ml-auto w-7 max-md:ml-0"]
+      : []),
+  ];
   return (
-    <Table aria-hidden>
+    <Table aria-hidden enFichesSurTelephone>
       <EnteteClients avecChiffres={avecChiffres} />
       <TableBody>
         {ESQUISSES.map((ligne) => (
-          <TableRow key={ligne.id}>
+          <TableRow key={ligne.id} className={FICHE}>
             <TableCell>
               <div className="flex items-center gap-3">
                 <Skeleton className="size-8.5 shrink-0 rounded-md" />
                 <Skeleton className={ligne.nom} />
               </div>
             </TableCell>
-            <TableCell>
-              <Skeleton className={ligne.email} />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="w-27.5" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className={ligne.ville} />
-            </TableCell>
-            {avecChiffres ? (
-              <>
-                <TableCell>
-                  <Skeleton className="ml-auto w-7" />
-                </TableCell>
-                <TableCell>
-                  <Skeleton className="ml-auto w-7" />
-                </TableCell>
-              </>
-            ) : null}
+            {barresSousLeNom(ligne).map((largeur, rang) => (
+              <TableCell key={`${ligne.id}-${rang.toString()}`}>
+                <Skeleton className={largeur} />
+              </TableCell>
+            ))}
           </TableRow>
         ))}
       </TableBody>
