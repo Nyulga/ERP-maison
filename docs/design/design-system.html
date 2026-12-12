@@ -1,0 +1,1620 @@
+<!-- Vitrine de référence du design system — les jetons. Direction C « Couleur franche »,
+     palette bleu électrique et ambre. Faite des seuls jetons de docs/design/app.html, recopiés
+     à l'identique. Référence, pas du code à copier. Données fictives. -->
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — les jetons</title>
+<script>
+  document.documentElement.dataset.theme =
+    localStorage.getItem("theme-app") === "sombre" ? "sombre" : "clair";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  /* Jetons recopiés d'app.html. Seul ajout : [data-theme="clair"] à côté de :root,
+     pour qu'un panneau clair reste clair dans une page sombre. */
+  :root,
+  [data-theme="clair"] {
+    --police: "Plus Jakarta Sans", system-ui, sans-serif;
+    --fond: #f2f5fa;
+    --point: #d3dbe8;
+    --surface: #ffffff;
+    --surface-2: #f1f4f9;
+    --surface-3: #e3e9f2;
+    --trait: #dbe2ed;
+    --texte: #0d1830;
+    --texte-2: #4c5a72;
+    --marque: #1d4ed8;
+    --marque-fonce: #1e3a8a;
+    --marque-vif: #2563eb;
+    --marque-teinte: #e0e9fd;
+    --marque-texte: #1d4ed8;
+    --bandeau-1: #172554;
+    --bandeau-2: #1e3a8a;
+    --menu: #172554;
+    --menu-survol: rgb(255 255 255 / 0.09);
+    --sur-sombre: #ffffff;
+    --sur-sombre-2: #d4e2ff;
+    --lime: #fbbf24;
+    --lime-fonce: #f59e0b;
+    --sur-lime: #2b1a02;
+    --primaire: #1d4ed8;
+    --primaire-survol: #1e3a8a;
+    --sur-primaire: #ffffff;
+    --focus: #1d4ed8;
+    --barre: #cddcfb;
+    --barre-active: #1d4ed8;
+    --ligne-jour: #1d4ed8;
+    --b-brouillon-fond: #e3e9f2;
+    --b-brouillon: #4c5a72;
+    --b-envoye-fond: #e2ecff;
+    --b-envoye: #1b4db0;
+    --b-accepte-fond: #d9f4e7;
+    --b-accepte: #0a6741;
+    --b-refuse-fond: #fde4e1;
+    --b-refuse: #b0221a;
+    --b-paye-fond: #fbbf24;
+    --b-paye: #2b1a02;
+    --b-avenir-fond: #e0e9fd;
+    --b-avenir: #1e40af;
+    --b-termine-fond: #e3e9f2;
+    --b-termine: #4c5a72;
+    --danger: #b3261e;
+    --danger-fond: #fdeceb;
+    --danger-trait: #f3b8b2;
+    --danger-texte: #7d1c15;
+    --alerte: #8a4a00;
+    --alerte-fond: #fff0d4;
+    --alerte-trait: #f2c27a;
+    --info: #1b4db0;
+    --info-fond: #e2ecff;
+    --ombre-1: 0 1px 2px rgb(14 31 34 / 0.05), 0 6px 18px -10px rgb(14 31 34 / 0.12);
+    --ombre-2: 0 2px 4px rgb(14 31 34 / 0.05), 0 18px 34px -16px rgb(14 31 34 / 0.2);
+    --ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: light;
+  }
+
+  [data-theme="sombre"] {
+    --fond: #0a0f1c;
+    --point: #1a2236;
+    --surface: #111829;
+    --surface-2: #161e31;
+    --surface-3: #1f2840;
+    --trait: #27324b;
+    --texte: #e8edf7;
+    --texte-2: #9fabc2;
+    --marque: #1d4ed8;
+    --marque-fonce: #1e3a8a;
+    --marque-vif: #60a5fa;
+    --marque-teinte: #15244a;
+    --marque-texte: #9cc0ff;
+    --bandeau-1: #0f1d44;
+    --bandeau-2: #172a5e;
+    --menu: #0b1530;
+    --menu-survol: rgb(255 255 255 / 0.07);
+    --sur-sombre-2: #c9dbff;
+    --lime: #fbbf24;
+    --lime-fonce: #fcd34d;
+    --sur-lime: #2b1a02;
+    --primaire: #fbbf24;
+    --primaire-survol: #fcd34d;
+    --sur-primaire: #2b1a02;
+    --focus: #fbbf24;
+    --barre: #233866;
+    --barre-active: #fbbf24;
+    --ligne-jour: #fbbf24;
+    --b-brouillon-fond: #1f2840;
+    --b-brouillon: #9fabc2;
+    --b-envoye-fond: rgb(96 146 255 / 0.17);
+    --b-envoye: #a9c5ff;
+    --b-accepte-fond: rgb(52 211 153 / 0.15);
+    --b-accepte: #79e7bd;
+    --b-refuse-fond: rgb(248 113 113 / 0.16);
+    --b-refuse: #fdaaa4;
+    --b-paye-fond: #fbbf24;
+    --b-paye: #2b1a02;
+    --b-avenir-fond: rgb(96 165 250 / 0.18);
+    --b-avenir: #a9cbff;
+    --b-termine-fond: #1f2840;
+    --b-termine: #9fabc2;
+    --danger: #fd8f86;
+    --danger-fond: rgb(248 113 113 / 0.1);
+    --danger-trait: rgb(248 113 113 / 0.38);
+    --danger-texte: #fecdc8;
+    --alerte: #fcc77a;
+    --alerte-fond: rgb(251 191 36 / 0.12);
+    --alerte-trait: rgb(251 191 36 / 0.4);
+    --info: #a9c5ff;
+    --info-fond: rgb(96 146 255 / 0.15);
+    --ombre-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -12px rgb(0 0 0 / 0.5);
+    --ombre-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 36px -16px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+  }
+</style>
+<style>
+  /* ---------- Base, reprise d'app.html ---------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scrollbar-color: var(--surface-3) var(--fond);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--police);
+    font-size: 14.5px;
+    line-height: 1.5;
+    word-spacing: 0.06em;
+    color: var(--texte);
+    background-color: var(--fond);
+    background-image: radial-gradient(var(--point) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    caret-color: var(--marque-vif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--lime);
+    color: var(--sur-lime);
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .ic {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .num,
+  .tableau {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.18s var(--sortie),
+      border-color 0.18s var(--sortie),
+      transform 0.22s var(--ressort);
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-contour {
+    color: var(--texte);
+    border-color: var(--trait);
+    background: var(--surface);
+  }
+
+  .btn-contour:hover {
+    border-color: var(--marque-vif);
+  }
+
+  .btn-lime {
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .btn-lime:hover {
+    background: var(--lime-fonce);
+  }
+
+  .btn-verre {
+    color: var(--sur-sombre);
+    border-color: rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .btn-verre:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  [data-theme="clair"] .ic-soleil,
+  [data-theme="sombre"] .ic-lune {
+    display: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>
+<style>
+  .b-brouillon {
+    color: var(--b-brouillon);
+    background: var(--b-brouillon-fond);
+  }
+
+  .b-envoye {
+    color: var(--b-envoye);
+    background: var(--b-envoye-fond);
+  }
+
+  .b-accepte {
+    color: var(--b-accepte);
+    background: var(--b-accepte-fond);
+  }
+
+  .b-refuse {
+    color: var(--b-refuse);
+    background: var(--b-refuse-fond);
+  }
+
+  .b-paye {
+    color: var(--b-paye);
+    background: var(--b-paye-fond);
+  }
+
+  .b-avenir {
+    color: var(--b-avenir);
+    background: var(--b-avenir-fond);
+  }
+
+  .b-encours {
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .b-termine {
+    color: var(--b-termine);
+    background: var(--b-termine-fond);
+  }
+
+  .puce {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texte-2);
+    background: var(--surface-3);
+  }
+
+  .puce-lime {
+    font-weight: 800;
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .carte {
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--ombre-1);
+  }
+
+  .carte-tete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 14px;
+  }
+
+  .carte-tete p {
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+
+  .tableau {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+
+  .tableau th {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--texte-2);
+    background: var(--surface-2);
+    border-top: 1px solid var(--trait);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .tableau td {
+    padding: 13px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .tableau tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .tableau .fort {
+    font-weight: 700;
+  }
+
+  .tableau .doux {
+    color: var(--texte-2);
+  }
+
+  .bandeau {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px;
+    align-items: end;
+    padding: 30px 32px;
+    overflow: hidden;
+    border-radius: 24px;
+    color: var(--sur-sombre);
+    background:
+      radial-gradient(circle at 96% 0%, color-mix(in srgb, var(--lime) 14%, transparent), transparent 34%),
+      radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px) 0 0 / 18px 18px,
+      linear-gradient(120deg, var(--bandeau-1), var(--bandeau-2));
+  }
+
+  .verre {
+    min-width: 236px;
+    padding: 16px 18px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  .verre-libelle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sur-sombre-2);
+  }
+
+  .verre-valeur {
+    margin-top: 8px;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .verre-valeur small {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .verre-pied {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .filtres {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .filtre {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--texte-2);
+    text-decoration: none;
+    transition: color 0.2s var(--sortie);
+  }
+
+  .filtre:hover {
+    color: var(--texte);
+  }
+
+  .filtre[aria-current="page"] {
+    color: var(--sur-primaire);
+    background: var(--primaire);
+  }
+</style>
+<style>
+  /* ---------- Mise en page de la vitrine ---------- */
+  .barre-vitrine {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    max-width: 1360px;
+    height: 68px;
+    margin: 0 auto;
+    padding: 0 36px;
+  }
+
+  .page-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 8px 36px 72px;
+  }
+
+  .entete-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 76ch;
+  }
+
+  .entete-vitrine p,
+  .section-intro {
+    color: var(--texte-2);
+  }
+
+  .sommaire {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sommaire a {
+    text-decoration: none;
+  }
+
+  .sommaire a:hover {
+    color: var(--texte);
+  }
+
+  .section-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-margin-top: 16px;
+  }
+
+  .section-vitrine > h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .section-intro {
+    max-width: 80ch;
+    margin-top: -8px;
+  }
+
+  .notes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 92ch;
+    margin: 0;
+    padding: 14px 18px 14px 34px;
+    border: 1px dashed var(--trait);
+    border-radius: 16px;
+    color: var(--texte-2);
+  }
+
+  code {
+    font-family: inherit;
+    font-weight: 700;
+  }
+
+  .notes strong,
+  .notes code {
+    color: var(--texte);
+  }
+
+  /* ---------- Nuanciers clair / sombre ---------- */
+  .colonnes-themes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .colonnes-themes h3 {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .groupe-couleurs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .groupe-couleurs h3 {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .groupe-couleurs > p {
+    max-width: 92ch;
+    font-size: 13.5px;
+    color: var(--texte-2);
+  }
+
+  .panneau {
+    padding: 8px;
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    color: var(--texte);
+    background-color: var(--fond);
+    background-image: radial-gradient(var(--point) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+
+  .nuances {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--trait);
+    border-radius: 16px;
+    list-style: none;
+    background: var(--surface);
+  }
+
+  .nuance {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    min-height: 58px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .nuance:last-child {
+    border-bottom: 0;
+  }
+
+  .pastille {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border: 1px solid var(--trait);
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .nuance-nom {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .nuance-valeur {
+    font-size: 13px;
+    color: var(--texte-2);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .ratio {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ratio-faible {
+    color: var(--alerte);
+    background: var(--alerte-fond);
+  }
+</style>
+<style>
+  /* ---------- Typographie ---------- */
+  .tableau-typo td:first-child {
+    width: 210px;
+  }
+
+  .tableau-typo td:nth-child(3) {
+    width: 230px;
+    font-size: 13px;
+    color: var(--texte-2);
+    white-space: nowrap;
+  }
+
+  .tableau-typo td:last-child {
+    width: 260px;
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+
+  .niv-bandeau {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .niv-titre {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .niv-indicateur {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .niv-verre {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .niv-total {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .niv-chiffre {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .niv-carte {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .niv-corps {
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .niv-tableau {
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .niv-libelle {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--texte-2);
+  }
+
+  .niv-colonne {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--texte-2);
+  }
+
+  .niv-petit {
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .chiffres-demo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: 24px;
+    padding: 4px 20px 20px;
+  }
+
+  .chiffres-demo p {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texte-2);
+  }
+
+  .chiffres-demo ol {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    list-style: none;
+    font-weight: 700;
+    text-align: right;
+    background: var(--surface-2);
+  }
+
+  .proportionnels {
+    font-variant-numeric: proportional-nums;
+  }
+
+  /* ---------- Espacements, rayons, ombres ---------- */
+  .barre-espace {
+    display: block;
+    width: var(--v);
+    height: 12px;
+    border-radius: 999px;
+    background: var(--marque-vif);
+  }
+
+  .rayons {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .rayon {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .rayon-forme {
+    width: 100%;
+    height: 64px;
+    border: 1.5px solid var(--marque-vif);
+    border-radius: var(--r);
+    background: var(--marque-teinte);
+  }
+
+  .rayon strong {
+    font-size: 15px;
+  }
+
+  .rayon p {
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+
+  .ombres {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    padding: 18px;
+  }
+
+  .ombre-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    background: var(--surface);
+  }
+
+  .ombre-carte p {
+    font-size: 13px;
+    color: var(--texte-2);
+    overflow-wrap: anywhere;
+  }
+</style>
+<style>
+  /* ---------- Verre, mouvement, motif ---------- */
+  .verre-demo {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .verre-demo .bandeau-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .recette {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0 0 0 18px;
+    color: var(--sur-sombre-2);
+  }
+
+  .recette code {
+    color: var(--sur-sombre);
+  }
+
+  .mouvement {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 20px 20px;
+  }
+
+  .piste-demo {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+
+  .piste-demo span:first-child {
+    font-weight: 700;
+  }
+
+  .rail {
+    position: relative;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .bille {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primaire);
+  }
+
+  .rail-ressort .bille {
+    background: var(--lime);
+  }
+
+  .au-bout .bille {
+    transform: translateX(calc(var(--course, 600px)));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rail-sortie .bille {
+      transition: transform 0.7s var(--sortie);
+    }
+
+    .rail-ressort .bille {
+      transition: transform 0.7s var(--ressort);
+    }
+  }
+
+  .motifs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .motif {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 150px;
+    padding: 16px 18px;
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+  }
+
+  .motif p {
+    font-size: 13px;
+  }
+
+  .motif-fond {
+    color: var(--texte);
+    background-color: var(--fond);
+    background-image: radial-gradient(var(--point) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+
+  .motif-menu {
+    color: var(--sur-sombre);
+    background-color: var(--menu);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px);
+    background-size: 16px 16px;
+  }
+
+  .motif-bandeau {
+    color: var(--sur-sombre);
+    background:
+      radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px) 0 0 / 18px 18px,
+      linear-gradient(120deg, var(--bandeau-1), var(--bandeau-2));
+  }
+
+  .tableau-shadcn td:nth-child(3),
+  .tableau-shadcn td:nth-child(4) {
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--texte-2);
+  }
+
+  .tableau-shadcn td:last-child {
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+
+  .temoin {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    border: 1px solid var(--trait);
+    border-radius: 5px;
+    vertical-align: -2px;
+  }
+
+  .manque {
+    font-weight: 700;
+    color: var(--alerte);
+  }
+
+  @media (max-width: 1100px) {
+    .colonnes-themes,
+    .ombres {
+      grid-template-columns: 1fr;
+    }
+
+    .rayons {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display: none">
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-lune" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</svg>
+
+<header class="barre-vitrine">
+  <nav class="filtres" aria-label="Vitrines du design system">
+    <a class="filtre" href="design-system.html" aria-current="page">Jetons</a>
+    <a class="filtre" href="blocs.html">Blocs</a>
+    <a class="filtre" href="app.html">Application</a>
+  </nav>
+  <button type="button" class="btn btn-contour" id="bouton-theme" aria-pressed="false">
+    <svg class="ic ic-lune" aria-hidden="true"><use href="#i-lune"/></svg>
+    <svg class="ic ic-soleil" aria-hidden="true"><use href="#i-soleil"/></svg>
+    <span id="libelle-theme">Mode sombre</span>
+  </button>
+</header>
+
+<main class="page-vitrine">
+  <div class="entete-vitrine">
+    <h1>Les jetons du design system</h1>
+    <p>Couleurs, typographie, espacements, rayons, ombres, verre et mouvement de la direction « Couleur franche » : bleu électrique et ambre. Chaque valeur est lue dans la page au moment de l'affichage, depuis les mêmes variables qu'<a href="app.html">la maquette de l'application</a>.</p>
+    <ul class="sommaire">
+      <li><a class="puce" href="#couleurs">Couleurs</a></li>
+      <li><a class="puce" href="#typographie">Typographie</a></li>
+      <li><a class="puce" href="#espacements">Espacements</a></li>
+      <li><a class="puce" href="#rayons">Rayons</a></li>
+      <li><a class="puce" href="#ombres">Ombres</a></li>
+      <li><a class="puce" href="#verre">Verre dépoli</a></li>
+      <li><a class="puce" href="#mouvement">Mouvement</a></li>
+      <li><a class="puce" href="#motif">Motif de points</a></li>
+      <li><a class="puce" href="#shadcn">Correspondance shadcn/ui</a></li>
+    </ul>
+  </div>
+
+  <!-- ================= Couleurs ================= -->
+  <section class="section-vitrine" id="couleurs" aria-labelledby="t-couleurs">
+    <h2 id="t-couleurs">Couleurs</h2>
+    <p class="section-intro">Chaque jeton en clair et en sombre côte à côte. La valeur affichée est celle que le navigateur calcule ; le contraste est mesuré sur la surface des cartes (seuil WCAG AA : 4,5:1).</p>
+    <ul class="notes">
+      <li><strong>L'ambre s'appelle <code>--lime</code></strong> : le nom vient d'une première palette vert citron, la valeur est devenue l'ambre <code>#fbbf24</code>. app.html garde ce nom ; à l'implémentation, le renommer <code>--ambre</code> (voir la correspondance shadcn/ui).</li>
+      <li><strong>En sombre, l'action principale passe à l'ambre</strong> : <code>--primaire</code>, <code>--focus</code>, <code>--barre-active</code> et <code>--ligne-jour</code> quittent le bleu pour l'ambre.</li>
+      <li><strong>« En cours » n'a pas de jeton à lui</strong> : le badge <code>.b-encours</code> lit <code>--lime</code> et <code>--sur-lime</code>.</li>
+    </ul>
+    <div class="colonnes-themes" aria-hidden="true">
+      <h3>Thème clair</h3>
+      <h3>Thème sombre</h3>
+    </div>
+    <div class="groupe-couleurs" data-groupe="surfaces">
+      <h3>Surfaces et texte</h3>
+      <p>Le fond pointillé, trois niveaux de surface, le trait des bordures, deux encres de texte.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="marque">
+      <h3>Marque : le bleu électrique</h3>
+      <p><code>--marque-vif</code> sert aux survols, curseurs et jauges ; <code>--marque-texte</code> aux liens et icônes de tuile ; <code>--primaire</code> au bouton principal et à la page courante.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="ambre">
+      <h3>Accent : l'ambre (<code>--lime</code>)</h3>
+      <p>La note de chaleur : élément actif du menu, sélection de texte, chantier en cours, devis payé, valeur de la semaine courante. Toujours avec <code>--sur-lime</code> comme encre.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="menu">
+      <h3>Menu et bandeau</h3>
+      <p>Les deux fonds nuit : le menu latéral, le bandeau du tableau de bord et la carte de marge. Le texte y est <code>--sur-sombre</code> (blanc, commun aux deux thèmes) ou <code>--sur-sombre-2</code>.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="graphes">
+      <h3>Graphes et frise</h3>
+      <p>Barres des semaines, barre de la semaine courante, ligne « aujourd'hui » de la frise des chantiers.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="devis">
+      <h3>États des devis</h3>
+      <p>Brouillon, envoyé, accepté, refusé, payé : chaque état a son encre et son fond.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="chantiers">
+      <h3>Statuts des chantiers</h3>
+      <p>À venir, en cours, terminé.</p>
+    </div>
+    <div class="groupe-couleurs" data-groupe="signaux">
+      <h3>Danger, alerte, information</h3>
+      <p>Danger : produit sans prix, marge négative, refus. Alerte : quantité modifiée, stock bas. Information : relance, note.</p>
+    </div>
+  </section>
+
+  <!-- ================= Typographie ================= -->
+  <section class="section-vitrine" id="typographie" aria-labelledby="t-typo">
+    <h2 id="t-typo">Typographie</h2>
+    <p class="section-intro">Une seule famille, Plus Jakarta Sans, de 400 à 800. La hiérarchie tient à la taille et à la graisse ; les grands chiffres serrent l'interlettrage. Mesures lues sur l'exemple affiché.</p>
+    <div class="carte">
+      <table class="tableau tableau-typo">
+        <thead>
+          <tr><th scope="col">Niveau</th><th scope="col">Exemple</th><th scope="col">Taille · graisse · interlettrage</th><th scope="col">Dans app.html</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="fort">Titre du bandeau</td><td><p class="niv-bandeau" data-typo>Bonjour Julien</p></td><td data-mesure></td><td>Tableau de bord, <code>.bandeau h1</code></td></tr>
+          <tr><td class="fort">Titre d'écran</td><td><p class="niv-titre" data-typo>Salle de réunion visio 12 places</p></td><td data-mesure></td><td><code>h1</code> de chaque écran</td></tr>
+          <tr><td class="fort">Chiffre d'indicateur</td><td><p class="niv-indicateur" data-typo>27,4&nbsp;%</p></td><td data-mesure></td><td><code>.indicateur-valeur</code>, <code>.marge-valeur</code></td></tr>
+          <tr><td class="fort">Montant sur verre</td><td><p class="niv-verre num" data-typo>38&nbsp;420,00&nbsp;€</p></td><td data-mesure></td><td><code>.verre-valeur</code></td></tr>
+          <tr><td class="fort">Total TTC</td><td><p class="niv-total num" data-typo>4&nbsp;993,20&nbsp;€</p></td><td data-mesure></td><td><code>.total-ttc dd</code></td></tr>
+          <tr><td class="fort">Chiffre de fiche</td><td><p class="niv-chiffre num" data-typo>2&nbsp;148,00&nbsp;€ TTC</p></td><td data-mesure></td><td><code>.chiffre-valeur</code></td></tr>
+          <tr><td class="fort">Titre de carte</td><td><p class="niv-carte" data-typo>Devis récents</p></td><td data-mesure></td><td><code>h2</code>, titres de bloc</td></tr>
+          <tr><td class="fort">Corps</td><td><p class="niv-corps" data-typo>« Boîtier de présentation sans fil » sort à 0,00&nbsp;€ : sa ligne perd 610,00&nbsp;€.</p></td><td data-mesure></td><td><code>body</code>, interligne 1,5</td></tr>
+          <tr><td class="fort">Cellule de tableau</td><td><p class="niv-tableau num" data-typo>Cabinet Morel &amp; Associés · 4&nbsp;993,20&nbsp;€</p></td><td data-mesure></td><td><code>.tableau</code> ; gras 700 pour <code>.fort</code></td></tr>
+          <tr><td class="fort">Libellé</td><td><p class="niv-libelle" data-typo>Marge moyenne des devis envoyés</p></td><td data-mesure></td><td><code>.indicateur-libelle</code>, <code>.etiquette</code> (13&nbsp;px)</td></tr>
+          <tr><td class="fort">En-tête de colonne, badge</td><td><p class="niv-colonne" data-typo>P.U. vente HT</p></td><td data-mesure></td><td><code>.tableau th</code>, <code>.badge</code></td></tr>
+          <tr><td class="fort">Petit texte</td><td><p class="niv-petit" data-typo>Aujourd'hui · 12/12</p></td><td data-mesure></td><td><code>.modifiee</code>, <code>.aujourdhui-etiquette</code> (800)</td></tr>
+        </tbody>
+      </table>
+      <div class="carte-tete">
+        <div>
+          <h2>Chiffres tabulaires</h2>
+          <p>Tout montant, tableau et compteur porte <code>font-variant-numeric: tabular-nums</code> : les chiffres ont tous la même largeur et les colonnes s'alignent.</p>
+        </div>
+      </div>
+      <div class="chiffres-demo">
+        <div>
+          <p>Tabulaires (règle de l'app)</p>
+          <ol class="num">
+            <li>1&nbsp;790,00&nbsp;€</li>
+            <li>1&nbsp;111,11&nbsp;€</li>
+            <li>139,00&nbsp;€</li>
+          </ol>
+        </div>
+        <div>
+          <p>Proportionnels (à éviter)</p>
+          <ol class="proportionnels">
+            <li>1&nbsp;790,00&nbsp;€</li>
+            <li>1&nbsp;111,11&nbsp;€</li>
+            <li>139,00&nbsp;€</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Espacements ================= -->
+  <section class="section-vitrine" id="espacements" aria-labelledby="t-espacements">
+    <h2 id="t-espacements">Espacements</h2>
+    <p class="section-intro">app.html n'a <span class="manque">pas de jeton d'espacement</span> : voici l'échelle relevée dans son CSS. Elle avance par 2 à 4&nbsp;px ; en Tailwind, elle tombe sur l'échelle de 4&nbsp;px avec des demi-pas (6, 10, 14, 18, 22).</p>
+    <div class="carte">
+      <table class="tableau">
+        <thead><tr><th scope="col">Valeur</th><th scope="col">Échelle</th><th scope="col">Où dans app.html</th></tr></thead>
+        <tbody>
+          <tr><td class="fort num">4&nbsp;px</td><td><span class="barre-espace" style="--v: 4px"></span></td><td class="doux">contour des filtres, haut de l'en-tête d'écran</td></tr>
+          <tr><td class="fort num">6&nbsp;px</td><td><span class="barre-espace" style="--v: 6px"></span></td><td class="doux">pastille et texte d'un badge, étiquette et champ, boutons de pagination</td></tr>
+          <tr><td class="fort num">8&nbsp;px</td><td><span class="barre-espace" style="--v: 8px"></span></td><td class="doux">icône et texte d'un bouton, fil d'Ariane</td></tr>
+          <tr><td class="fort num">10&nbsp;px</td><td><span class="barre-espace" style="--v: 10px"></span></td><td class="doux">entre deux boutons, entre deux éléments « À traiter »</td></tr>
+          <tr><td class="fort num">12&nbsp;px</td><td><span class="barre-espace" style="--v: 12px"></span></td><td class="doux">avatar et nom, deux champs côte à côte</td></tr>
+          <tr><td class="fort num">14&nbsp;px</td><td><span class="barre-espace" style="--v: 14px"></span></td><td class="doux">tuile et libellé, cellules de tableau (13 à 14&nbsp;px)</td></tr>
+          <tr><td class="fort num">16&nbsp;px</td><td><span class="barre-espace" style="--v: 16px"></span></td><td class="doux">entre deux cartes d'une grille, barre d'outils</td></tr>
+          <tr><td class="fort num">18&nbsp;px</td><td><span class="barre-espace" style="--v: 18px"></span></td><td class="doux">haut d'un en-tête de carte, intérieur d'un verre</td></tr>
+          <tr><td class="fort num">20&nbsp;px</td><td><span class="barre-espace" style="--v: 20px"></span></td><td class="doux">entre deux blocs d'un écran, côtés d'un en-tête de carte</td></tr>
+          <tr><td class="fort num">22&nbsp;px</td><td><span class="barre-espace" style="--v: 22px"></span></td><td class="doux">intérieur d'un indicateur ou d'un bloc du devis</td></tr>
+          <tr><td class="fort num">24&nbsp;px</td><td><span class="barre-espace" style="--v: 24px"></span></td><td class="doux">intérieur de la fiche client et de l'en-tête du devis</td></tr>
+          <tr><td class="fort num">28 à 32&nbsp;px</td><td><span class="barre-espace" style="--v: 32px"></span></td><td class="doux">intérieur et colonnes du bandeau</td></tr>
+          <tr><td class="fort num">36&nbsp;px</td><td><span class="barre-espace" style="--v: 36px"></span></td><td class="doux">marges latérales du contenu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= Rayons ================= -->
+  <section class="section-vitrine" id="rayons" aria-labelledby="t-rayons">
+    <h2 id="t-rayons">Rayons</h2>
+    <p class="section-intro">Pas de jeton de rayon non plus : valeurs relevées. Plus un objet est grand, plus il s'arrondit ; tout ce qui est cliquable et court (bouton, champ, badge, puce) est une pastille entière.</p>
+    <div class="rayons">
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 10px"></span><strong>9 à 10&nbsp;px</strong><p>période de la frise, champ de quantité</p></div>
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 12px"></span><strong>11 à 12&nbsp;px</strong><p>tuile d'icône, avatar, champ à unité</p></div>
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 14px"></span><strong>14&nbsp;px</strong><p>marque de l'entreprise, date, résultat de main d'œuvre</p></div>
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 16px"></span><strong>16 à 18&nbsp;px</strong><p>élément de liste, méta du devis, verre, alerte</p></div>
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 20px"></span><strong>20&nbsp;px</strong><p>carte</p></div>
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 24px"></span><strong>24&nbsp;px</strong><p>bandeau, grand avatar</p></div>
+      <div class="carte rayon"><span class="rayon-forme" style="--r: 999px"></span><strong>999&nbsp;px</strong><p>bouton, champ, badge, puce, jauge</p></div>
+    </div>
+  </section>
+
+  <!-- ================= Ombres ================= -->
+  <section class="section-vitrine" id="ombres" aria-labelledby="t-ombres">
+    <h2 id="t-ombres">Ombres</h2>
+    <p class="section-intro">Deux niveaux : <code>--ombre-1</code> pour toute carte au repos, <code>--ombre-2</code> au survol d'une carte cliquable et sur la carte de marge. En sombre, l'ombre devient noire et plus dense.</p>
+    <div class="colonnes-themes">
+      <div class="panneau" data-theme="clair">
+        <div class="ombres">
+          <div class="ombre-carte" style="box-shadow: var(--ombre-1)"><strong>--ombre-1</strong><p data-jeton="--ombre-1"></p></div>
+          <div class="ombre-carte" style="box-shadow: var(--ombre-2)"><strong>--ombre-2</strong><p data-jeton="--ombre-2"></p></div>
+        </div>
+      </div>
+      <div class="panneau" data-theme="sombre">
+        <div class="ombres">
+          <div class="ombre-carte" style="box-shadow: var(--ombre-1)"><strong>--ombre-1</strong><p data-jeton="--ombre-1"></p></div>
+          <div class="ombre-carte" style="box-shadow: var(--ombre-2)"><strong>--ombre-2</strong><p data-jeton="--ombre-2"></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Verre ================= -->
+  <section class="section-vitrine" id="verre" aria-labelledby="t-verre">
+    <h2 id="t-verre">Verre dépoli</h2>
+    <p class="section-intro">Réservé aux fonds nuit (bandeau, menu, carte de marge) : un voile blanc à peine visible, un liseré clair et un flou de ce qui passe dessous. Jamais sur une surface claire. Valeurs en dur dans app.html, <span class="manque">sans jeton</span>.</p>
+    <div class="bandeau verre-demo">
+      <div>
+        <ul class="recette">
+          <li>fond <code>rgb(255 255 255 / 0.08)</code></li>
+          <li>bordure <code>1px solid rgb(255 255 255 / 0.2)</code></li>
+          <li>reflet <code>inset 0 1px 0 rgb(255 255 255 / 0.12)</code></li>
+          <li>flou <code>backdrop-filter: blur(14px) saturate(1.2)</code></li>
+          <li>rayon <code>18px</code> ; bouton verre : voile 8&nbsp;% puis 14&nbsp;% au survol, flou 10&nbsp;px</li>
+        </ul>
+        <div class="bandeau-actions">
+          <a class="btn btn-lime" href="app.html#devis"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau devis</a>
+          <a class="btn btn-verre" href="app.html#clients"><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg>Chercher un client</a>
+        </div>
+      </div>
+      <div class="verre">
+        <p class="verre-libelle"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>En attente de réponse</p>
+        <p class="verre-valeur num">38&nbsp;420,00&nbsp;€ <small>HT</small></p>
+        <p class="verre-pied">6 devis</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Mouvement ================= -->
+  <section class="section-vitrine" id="mouvement" aria-labelledby="t-mouvement">
+    <h2 id="t-mouvement">Mouvement</h2>
+    <p class="section-intro">Deux courbes. <code>--sortie</code> freine longuement à l'arrivée : couleurs, bordures, ombres, entrées d'écran. <code>--ressort</code> dépasse un peu puis revient : seulement l'appui sur un bouton (96&nbsp;%) et la pagination. Aucun effet en boucle ; tout mouvement s'arrête si la personne a demandé moins d'animations.</p>
+    <div class="carte">
+      <table class="tableau">
+        <thead><tr><th scope="col">Jeton ou durée</th><th scope="col">Valeur</th><th scope="col">Usage</th></tr></thead>
+        <tbody>
+          <tr><td class="fort">--sortie</td><td class="doux" data-jeton="--sortie"></td><td>survols, filtres, entrées</td></tr>
+          <tr><td class="fort">--ressort</td><td class="doux" data-jeton="--ressort"></td><td>appui sur un bouton ou une page</td></tr>
+          <tr><td class="fort">0,15 à 0,18&nbsp;s</td><td class="doux">couleur, bordure</td><td>survol d'une ligne, d'un bouton, d'un champ</td></tr>
+          <tr><td class="fort">0,22 à 0,24&nbsp;s</td><td class="doux">transformation</td><td>appui, carte qui se soulève de 2&nbsp;px, indicateur de filtre</td></tr>
+          <tr><td class="fort">0,7 à 0,9&nbsp;s</td><td class="doux">entrée, une fois</td><td>barres du graphe, jauge, compteurs à l'ouverture d'un écran</td></tr>
+          <tr><td class="fort">1,6&nbsp;s</td><td class="doux">reflet, une fois</td><td>passage de lumière sur la jauge de marge</td></tr>
+        </tbody>
+      </table>
+      <div class="carte-tete">
+        <div>
+          <h2>Les deux courbes, côte à côte</h2>
+          <p id="aide-mouvement">Chaque clic envoie les billes à l'autre bout, une seule fois.</p>
+        </div>
+        <button type="button" class="btn btn-contour" id="bouton-mouvement" aria-describedby="aide-mouvement">Rejouer</button>
+      </div>
+      <div class="mouvement" id="demo-mouvement">
+        <div class="piste-demo"><span>--sortie</span><div class="rail rail-sortie"><span class="bille"></span></div></div>
+        <div class="piste-demo"><span>--ressort</span><div class="rail rail-ressort"><span class="bille"></span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Motif ================= -->
+  <section class="section-vitrine" id="motif" aria-labelledby="t-motif">
+    <h2 id="t-motif">Motif de points</h2>
+    <p class="section-intro">Une trame de points de 1&nbsp;px donne de la matière aux fonds sans dessin. Le pas grandit avec la surface.</p>
+    <div class="motifs">
+      <div class="motif motif-fond"><p><strong>Fond de page</strong> · <code>--point</code> sur <code>--fond</code>, pas de 22&nbsp;px</p></div>
+      <div class="motif motif-menu"><p><strong>Menu</strong> · blanc à 7&nbsp;% sur <code>--menu</code>, pas de 16&nbsp;px</p></div>
+      <div class="motif motif-bandeau"><p><strong>Bandeau, carte de marge</strong> · blanc à 8&nbsp;%, pas de 18 et 16&nbsp;px</p></div>
+    </div>
+  </section>
+
+  <!-- ================= shadcn/ui ================= -->
+  <section class="section-vitrine" id="shadcn" aria-labelledby="t-shadcn">
+    <h2 id="t-shadcn">Correspondance shadcn/ui</h2>
+    <p class="section-intro">Base retenue : Tailwind et shadcn/ui. Chaque variable de shadcn/ui pointe vers un jeton d'app.html. Le thème sombre se branche sur l'attribut <code>data-theme</code> (valeur <code>sombre</code>) au lieu de la classe <code>dark</code>. Valeurs lues dans les panneaux clair et sombre ci-dessus.</p>
+    <div class="carte">
+      <table class="tableau tableau-shadcn" id="tableau-shadcn">
+        <thead>
+          <tr><th scope="col">Variable shadcn/ui</th><th scope="col">Jeton</th><th scope="col">Clair</th><th scope="col">Sombre</th><th scope="col">Remarque</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  /* ---------- Bascule clair / sombre, partagée avec app.html ---------- */
+  function appliquerTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme-app", theme);
+    const bouton = document.getElementById("bouton-theme");
+    bouton.setAttribute("aria-pressed", String(theme === "sombre"));
+    document.getElementById("libelle-theme").textContent =
+      theme === "sombre" ? "Mode clair" : "Mode sombre";
+  }
+
+  document.getElementById("bouton-theme").addEventListener("click", () => {
+    const actuel = document.documentElement.dataset.theme;
+    appliquerTheme(actuel === "sombre" ? "clair" : "sombre");
+  });
+  appliquerTheme(document.documentElement.dataset.theme);
+
+  /* ---------- Contraste WCAG, calculé sur les couleurs résolues ---------- */
+  function lireRgb(valeur) {
+    const n = valeur.match(/[\d.]+/g).map(Number);
+    return { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 };
+  }
+
+  function superposer(haut, bas) {
+    const melange = (h, b) => h * haut.a + b * (1 - haut.a);
+    return { r: melange(haut.r, bas.r), g: melange(haut.g, bas.g), b: melange(haut.b, bas.b), a: 1 };
+  }
+
+  function luminance(couleur) {
+    const canal = (v) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * canal(couleur.r) + 0.7152 * canal(couleur.g) + 0.0722 * canal(couleur.b);
+  }
+
+  /** Rapport de contraste entre une encre et un fond posé sur une base opaque. */
+  function contraste(encre, fond, base) {
+    const fondReel = superposer(lireRgb(fond), lireRgb(base));
+    const encreReelle = superposer(lireRgb(encre), fondReel);
+    const [clair, sombre] = [luminance(encreReelle), luminance(fondReel)].sort((x, y) => y - x);
+    return (clair + 0.05) / (sombre + 0.05);
+  }
+</script>
+<script>
+  /* ---------- Nuanciers : la liste des jetons par groupe ---------- */
+  const GROUPES = {
+    surfaces: [
+      { nom: "--fond" },
+      { nom: "--point", motif: true },
+      { nom: "--surface" },
+      { nom: "--surface-2" },
+      { nom: "--surface-3" },
+      { nom: "--trait" },
+      { encre: "--texte", fond: "--surface", exemple: "Aa" },
+      { encre: "--texte-2", fond: "--surface", exemple: "Aa" },
+    ],
+    marque: [
+      { nom: "--marque" },
+      { nom: "--marque-fonce" },
+      { nom: "--marque-vif" },
+      { nom: "--marque-teinte" },
+      { encre: "--marque-texte", fond: "--surface", exemple: "Aa" },
+      { encre: "--marque-texte", fond: "--marque-teinte", exemple: "Aa" },
+      { encre: "--sur-primaire", fond: "--primaire", exemple: "Aa" },
+      { nom: "--primaire-survol" },
+      { nom: "--focus" },
+    ],
+    ambre: [
+      { nom: "--lime" },
+      { nom: "--lime-fonce" },
+      { encre: "--sur-lime", fond: "--lime", exemple: "Aa" },
+    ],
+    menu: [
+      { nom: "--menu" },
+      { nom: "--menu-survol", base: "--menu" },
+      { nom: "--bandeau-1" },
+      { nom: "--bandeau-2" },
+      { encre: "--sur-sombre", fond: "--menu", exemple: "Aa" },
+      { encre: "--sur-sombre-2", fond: "--menu", exemple: "Aa" },
+    ],
+    graphes: [{ nom: "--barre" }, { nom: "--barre-active" }, { nom: "--ligne-jour" }],
+    devis: [
+      { encre: "--b-brouillon", fond: "--b-brouillon-fond", badge: "b-brouillon", exemple: "Brouillon" },
+      { encre: "--b-envoye", fond: "--b-envoye-fond", badge: "b-envoye", exemple: "Envoyé" },
+      { encre: "--b-accepte", fond: "--b-accepte-fond", badge: "b-accepte", exemple: "Accepté" },
+      { encre: "--b-refuse", fond: "--b-refuse-fond", badge: "b-refuse", exemple: "Refusé" },
+      { encre: "--b-paye", fond: "--b-paye-fond", badge: "b-paye", exemple: "Payé" },
+    ],
+    chantiers: [
+      { encre: "--b-avenir", fond: "--b-avenir-fond", badge: "b-avenir", exemple: "À venir" },
+      { encre: "--sur-lime", fond: "--lime", badge: "b-encours", exemple: "En cours" },
+      { encre: "--b-termine", fond: "--b-termine-fond", badge: "b-termine", exemple: "Terminé" },
+    ],
+    signaux: [
+      { encre: "--danger-texte", fond: "--danger-fond", exemple: "Aa" },
+      { encre: "--danger", fond: "--surface", exemple: "−610" },
+      { nom: "--danger-trait" },
+      { encre: "--alerte", fond: "--alerte-fond", exemple: "Aa" },
+      { nom: "--alerte-trait" },
+      { encre: "--info", fond: "--info-fond", exemple: "Aa" },
+    ],
+  };
+
+  const valeur = (element, nom) => getComputedStyle(element).getPropertyValue(nom).trim();
+  const ratioTexte = (ratio) => `${ratio.toFixed(1).replace(".", ",")}:1`;
+
+  /** Pastille de couleur seule : le jeton posé sur sa base (surface par défaut). */
+  function pastilleFond(jeton) {
+    const pastille = document.createElement("span");
+    pastille.className = "pastille";
+    const base = jeton.base ?? "--surface";
+    pastille.style.background = `linear-gradient(var(${jeton.nom}), var(${jeton.nom})), var(${base})`;
+    if (jeton.motif) {
+      pastille.style.background = `radial-gradient(var(--point) 1px, transparent 1.4px) 0 0 / 8px 8px, var(--fond)`;
+    }
+    return pastille;
+  }
+
+  /** Pastille encre sur fond : un vrai badge quand le jeton en a un. */
+  function pastilleEncre(jeton) {
+    const pastille = document.createElement("span");
+    pastille.textContent = jeton.exemple;
+    if (jeton.badge) {
+      pastille.className = `badge ${jeton.badge}`;
+      return pastille;
+    }
+    pastille.className = "pastille";
+    pastille.style.color = `var(${jeton.encre})`;
+    pastille.style.background = `linear-gradient(var(${jeton.fond}), var(${jeton.fond})), var(--surface)`;
+    return pastille;
+  }
+
+  function texteDe(balise, classe, contenu) {
+    const element = document.createElement(balise);
+    element.className = classe;
+    element.textContent = contenu;
+    return element;
+  }
+</script>
+<script>
+  /** Une ligne du nuancier : pastille, nom, valeur calculée, contraste. */
+  function ligneNuance(jeton, panneau) {
+    const ligne = document.createElement("li");
+    ligne.className = "nuance";
+    const estPaire = Boolean(jeton.encre);
+    const pastille = estPaire ? pastilleEncre(jeton) : pastilleFond(jeton);
+    const cellule = document.createElement("span");
+    cellule.append(pastille);
+    const noms = estPaire ? `${jeton.encre} sur ${jeton.fond}` : jeton.nom;
+    const valeurs = estPaire
+      ? `${valeur(panneau, jeton.encre)} · ${valeur(panneau, jeton.fond)}`
+      : valeur(panneau, jeton.nom);
+    const textes = document.createElement("span");
+    textes.append(texteDe("span", "nuance-nom", noms), document.createElement("br"));
+    textes.append(texteDe("span", "nuance-valeur", valeurs));
+    ligne.append(cellule, textes);
+    ligne.append(estPaire ? puceContraste(jeton, panneau) : document.createElement("span"));
+    return ligne;
+  }
+
+  /** Couleur d'un jeton résolue en rgb() par le navigateur, dans le thème du panneau. */
+  function resoudre(panneau, nom) {
+    const sonde = document.createElement("span");
+    sonde.style.color = `var(${nom})`;
+    panneau.append(sonde);
+    const couleur = getComputedStyle(sonde).color;
+    sonde.remove();
+    return couleur;
+  }
+
+  function puceContraste(jeton, panneau) {
+    const base = resoudre(panneau, "--surface");
+    const ratio = contraste(resoudre(panneau, jeton.encre), resoudre(panneau, jeton.fond), base);
+    const puce = texteDe("span", "puce ratio", `contraste ${ratioTexte(ratio)}`);
+    if (ratio < 4.5) puce.classList.add("ratio-faible");
+    return puce;
+  }
+
+  function construireNuanciers() {
+    for (const groupe of document.querySelectorAll(".groupe-couleurs")) {
+      const colonnes = document.createElement("div");
+      colonnes.className = "colonnes-themes";
+      for (const theme of ["clair", "sombre"]) {
+        const panneau = document.createElement("div");
+        panneau.className = "panneau";
+        panneau.dataset.theme = theme;
+        const liste = document.createElement("ul");
+        liste.className = "nuances";
+        liste.setAttribute("aria-label", `${groupe.querySelector("h3").textContent}, thème ${theme}`);
+        panneau.append(liste);
+        colonnes.append(panneau);
+      }
+      groupe.append(colonnes);
+      for (const panneau of colonnes.children) {
+        const liste = panneau.querySelector(".nuances");
+        for (const jeton of GROUPES[groupe.dataset.groupe]) liste.append(ligneNuance(jeton, panneau));
+      }
+    }
+  }
+
+  /** Taille, graisse et interlettrage lus sur l'exemple réellement rendu. */
+  function mesurerTypographie() {
+    for (const ligne of document.querySelectorAll(".tableau-typo tbody tr")) {
+      const style = getComputedStyle(ligne.querySelector("[data-typo]"));
+      const taille = Number.parseFloat(style.fontSize);
+      const espacement = Number.parseFloat(style.letterSpacing) || 0;
+      const em = (espacement / taille).toFixed(3).replace(".", ",");
+      const interlettrage = espacement === 0 ? "0" : `${em} em`;
+      ligne.querySelector("[data-mesure]").textContent =
+        `${String(taille).replace(".", ",")} px · ${style.fontWeight} · ${interlettrage}`;
+    }
+  }
+
+  function remplirJetons() {
+    for (const cible of document.querySelectorAll("[data-jeton]")) {
+      cible.textContent = valeur(cible, cible.dataset.jeton);
+    }
+  }
+</script>
+<script>
+  /* ---------- Correspondance shadcn/ui → jetons ---------- */
+  const SHADCN = [
+    ["--background", "--fond", "fond de page"],
+    ["--foreground", "--texte", ""],
+    ["--card", "--surface", "carte : rayon 20 px, --ombre-1"],
+    ["--card-foreground", "--texte", ""],
+    ["--popover", "--surface", "avec --ombre-2"],
+    ["--popover-foreground", "--texte", ""],
+    ["--primary", "--primaire", "bleu en clair, ambre en sombre"],
+    ["--primary-foreground", "--sur-primaire", ""],
+    ["--secondary", "--marque-teinte", "bouton « doux » (.btn-doux)"],
+    ["--secondary-foreground", "--marque-texte", ""],
+    ["--muted", "--surface-2", "en-têtes de tableau, méta, résultats"],
+    ["--muted-foreground", "--texte-2", "libellés, aides, textes secondaires"],
+    ["--accent", "--surface-2", "survol des lignes ; l'accent shadcn n'est pas l'ambre"],
+    ["--accent-foreground", "--texte", ""],
+    ["--destructive", "--danger", "le bouton danger d'app.html : --danger-texte sur --surface, bordé --danger-trait"],
+    ["--border", "--trait", ""],
+    ["--input", "--trait", "fond des champs : --surface-2"],
+    ["--ring", "--focus", "contour 2,5 px, décalé de 2 px"],
+    ["--radius", "14px", "proposé, aucun jeton de rayon dans app.html : ×0,8 ≈ 11 (tuile), ×1,4 ≈ 20 (carte), ×1,8 ≈ 25 (bandeau 24) ; boutons et champs en rounded-full"],
+    ["--sidebar", "--menu", ""],
+    ["--sidebar-foreground", "--sur-sombre", "liens au repos : --sur-sombre-2"],
+    ["--sidebar-primary", "--lime", "page courante du menu"],
+    ["--sidebar-primary-foreground", "--sur-lime", ""],
+    ["--sidebar-accent", "--menu-survol", ""],
+    ["--sidebar-accent-foreground", "--sur-sombre", ""],
+    ["--sidebar-border", "rgb(255 255 255 / 0.12)", "manque : valeur en dur dans app.html"],
+    ["--sidebar-ring", "--lime", "le menu pose --focus: var(--lime)"],
+    ["--chart-1", "--barre-active", "semaine courante"],
+    ["--chart-2", "--barre", "autres semaines"],
+    ["--chart-3", "--marque-vif", "jauge d'acceptation"],
+    ["--chart-4", "--lime", "valeur mise en avant"],
+    ["--chart-5", "—", "manque : aucun graphe à cinq séries dans le lot"],
+    ["--ambre (ajoutée)", "--lime", "variable propre au projet : l'accent de marque"],
+    ["--ambre-foreground (ajoutée)", "--sur-lime", ""],
+  ];
+
+  function celluleValeur(jeton, panneau) {
+    const td = document.createElement("td");
+    if (!jeton.startsWith("--")) {
+      td.textContent = jeton;
+      return td;
+    }
+    const temoin = document.createElement("span");
+    temoin.className = "temoin";
+    temoin.style.background = valeur(panneau, jeton);
+    td.append(temoin, valeur(panneau, jeton));
+    return td;
+  }
+
+  function remplirShadcn() {
+    const clair = document.querySelector('.panneau[data-theme="clair"] .nuances');
+    const sombre = document.querySelector('.panneau[data-theme="sombre"] .nuances');
+    const corps = document.querySelector("#tableau-shadcn tbody");
+    for (const [variable, jeton, remarque] of SHADCN) {
+      const ligne = document.createElement("tr");
+      ligne.append(texteDe("td", "fort", variable), texteDe("td", "", jeton));
+      ligne.append(celluleValeur(jeton, clair), celluleValeur(jeton, sombre));
+      const note = texteDe("td", "", remarque);
+      if (remarque.startsWith("manque")) note.classList.add("manque");
+      ligne.append(note);
+      corps.append(ligne);
+    }
+  }
+
+  /* ---------- Démonstration des courbes, une seule fois par clic ---------- */
+  function preparerMouvement() {
+    const demo = document.getElementById("demo-mouvement");
+    const mesurer = () => {
+      const rail = demo.querySelector(".rail");
+      demo.style.setProperty("--course", `${rail.clientWidth - 34}px`);
+    };
+    mesurer();
+    window.addEventListener("resize", mesurer);
+    document.getElementById("bouton-mouvement").addEventListener("click", () => {
+      for (const rail of demo.querySelectorAll(".rail")) rail.classList.toggle("au-bout");
+    });
+  }
+
+  construireNuanciers();
+  mesurerTypographie();
+  remplirJetons();
+  remplirShadcn();
+  preparerMouvement();
+  document.fonts.ready.then(mesurerTypographie);
+</script>
+</body>
+</html>

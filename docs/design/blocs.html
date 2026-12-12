@@ -1,0 +1,2471 @@
+<!-- Vitrine de référence du design system — les blocs du lot initial (s01 à s08), chacun dans
+     ses états. Faite des seuls jetons et composants de docs/design/app.html. Référence, pas du
+     code à copier. Données fictives. -->
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — les blocs dans leurs états</title>
+<script>
+  document.documentElement.dataset.theme =
+    localStorage.getItem("theme-app") === "sombre" ? "sombre" : "clair";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  @property --angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 40deg;
+  }
+
+  /* Jetons recopiés d'app.html, à l'identique. */
+  :root,
+  [data-theme="clair"] {
+    --police: "Plus Jakarta Sans", system-ui, sans-serif;
+    --fond: #f2f5fa;
+    --point: #d3dbe8;
+    --surface: #ffffff;
+    --surface-2: #f1f4f9;
+    --surface-3: #e3e9f2;
+    --trait: #dbe2ed;
+    --texte: #0d1830;
+    --texte-2: #4c5a72;
+    --marque: #1d4ed8;
+    --marque-fonce: #1e3a8a;
+    --marque-vif: #2563eb;
+    --marque-teinte: #e0e9fd;
+    --marque-texte: #1d4ed8;
+    --bandeau-1: #172554;
+    --bandeau-2: #1e3a8a;
+    --menu: #172554;
+    --menu-survol: rgb(255 255 255 / 0.09);
+    --sur-sombre: #ffffff;
+    --sur-sombre-2: #d4e2ff;
+    --lime: #fbbf24;
+    --lime-fonce: #f59e0b;
+    --sur-lime: #2b1a02;
+    --primaire: #1d4ed8;
+    --primaire-survol: #1e3a8a;
+    --sur-primaire: #ffffff;
+    --focus: #1d4ed8;
+    --barre: #cddcfb;
+    --barre-active: #1d4ed8;
+    --ligne-jour: #1d4ed8;
+    --b-brouillon-fond: #e3e9f2;
+    --b-brouillon: #4c5a72;
+    --b-envoye-fond: #e2ecff;
+    --b-envoye: #1b4db0;
+    --b-accepte-fond: #d9f4e7;
+    --b-accepte: #0a6741;
+    --b-refuse-fond: #fde4e1;
+    --b-refuse: #b0221a;
+    --b-paye-fond: #fbbf24;
+    --b-paye: #2b1a02;
+    --b-avenir-fond: #e0e9fd;
+    --b-avenir: #1e40af;
+    --b-termine-fond: #e3e9f2;
+    --b-termine: #4c5a72;
+    --danger: #b3261e;
+    --danger-fond: #fdeceb;
+    --danger-trait: #f3b8b2;
+    --danger-texte: #7d1c15;
+    --alerte: #8a4a00;
+    --alerte-fond: #fff0d4;
+    --alerte-trait: #f2c27a;
+    --info: #1b4db0;
+    --info-fond: #e2ecff;
+    --ombre-1: 0 1px 2px rgb(14 31 34 / 0.05), 0 6px 18px -10px rgb(14 31 34 / 0.12);
+    --ombre-2: 0 2px 4px rgb(14 31 34 / 0.05), 0 18px 34px -16px rgb(14 31 34 / 0.2);
+    --ressort: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: light;
+  }
+
+  [data-theme="sombre"] {
+    --fond: #0a0f1c;
+    --point: #1a2236;
+    --surface: #111829;
+    --surface-2: #161e31;
+    --surface-3: #1f2840;
+    --trait: #27324b;
+    --texte: #e8edf7;
+    --texte-2: #9fabc2;
+    --marque: #1d4ed8;
+    --marque-fonce: #1e3a8a;
+    --marque-vif: #60a5fa;
+    --marque-teinte: #15244a;
+    --marque-texte: #9cc0ff;
+    --bandeau-1: #0f1d44;
+    --bandeau-2: #172a5e;
+    --menu: #0b1530;
+    --menu-survol: rgb(255 255 255 / 0.07);
+    --sur-sombre-2: #c9dbff;
+    --lime: #fbbf24;
+    --lime-fonce: #fcd34d;
+    --sur-lime: #2b1a02;
+    --primaire: #fbbf24;
+    --primaire-survol: #fcd34d;
+    --sur-primaire: #2b1a02;
+    --focus: #fbbf24;
+    --barre: #233866;
+    --barre-active: #fbbf24;
+    --ligne-jour: #fbbf24;
+    --b-brouillon-fond: #1f2840;
+    --b-brouillon: #9fabc2;
+    --b-envoye-fond: rgb(96 146 255 / 0.17);
+    --b-envoye: #a9c5ff;
+    --b-accepte-fond: rgb(52 211 153 / 0.15);
+    --b-accepte: #79e7bd;
+    --b-refuse-fond: rgb(248 113 113 / 0.16);
+    --b-refuse: #fdaaa4;
+    --b-paye-fond: #fbbf24;
+    --b-paye: #2b1a02;
+    --b-avenir-fond: rgb(96 165 250 / 0.18);
+    --b-avenir: #a9cbff;
+    --b-termine-fond: #1f2840;
+    --b-termine: #9fabc2;
+    --danger: #fd8f86;
+    --danger-fond: rgb(248 113 113 / 0.1);
+    --danger-trait: rgb(248 113 113 / 0.38);
+    --danger-texte: #fecdc8;
+    --alerte: #fcc77a;
+    --alerte-fond: rgb(251 191 36 / 0.12);
+    --alerte-trait: rgb(251 191 36 / 0.4);
+    --info: #a9c5ff;
+    --info-fond: rgb(96 146 255 / 0.15);
+    --ombre-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -12px rgb(0 0 0 / 0.5);
+    --ombre-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 36px -16px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+  }
+
+  /* Jetons DÉRIVÉS — absents d'app.html, construits à partir de jetons existants.
+     À valider avant de les inscrire au design system. */
+  :root,
+  [data-theme] {
+    --succes: var(--b-accepte);
+    --succes-fond: var(--b-accepte-fond);
+    --succes-trait: color-mix(in srgb, var(--b-accepte) 35%, transparent);
+    --info-trait: color-mix(in srgb, var(--info) 35%, transparent);
+    --squelette: var(--surface-3);
+    --squelette-nuit: rgb(255 255 255 / 0.14);
+  }
+</style>
+<style>
+  /* ---------- Base, reprise d'app.html ---------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scrollbar-color: var(--surface-3) var(--fond);
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--police);
+    font-size: 14.5px;
+    line-height: 1.5;
+    word-spacing: 0.06em;
+    color: var(--texte);
+    background-color: var(--fond);
+    background-image: radial-gradient(var(--point) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    caret-color: var(--marque-vif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--lime);
+    color: var(--sur-lime);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* app.html titre ses cartes en h2 ; ici elles sont en h4 sous les titres de la vitrine. */
+  h2,
+  h4 {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .ic {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .num,
+  .tableau {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .masque {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- Boutons ---------- */
+  .btn {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.18s var(--sortie),
+      border-color 0.18s var(--sortie),
+      transform 0.22s var(--ressort);
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primaire {
+    color: var(--sur-primaire);
+    background: var(--primaire);
+  }
+
+  .btn-primaire:hover {
+    background: var(--primaire-survol);
+  }
+
+  .btn-contour {
+    color: var(--texte);
+    border-color: var(--trait);
+    background: var(--surface);
+  }
+
+  .btn-contour:hover {
+    border-color: var(--marque-vif);
+  }
+
+  .btn-doux {
+    color: var(--marque-texte);
+    background: var(--marque-teinte);
+  }
+
+  .btn-doux:hover {
+    border-color: var(--marque-vif);
+  }
+
+  .btn-fantome {
+    min-height: 36px;
+    padding: 0 14px;
+    color: var(--marque-texte);
+    background: transparent;
+    border-color: var(--trait);
+    border-style: dashed;
+  }
+
+  .btn-fantome:hover {
+    background: var(--marque-teinte);
+  }
+
+  .btn-lime {
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .btn-lime:hover {
+    background: var(--lime-fonce);
+  }
+
+  .btn-verre {
+    color: var(--sur-sombre);
+    border-color: rgb(255 255 255 / 0.22);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .btn-verre:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .btn-danger {
+    color: var(--danger-texte);
+    border-color: var(--danger-trait);
+    background: var(--surface);
+  }
+
+  .btn-danger:hover {
+    border-color: var(--danger);
+  }
+
+  /* États absents d'app.html : désactivé reprend la recette de .page:disabled. */
+  .btn:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .btn[aria-busy="true"] {
+    opacity: 0.8;
+  }
+
+  [data-theme="clair"] .ic-soleil,
+  [data-theme="sombre"] .ic-lune {
+    display: none;
+  }
+</style>
+<style>
+  /* ---------- Badges, puces, avatars ---------- */
+  .badge {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .b-brouillon {
+    color: var(--b-brouillon);
+    background: var(--b-brouillon-fond);
+  }
+
+  .b-envoye {
+    color: var(--b-envoye);
+    background: var(--b-envoye-fond);
+  }
+
+  .b-accepte {
+    color: var(--b-accepte);
+    background: var(--b-accepte-fond);
+  }
+
+  .b-refuse {
+    color: var(--b-refuse);
+    background: var(--b-refuse-fond);
+  }
+
+  .b-paye {
+    color: var(--b-paye);
+    background: var(--b-paye-fond);
+  }
+
+  .b-avenir {
+    color: var(--b-avenir);
+    background: var(--b-avenir-fond);
+  }
+
+  .b-encours {
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .b-termine {
+    color: var(--b-termine);
+    background: var(--b-termine-fond);
+  }
+
+  .puce {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texte-2);
+    background: var(--surface-3);
+  }
+
+  .puce-lime {
+    font-weight: 800;
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .av-teal {
+    background: #0b5d57;
+  }
+
+  .av-violet {
+    background: #6d28d9;
+  }
+
+  .av-rose {
+    background: #be185d;
+  }
+
+  .av-bleu {
+    background: #1d4ed8;
+  }
+
+  .av-orange {
+    background: #c2410c;
+  }
+
+  /* ---------- Cartes et tableaux ---------- */
+  .carte {
+    border: 1px solid var(--trait);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--ombre-1);
+  }
+
+  .survol {
+    transition:
+      transform 0.22s var(--sortie),
+      box-shadow 0.22s var(--sortie),
+      border-color 0.22s var(--sortie);
+  }
+
+  .survol:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--marque-vif) 45%, var(--trait));
+    box-shadow: var(--ombre-2);
+  }
+
+  .carte-tete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 14px;
+  }
+
+  .carte-tete p {
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+
+  .tableau {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+
+  .tableau th {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--texte-2);
+    background: var(--surface-2);
+    border-top: 1px solid var(--trait);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .tableau td {
+    padding: 13px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .tableau td.fort,
+  .cellule-client {
+    white-space: nowrap;
+  }
+
+  .tableau tbody tr {
+    transition: background-color 0.15s var(--sortie);
+  }
+
+  .tableau tbody tr:hover {
+    background: var(--surface-2);
+  }
+
+  .tableau tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .tableau .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .tableau .fort {
+    font-weight: 700;
+  }
+
+  .tableau .doux {
+    color: var(--texte-2);
+  }
+
+  .cellule-client {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .lien-ligne {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .lien-ligne::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .ligne-lien {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .ligne-lien:hover .lien-ligne {
+    text-decoration: underline;
+  }
+</style>
+<style>
+  /* ---------- Bandeau, verre, indicateurs ---------- */
+  .fond-nuit {
+    border-radius: 18px;
+    color: var(--sur-sombre);
+    background:
+      radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px) 0 0 / 18px 18px,
+      linear-gradient(120deg, var(--bandeau-1), var(--bandeau-2));
+  }
+
+  .indicateurs {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .indicateur {
+    position: relative;
+    padding: 20px 22px;
+  }
+
+  .indicateur-libelle {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--texte-2);
+  }
+
+  .tuile {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 11px;
+    color: var(--marque-texte);
+    background: var(--marque-teinte);
+  }
+
+  .indicateur-valeur {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin-top: 14px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .indicateur-pied {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--texte-2);
+  }
+
+  .jauge {
+    position: relative;
+    height: 10px;
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-3);
+  }
+
+  .jauge-remplie {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--marque-vif);
+  }
+
+  .lumineuse {
+    isolation: isolate;
+  }
+
+  .lumineuse::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 2px;
+    border-radius: 21px;
+    background: conic-gradient(
+      from var(--angle),
+      transparent 0deg,
+      transparent 190deg,
+      var(--marque-vif) 260deg,
+      var(--lime) 320deg,
+      transparent 360deg
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .t-danger {
+    color: var(--danger);
+    background: var(--danger-fond);
+  }
+
+  .t-alerte {
+    color: var(--alerte);
+    background: var(--alerte-fond);
+  }
+
+  /* ---------- Recherche, champs, pagination ---------- */
+  .outils {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 16px 14px;
+  }
+
+  .recherche {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 340px;
+  }
+
+  .recherche .ic {
+    position: absolute;
+    left: 14px;
+    color: var(--texte-2);
+    pointer-events: none;
+  }
+
+  .champ {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--texte);
+    background: var(--surface-2);
+    transition:
+      border-color 0.18s var(--sortie),
+      background-color 0.18s var(--sortie);
+  }
+
+  .champ::placeholder {
+    color: var(--texte-2);
+  }
+
+  .champ:hover {
+    border-color: color-mix(in srgb, var(--marque-vif) 50%, var(--trait));
+  }
+
+  .champ:focus-visible {
+    outline-offset: 0;
+    background: var(--surface);
+  }
+
+  .recherche .champ {
+    padding-left: 42px;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-top: 1px solid var(--trait);
+    font-size: 13.5px;
+    color: var(--texte-2);
+  }
+
+  .pages {
+    display: flex;
+    gap: 6px;
+  }
+
+  .page {
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 6px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--texte);
+    background: var(--surface);
+    cursor: pointer;
+    transition:
+      border-color 0.18s var(--sortie),
+      transform 0.22s var(--ressort);
+  }
+
+  .page:hover {
+    border-color: var(--marque-vif);
+  }
+
+  .page:active {
+    transform: scale(0.94);
+  }
+
+  .page:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .page[aria-current="page"] {
+    border-color: var(--primaire);
+    color: var(--sur-primaire);
+    background: var(--primaire);
+  }
+
+  .compteur {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--texte-2);
+    background: var(--surface-3);
+  }
+
+  .compteur-plein {
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+</style>
+<style>
+  /* ---------- Devis : alerte, lignes, totaux, marge ---------- */
+  .alerte-bloc {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    border: 1px solid var(--danger-trait);
+    border-radius: 18px;
+    color: var(--danger-texte);
+    background: var(--danger-fond);
+  }
+
+  .alerte-bloc .tuile {
+    color: #ffffff;
+    background: #b3261e;
+  }
+
+  .alerte-bloc strong {
+    display: block;
+    font-weight: 800;
+  }
+
+  .alerte-bloc .actions {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+    flex-wrap: nowrap;
+  }
+
+  .ligne-probleme {
+    background: var(--danger-fond);
+  }
+
+  .tableau .ligne-probleme:hover {
+    background: var(--danger-fond);
+  }
+
+  .negatif {
+    font-weight: 800;
+    color: var(--danger);
+  }
+
+  .sans-prix {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #b3261e;
+  }
+
+  .ref {
+    font-size: 13px;
+    color: var(--texte-2);
+    white-space: nowrap;
+  }
+
+  .qte-bloc {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .qte {
+    width: 52px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--trait);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--texte);
+    background: var(--surface);
+  }
+
+  .qte:hover {
+    border-color: var(--marque-vif);
+  }
+
+  .qte-modifiee {
+    border-color: var(--alerte-trait);
+    background: var(--alerte-fond);
+  }
+
+  .modifiee {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--alerte);
+    background: var(--alerte-fond);
+  }
+
+  .modifiee .ic,
+  .sans-prix .ic {
+    width: 13px;
+    height: 13px;
+  }
+
+  .ligne-libre {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--texte-2);
+  }
+
+  .pied-lignes {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--trait);
+  }
+
+  .bloc {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px;
+  }
+
+  .bloc h4 {
+    margin-bottom: 14px;
+  }
+
+  .etiquette {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texte-2);
+  }
+
+  .totaux {
+    margin: 0;
+  }
+
+  .totaux div {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    color: var(--texte-2);
+  }
+
+  .totaux dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--texte);
+  }
+
+  .totaux .sous-total {
+    margin-top: 4px;
+    padding-top: 11px;
+    border-top: 1px solid var(--trait);
+    font-weight: 700;
+    color: var(--texte);
+  }
+
+  .totaux .total-ttc {
+    align-items: baseline;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-weight: 800;
+    color: var(--texte);
+    background: var(--surface-2);
+  }
+
+  .totaux .total-ttc dd {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+</style>
+<style>
+  .carte-marge {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 24px;
+    overflow: hidden;
+    border-radius: 20px;
+    color: var(--sur-sombre);
+    background:
+      radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px) 0 0 / 16px 16px,
+      linear-gradient(140deg, var(--bandeau-1), var(--bandeau-2));
+    box-shadow: var(--ombre-2);
+  }
+
+  .carte-marge h4 {
+    color: var(--sur-sombre-2);
+  }
+
+  .marge-valeur {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .marge-pct {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  /* Marge négative : le fond danger plein en dur d'app.html (.sans-prix). */
+  .marge-pct-negative {
+    color: #ffffff;
+    background: #b3261e;
+  }
+
+  .marge-piste {
+    position: relative;
+    height: 14px;
+    margin-top: 18px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .marge-remplie {
+    position: relative;
+    width: var(--part, 26.2%);
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--lime);
+  }
+
+  .marge-remplie::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.8) 50%, transparent 85%);
+    transform: translateX(-110%);
+  }
+
+  .marge-echelle {
+    display: flex;
+    margin-bottom: 18px;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sur-sombre-2);
+  }
+
+  .marge-cout {
+    margin-top: auto;
+    padding: 10px 14px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 14px;
+    font-size: 14px;
+    color: var(--sur-sombre-2);
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .marge-cout strong {
+    color: var(--sur-sombre);
+  }
+
+  /* ---------- Frise des chantiers ---------- */
+  .frise {
+    padding: 0 20px 20px;
+  }
+
+  .legende {
+    display: flex;
+    gap: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texte-2);
+  }
+
+  .legende span {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .legende i {
+    width: 22px;
+    height: 10px;
+    border-radius: 999px;
+  }
+
+  .frise-ligne {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 196px;
+    align-items: center;
+    min-height: 56px;
+  }
+
+  .frise-entete {
+    min-height: 34px;
+  }
+
+  .frise-nom {
+    padding-right: 16px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+
+  .frise-nom strong {
+    display: block;
+  }
+
+  .frise-nom span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--texte-2);
+  }
+
+  .frise-dates {
+    padding-left: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--texte-2);
+  }
+
+  .piste {
+    position: relative;
+    height: 56px;
+    border-top: 1px solid var(--trait);
+    background: linear-gradient(
+      to right,
+      var(--trait) 0 1px,
+      transparent 1px 25.2%,
+      var(--trait) 25.2% calc(25.2% + 1px),
+      transparent calc(25.2% + 1px) 49.59%,
+      var(--trait) 49.59% calc(49.59% + 1px),
+      transparent calc(49.59% + 1px) 74.8%,
+      var(--trait) 74.8% calc(74.8% + 1px),
+      transparent calc(74.8% + 1px)
+    );
+  }
+
+  .mois {
+    position: relative;
+    height: 34px;
+  }
+
+  .mois span {
+    position: absolute;
+    bottom: 6px;
+    z-index: 3;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    background: var(--surface);
+    font-weight: 700;
+    color: var(--texte-2);
+  }
+
+  .periode {
+    position: absolute;
+    top: 15px;
+    height: 26px;
+    min-width: 12px;
+    border-radius: 9px;
+  }
+
+  .p-avenir {
+    border: 1.5px solid var(--marque-vif);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--marque-teinte) 0 6px,
+      color-mix(in srgb, var(--marque-vif) 22%, var(--marque-teinte)) 6px 12px
+    );
+  }
+
+  .p-encours {
+    border: 1.5px solid var(--marque);
+    background: var(--lime);
+  }
+
+  .p-termine {
+    background: color-mix(in srgb, var(--texte-2) 55%, var(--surface));
+  }
+</style>
+<style>
+  .hors-axe {
+    position: absolute;
+    top: 15px;
+    left: 8px;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px 0 6px;
+    border: 1px dashed var(--trait);
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--texte-2);
+    background: var(--surface-2);
+  }
+
+  .hors-axe .ic {
+    width: 15px;
+    height: 15px;
+  }
+
+  .aujourdhui {
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    left: 58.94%;
+    z-index: 2;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--ligne-jour);
+    pointer-events: none;
+  }
+
+  .aujourdhui-etiquette {
+    position: absolute;
+    top: 0;
+    left: 58.94%;
+    z-index: 3;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--sur-lime);
+    background: var(--lime);
+    transform: translateX(-50%);
+  }
+
+  .corps-frise {
+    position: relative;
+    padding-top: 30px;
+  }
+
+  .calque-jour {
+    position: absolute;
+    top: 0;
+    right: 196px;
+    bottom: 0;
+    left: 250px;
+    pointer-events: none;
+  }
+
+  .carte:has(> .tableau) {
+    overflow-x: auto;
+  }
+
+  /* ---------- Mouvement : seulement si la personne l'accepte, jamais en boucle ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .marge-remplie::after {
+      animation: reflet 1.6s var(--sortie) 0.8s 1;
+    }
+  }
+
+  @keyframes reflet {
+    0% {
+      transform: translateX(-110%);
+    }
+
+    50%,
+    100% {
+      transform: translateX(110%);
+    }
+  }
+
+  /* ---------- Mise en page de la vitrine ---------- */
+  .barre-vitrine {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    max-width: 1360px;
+    height: 68px;
+    margin: 0 auto;
+    padding: 0 36px;
+  }
+
+  .filtres {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--trait);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .filtre {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--texte-2);
+    text-decoration: none;
+    transition: color 0.2s var(--sortie);
+  }
+
+  .filtre:hover {
+    color: var(--texte);
+  }
+
+  .filtre[aria-current="page"] {
+    color: var(--sur-primaire);
+    background: var(--primaire);
+  }
+
+  .page-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 8px 36px 72px;
+  }
+
+  .entete-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 80ch;
+  }
+
+  .entete-vitrine > p {
+    color: var(--texte-2);
+  }
+
+  .sommaire {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sommaire a {
+    text-decoration: none;
+  }
+
+  .sommaire a:hover {
+    color: var(--texte);
+  }
+</style>
+<style>
+  .section-vitrine {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-margin-top: 16px;
+  }
+
+  .bloc-tete {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .bloc-tete h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .section-intro {
+    max-width: 84ch;
+    margin-top: -6px;
+    color: var(--texte-2);
+  }
+
+  .etats {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+    gap: 20px 16px;
+    align-items: start;
+  }
+
+  .duo {
+    align-items: stretch;
+  }
+
+  .indicateurs .indicateur {
+    flex: 1;
+  }
+
+  .etat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .etat-titre {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .etat-titre span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--texte-2);
+  }
+
+  /* ---------- Squelette : garde la forme, immobile (aucune boucle) ---------- */
+  .squelette {
+    display: block;
+    width: var(--l, 100%);
+    height: 12px;
+    border-radius: 999px;
+    background: var(--squelette);
+  }
+
+  .sq-titre {
+    height: 16px;
+  }
+
+  .sq-chiffre {
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .sq-avatar {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 12px;
+  }
+
+  .sq-champ {
+    width: 52px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .sq-nuit {
+    background: var(--squelette-nuit);
+  }
+
+  .pile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ---------- État vide ---------- */
+  .etat-vide {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    margin: 0 16px 16px;
+    padding: 30px 24px;
+    border: 1px dashed var(--trait);
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .etat-vide .tuile {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 4px;
+    border-radius: 14px;
+  }
+
+  .etat-vide-titre {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .etat-vide-texte {
+    max-width: 46ch;
+    font-size: 13.5px;
+    color: var(--texte-2);
+  }
+
+  .etat-vide .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  /* ---------- Alertes : variantes dérivées de .alerte-bloc ---------- */
+  .alerte-attention {
+    color: var(--alerte);
+    border-color: var(--alerte-trait);
+    background: var(--alerte-fond);
+  }
+
+  .alerte-info {
+    color: var(--info);
+    border-color: var(--info-trait);
+    background: var(--info-fond);
+  }
+
+  .alerte-succes {
+    color: var(--succes);
+    border-color: var(--succes-trait);
+    background: var(--succes-fond);
+  }
+
+  .alerte-attention .tuile {
+    color: var(--surface);
+    background: var(--alerte);
+  }
+
+  .alerte-info .tuile {
+    color: var(--surface);
+    background: var(--info);
+  }
+
+  .alerte-succes .tuile {
+    color: var(--surface);
+    background: var(--succes);
+  }
+
+  .dans-carte {
+    margin: 0 16px 16px;
+  }
+
+  /* ---------- Formulaires ---------- */
+  .formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 4px 20px 20px;
+  }
+
+  .champs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 12px;
+  }
+
+  .champ-large {
+    grid-column: 1 / -1;
+  }
+
+  .obligatoire {
+    font-weight: 800;
+    color: var(--danger);
+  }
+
+  .champ[aria-invalid="true"] {
+    border-color: var(--danger);
+    background: var(--danger-fond);
+  }
+
+  .champ:read-only {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .message-erreur {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--danger);
+  }
+
+  .message-erreur .ic {
+    width: 15px;
+    height: 15px;
+  }
+
+  .formulaire-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .legende-obligatoire {
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+</style>
+<style>
+  /* ---------- Connexion ---------- */
+  .connexion {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px 24px 24px;
+  }
+
+  .societe {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .societe-marque {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--sur-lime);
+    background: var(--lime);
+  }
+
+  .societe-nom {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .connexion-titre {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .connexion .formulaire {
+    padding: 0;
+  }
+
+  .connexion .btn {
+    width: 100%;
+  }
+
+  .alerte-compacte {
+    gap: 10px;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-weight: 700;
+  }
+
+  /* ---------- Boutons : tableau des états ---------- */
+  .tableau-boutons td:first-child {
+    width: 170px;
+  }
+
+  .tableau-boutons td:last-child {
+    font-size: 13px;
+    color: var(--texte-2);
+  }
+
+  .tableau-boutons .cellule-nuit {
+    background:
+      radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px) 0 0 / 18px 18px,
+      linear-gradient(120deg, var(--bandeau-1), var(--bandeau-2));
+  }
+
+  .tableau-boutons tbody tr:hover {
+    background: none;
+  }
+
+  .rangees {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rangee {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 16px 20px;
+    border-top: 1px solid var(--trait);
+  }
+
+  .rangee-contenu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .tableau .colonne-qte {
+    width: 110px;
+  }
+
+  @media (max-width: 1340px) {
+    .frise-ligne {
+      grid-template-columns: 200px minmax(0, 1fr) 188px;
+    }
+
+    .calque-jour {
+      right: 188px;
+      left: 200px;
+    }
+
+    .cellule-client,
+    .tableau th {
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .etats,
+    .indicateurs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display: none">
+  <symbol id="i-clients" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-chantier" viewBox="0 0 24 24"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></symbol>
+  <symbol id="i-devis" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-ouvrages" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-envoyer" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-lune" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-hausse" viewBox="0 0 24 24"><path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-valide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-rafraichir" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+</svg>
+
+<header class="barre-vitrine">
+  <nav class="filtres" aria-label="Vitrines du design system">
+    <a class="filtre" href="design-system.html">Jetons</a>
+    <a class="filtre" href="blocs.html" aria-current="page">Blocs</a>
+    <a class="filtre" href="app.html">Application</a>
+  </nav>
+  <button type="button" class="btn btn-contour" id="bouton-theme" aria-pressed="false">
+    <svg class="ic ic-lune" aria-hidden="true"><use href="#i-lune"/></svg>
+    <svg class="ic ic-soleil" aria-hidden="true"><use href="#i-soleil"/></svg>
+    <span id="libelle-theme">Mode sombre</span>
+  </button>
+</header>
+
+<main class="page-vitrine">
+  <div class="entete-vitrine">
+    <h1>Les blocs dans leurs états</h1>
+    <p>Les blocs du lot initial (s01 à s08), chacun montré rempli, vide, en chargement et en erreur quand ces états ont un sens. Le chargement garde la forme du bloc et ne tourne jamais en boucle. Le nom en pastille est le composant shadcn/ui de départ.</p>
+    <ul class="sommaire">
+      <li><a class="puce" href="#boutons">Boutons</a></li>
+      <li><a class="puce" href="#badges">Badges</a></li>
+      <li><a class="puce" href="#alertes">Alertes</a></li>
+      <li><a class="puce" href="#connexion">Connexion</a></li>
+      <li><a class="puce" href="#formulaire-client">Formulaire client</a></li>
+      <li><a class="puce" href="#liste-clients">Liste des clients</a></li>
+      <li><a class="puce" href="#lignes-devis">Lignes du devis</a></li>
+      <li><a class="puce" href="#totaux">Totaux et marge</a></li>
+      <li><a class="puce" href="#indicateurs">Indicateurs</a></li>
+      <li><a class="puce" href="#frise">Frise des chantiers</a></li>
+    </ul>
+  </div>
+
+  <!-- ================= Boutons ================= -->
+  <section class="section-vitrine" id="boutons" aria-labelledby="t-boutons">
+    <div class="bloc-tete"><h2 id="t-boutons">Boutons</h2><span class="puce">shadcn/ui : Button</span></div>
+    <p class="section-intro">Tous en pastille, gras 700, 40&nbsp;px de haut. À l'appui, le bouton rétrécit à 96&nbsp;% avec la courbe <strong>--ressort</strong>. « En cours » ne fait rien tourner : le libellé dit ce qui se passe et le bouton ne répond plus.</p>
+    <div class="carte">
+      <table class="tableau tableau-boutons">
+        <thead>
+          <tr><th scope="col">Variante</th><th scope="col">Repos</th><th scope="col">Désactivé</th><th scope="col">En cours</th><th scope="col">Survol</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fort">Principal<br><span class="ref">.btn-primaire</span></td>
+            <td><button type="button" class="btn btn-primaire"><svg class="ic" aria-hidden="true"><use href="#i-envoyer"/></svg>Envoyer au client</button></td>
+            <td><button type="button" class="btn btn-primaire" disabled><svg class="ic" aria-hidden="true"><use href="#i-envoyer"/></svg>Envoyer au client</button></td>
+            <td><button type="button" class="btn btn-primaire" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Envoi en cours…</button></td>
+            <td>Le fond fonce (<strong>--primaire-survol</strong>) : bleu nuit en clair, ambre pâle en sombre.</td>
+          </tr>
+          <tr>
+            <td class="fort">Secondaire<br><span class="ref">.btn-contour</span></td>
+            <td><button type="button" class="btn btn-contour"><svg class="ic" aria-hidden="true"><use href="#i-oeil"/></svg>Aperçu du PDF</button></td>
+            <td><button type="button" class="btn btn-contour" disabled><svg class="ic" aria-hidden="true"><use href="#i-oeil"/></svg>Aperçu du PDF</button></td>
+            <td><button type="button" class="btn btn-contour" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Préparation du PDF…</button></td>
+            <td>La bordure passe au bleu vif (<strong>--marque-vif</strong>).</td>
+          </tr>
+          <tr>
+            <td class="fort">Secondaire teinté<br><span class="ref">.btn-doux</span></td>
+            <td><button type="button" class="btn btn-doux"><svg class="ic" aria-hidden="true"><use href="#i-chantier"/></svg>Nouveau chantier</button></td>
+            <td><button type="button" class="btn btn-doux" disabled><svg class="ic" aria-hidden="true"><use href="#i-chantier"/></svg>Nouveau chantier</button></td>
+            <td><button type="button" class="btn btn-doux" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Création…</button></td>
+            <td>Une bordure bleu vif apparaît autour de la teinte.</td>
+          </tr>
+          <tr>
+            <td class="fort">Verre<br><span class="ref">.btn-verre</span></td>
+            <td class="cellule-nuit"><button type="button" class="btn btn-verre"><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg>Chercher un client</button></td>
+            <td class="cellule-nuit"><button type="button" class="btn btn-verre" disabled><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg>Chercher un client</button></td>
+            <td class="cellule-nuit"><button type="button" class="btn btn-verre" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Ouverture…</button></td>
+            <td>Le voile blanc passe de 8 à 14&nbsp;%. Seulement sur un fond nuit (bandeau, carte de marge).</td>
+          </tr>
+          <tr>
+            <td class="fort">Ambre<br><span class="ref">.btn-lime</span></td>
+            <td><button type="button" class="btn btn-lime"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau devis</button></td>
+            <td><button type="button" class="btn btn-lime" disabled><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau devis</button></td>
+            <td><button type="button" class="btn btn-lime" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Création du devis…</button></td>
+            <td>L'ambre fonce (<strong>--lime-fonce</strong>) en clair, s'éclaircit en sombre.</td>
+          </tr>
+          <tr>
+            <td class="fort">Discret<br><span class="ref">.btn-fantome</span></td>
+            <td><button type="button" class="btn btn-fantome"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une ligne libre</button></td>
+            <td><button type="button" class="btn btn-fantome" disabled><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une ligne libre</button></td>
+            <td><button type="button" class="btn btn-fantome" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Ajout…</button></td>
+            <td>Le pointillé se remplit de la teinte bleue (<strong>--marque-teinte</strong>).</td>
+          </tr>
+          <tr>
+            <td class="fort">Danger<br><span class="ref">.btn-danger</span></td>
+            <td><button type="button" class="btn btn-danger">Retirer la ligne</button></td>
+            <td><button type="button" class="btn btn-danger" disabled>Retirer la ligne</button></td>
+            <td><button type="button" class="btn btn-danger" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Retrait…</button></td>
+            <td>La bordure passe au rouge franc (<strong>--danger</strong>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= Badges ================= -->
+  <section class="section-vitrine" id="badges" aria-labelledby="t-badges">
+    <div class="bloc-tete"><h2 id="t-badges">Badges d'état</h2><span class="puce">shadcn/ui : Badge</span></div>
+    <p class="section-intro">Un point de la couleur de l'encre, puis le mot. Seuls « payé » et « en cours » sont pleins d'ambre : ce sont les états qu'on veut voir de loin.</p>
+    <div class="carte rangees">
+      <div class="rangee" style="border-top: 0">
+        <p class="fort">États du devis</p>
+        <div class="rangee-contenu">
+          <span class="badge b-brouillon">Brouillon</span>
+          <span class="badge b-envoye">Envoyé</span>
+          <span class="badge b-accepte">Accepté</span>
+          <span class="badge b-refuse">Refusé</span>
+          <span class="badge b-paye">Payé</span>
+        </div>
+      </div>
+      <div class="rangee">
+        <p class="fort">Statuts de chantier</p>
+        <div class="rangee-contenu">
+          <span class="badge b-avenir">À venir</span>
+          <span class="badge b-encours">En cours</span>
+          <span class="badge b-termine">Terminé</span>
+        </div>
+      </div>
+      <div class="rangee">
+        <p class="fort">Lignes du devis</p>
+        <div class="rangee-contenu">
+          <span class="modifiee"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg>modifiée</span>
+          <span class="sans-prix"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>sans prix</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Alertes ================= -->
+  <section class="section-vitrine" id="alertes" aria-labelledby="t-alertes">
+    <div class="bloc-tete"><h2 id="t-alertes">Alertes</h2><span class="puce">shadcn/ui : Alert</span></div>
+    <p class="section-intro">Le problème reprend l'alerte du devis d'app.html. Attention, information et succès en sont des variantes, faites des jetons alerte, info et accepté.</p>
+    <div class="etats">
+      <div class="etat">
+        <h3 class="etat-titre">Problème</h3>
+        <div class="alerte-bloc" role="alert">
+          <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg></span>
+          <div>
+            <strong>1 produit sans prix de vente.</strong>
+            <p>« Boîtier de présentation sans fil » sort à 0,00&nbsp;€ : sa ligne perd 610,00&nbsp;€. Fixez son prix dans le catalogue, ou ajustez la ligne.</p>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Attention</h3>
+        <div class="alerte-bloc alerte-attention" role="status">
+          <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg></span>
+          <div>
+            <strong>2 quantités modifiées à la main.</strong>
+            <p>« Prise RJ45 cat. 6 encastrée » et « Goulotte PVC 60×40 » ne suivent plus l'ouvrage type « Salle de réunion visio 12 places ».</p>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Information</h3>
+        <div class="alerte-bloc alerte-info" role="status">
+          <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span>
+          <div>
+            <strong>D-2026-0013 envoyé il y a 9 jours, sans réponse.</strong>
+            <p>Relancer Hôtel du Rhône : direction@hotel-rhone.example.com.</p>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Succès</h3>
+        <div class="alerte-bloc alerte-succes" role="status">
+          <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-valide"/></svg></span>
+          <div>
+            <strong>Client enregistré.</strong>
+            <p>Cabinet Morel &amp; Associés figure maintenant dans la liste des clients.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Connexion (s01) ================= -->
+  <section class="section-vitrine" id="connexion" aria-labelledby="t-connexion">
+    <div class="bloc-tete"><h2 id="t-connexion">Formulaire de connexion</h2><span class="puce">s01</span><span class="puce">shadcn/ui : Card, Form, Input, Label, Button</span></div>
+    <p class="section-intro">Un mauvais mot de passe et un e-mail inconnu donnent le même message : il ne désigne aucun champ.</p>
+    <div class="etats" style="--n: 3">
+      <div class="etat">
+        <h3 class="etat-titre">Vide</h3>
+        <div class="carte connexion">
+          <div class="societe"><span class="societe-marque" aria-hidden="true">DE</span><p class="societe-nom">Delorme Électricité &amp; Audiovisuel</p></div>
+          <p class="connexion-titre">Connexion</p>
+          <form class="formulaire" novalidate>
+            <div><label class="etiquette" for="cx1-email">E-mail</label><input class="champ" id="cx1-email" type="email" autocomplete="username" placeholder="prenom.nom@delorme.example.com"></div>
+            <div><label class="etiquette" for="cx1-mdp">Mot de passe</label><input class="champ" id="cx1-mdp" type="password" autocomplete="current-password"></div>
+            <button type="submit" class="btn btn-primaire">Se connecter</button>
+          </form>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">En cours</h3>
+        <div class="carte connexion">
+          <div class="societe"><span class="societe-marque" aria-hidden="true">DE</span><p class="societe-nom">Delorme Électricité &amp; Audiovisuel</p></div>
+          <p class="connexion-titre">Connexion</p>
+          <form class="formulaire" novalidate aria-busy="true">
+            <div><label class="etiquette" for="cx2-email">E-mail</label><input class="champ" id="cx2-email" type="email" autocomplete="username" value="julien.ferrand@delorme.example.com" readonly></div>
+            <div><label class="etiquette" for="cx2-mdp">Mot de passe</label><input class="champ" id="cx2-mdp" type="password" autocomplete="current-password" value="motdepasse-fictif" readonly></div>
+            <button type="submit" class="btn btn-primaire" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Connexion en cours…</button>
+          </form>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Erreur</h3>
+        <div class="carte connexion">
+          <div class="societe"><span class="societe-marque" aria-hidden="true">DE</span><p class="societe-nom">Delorme Électricité &amp; Audiovisuel</p></div>
+          <p class="connexion-titre">Connexion</p>
+          <form class="formulaire" novalidate>
+            <p class="alerte-bloc alerte-compacte" id="cx3-erreur" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>E-mail ou mot de passe incorrect.</p>
+            <div><label class="etiquette" for="cx3-email">E-mail</label><input class="champ" id="cx3-email" type="email" autocomplete="username" value="julien.ferrand@delorme.example.com" aria-describedby="cx3-erreur"></div>
+            <div><label class="etiquette" for="cx3-mdp">Mot de passe</label><input class="champ" id="cx3-mdp" type="password" autocomplete="current-password" aria-describedby="cx3-erreur"></div>
+            <button type="submit" class="btn btn-primaire">Se connecter</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Formulaire client (s02) ================= -->
+  <section class="section-vitrine" id="formulaire-client" aria-labelledby="t-form-client">
+    <div class="bloc-tete"><h2 id="t-form-client">Formulaire client</h2><span class="puce">s02</span><span class="puce">shadcn/ui : Form, Input, Label, Button</span></div>
+    <p class="section-intro">Nom et e-mail obligatoires, marqués d'un astérisque. Chaque erreur s'écrit sous son champ, reliée à lui, avec le message exact du serveur.</p>
+    <div class="etats">
+      <div class="etat">
+        <h3 class="etat-titre">Vide</h3>
+        <div class="carte">
+          <div class="carte-tete"><h4>Nouveau client</h4><p class="legende-obligatoire"><span class="obligatoire" aria-hidden="true">*</span> obligatoire</p></div>
+          <form class="formulaire" novalidate>
+            <div class="champs">
+              <div class="champ-large"><label class="etiquette" for="fv-nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fv-nom" type="text" required autocomplete="organization"></div>
+              <div><label class="etiquette" for="fv-email">E-mail <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fv-email" type="email" required autocomplete="email"></div>
+              <div><label class="etiquette" for="fv-tel">Téléphone</label><input class="champ" id="fv-tel" type="tel" autocomplete="tel"></div>
+              <div class="champ-large"><label class="etiquette" for="fv-rue">Rue</label><input class="champ" id="fv-rue" type="text" autocomplete="street-address"></div>
+              <div><label class="etiquette" for="fv-cp">Code postal</label><input class="champ" id="fv-cp" type="text" inputmode="numeric" autocomplete="postal-code"></div>
+              <div><label class="etiquette" for="fv-ville">Ville</label><input class="champ" id="fv-ville" type="text" autocomplete="address-level2"></div>
+            </div>
+            <div class="formulaire-actions"><button type="submit" class="btn btn-primaire">Enregistrer le client</button><button type="button" class="btn btn-contour">Annuler</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Rempli</h3>
+        <div class="carte">
+          <div class="carte-tete"><h4>Nouveau client</h4><p class="legende-obligatoire"><span class="obligatoire" aria-hidden="true">*</span> obligatoire</p></div>
+          <form class="formulaire" novalidate>
+            <div class="champs">
+              <div class="champ-large"><label class="etiquette" for="fr-nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fr-nom" type="text" required autocomplete="organization" value="Cabinet Morel &amp; Associés"></div>
+              <div><label class="etiquette" for="fr-email">E-mail <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fr-email" type="email" required autocomplete="email" value="contact@morel.example.com"></div>
+              <div><label class="etiquette" for="fr-tel">Téléphone</label><input class="champ" id="fr-tel" type="tel" autocomplete="tel" value="04 78 00 00 14"></div>
+              <div class="champ-large"><label class="etiquette" for="fr-rue">Rue</label><input class="champ" id="fr-rue" type="text" autocomplete="street-address" value="3 place Bellecour"></div>
+              <div><label class="etiquette" for="fr-cp">Code postal</label><input class="champ" id="fr-cp" type="text" inputmode="numeric" autocomplete="postal-code" value="69002"></div>
+              <div><label class="etiquette" for="fr-ville">Ville</label><input class="champ" id="fr-ville" type="text" autocomplete="address-level2" value="Lyon"></div>
+            </div>
+            <div class="formulaire-actions"><button type="submit" class="btn btn-primaire">Enregistrer le client</button><button type="button" class="btn btn-contour">Annuler</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Envoi en cours <span>champs en lecture seule, bouton occupé</span></h3>
+        <div class="carte">
+          <div class="carte-tete"><h4>Nouveau client</h4><p class="legende-obligatoire"><span class="obligatoire" aria-hidden="true">*</span> obligatoire</p></div>
+          <form class="formulaire" novalidate aria-busy="true">
+            <div class="champs">
+              <div class="champ-large"><label class="etiquette" for="fe-nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fe-nom" type="text" required readonly value="Cabinet Morel &amp; Associés"></div>
+              <div><label class="etiquette" for="fe-email">E-mail <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fe-email" type="email" required readonly value="contact@morel.example.com"></div>
+              <div><label class="etiquette" for="fe-tel">Téléphone</label><input class="champ" id="fe-tel" type="tel" readonly value="04 78 00 00 14"></div>
+              <div class="champ-large"><label class="etiquette" for="fe-rue">Rue</label><input class="champ" id="fe-rue" type="text" readonly value="3 place Bellecour"></div>
+              <div><label class="etiquette" for="fe-cp">Code postal</label><input class="champ" id="fe-cp" type="text" readonly value="69002"></div>
+              <div><label class="etiquette" for="fe-ville">Ville</label><input class="champ" id="fe-ville" type="text" readonly value="Lyon"></div>
+            </div>
+            <div class="formulaire-actions"><button type="submit" class="btn btn-primaire" disabled aria-busy="true"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>Enregistrement…</button><button type="button" class="btn btn-contour" disabled>Annuler</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Erreur <span>formulaire envoyé vide</span></h3>
+        <div class="carte">
+          <div class="carte-tete"><h4>Nouveau client</h4><p class="legende-obligatoire"><span class="obligatoire" aria-hidden="true">*</span> obligatoire</p></div>
+          <form class="formulaire" novalidate>
+            <div class="champs">
+              <div class="champ-large"><label class="etiquette" for="fx-nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fx-nom" type="text" required aria-invalid="true" aria-describedby="fx-nom-erreur"><p class="message-erreur" id="fx-nom-erreur"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>Le nom est obligatoire.</p></div>
+              <div><label class="etiquette" for="fx-email">E-mail <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fx-email" type="email" required aria-invalid="true" aria-describedby="fx-email-erreur"><p class="message-erreur" id="fx-email-erreur"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>L'e-mail est obligatoire.</p></div>
+              <div><label class="etiquette" for="fx-tel">Téléphone</label><input class="champ" id="fx-tel" type="tel"></div>
+              <div class="champ-large"><label class="etiquette" for="fx-rue">Rue</label><input class="champ" id="fx-rue" type="text"></div>
+              <div><label class="etiquette" for="fx-cp">Code postal</label><input class="champ" id="fx-cp" type="text" inputmode="numeric"></div>
+              <div><label class="etiquette" for="fx-ville">Ville</label><input class="champ" id="fx-ville" type="text"></div>
+            </div>
+            <div class="formulaire-actions"><button type="submit" class="btn btn-primaire">Enregistrer le client</button><button type="button" class="btn btn-contour">Annuler</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Erreur <span>e-mail mal formé</span></h3>
+        <div class="carte formulaire" style="padding-top: 20px">
+          <div><label class="etiquette" for="fy-email">E-mail <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fy-email" type="email" required value="contact@morel" aria-invalid="true" aria-describedby="fy-email-erreur"><p class="message-erreur" id="fy-email-erreur"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>L'e-mail n'est pas valide.</p></div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Erreur <span>e-mail déjà pris, refusé par le serveur</span></h3>
+        <div class="carte formulaire" style="padding-top: 20px">
+          <div><label class="etiquette" for="fz-email">E-mail <span class="obligatoire" aria-hidden="true">*</span></label><input class="champ" id="fz-email" type="email" required value="contact@morel.example.com" aria-invalid="true" aria-describedby="fz-email-erreur"><p class="message-erreur" id="fz-email-erreur"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>Un client utilise déjà cet e-mail.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Liste des clients ================= -->
+  <section class="section-vitrine" id="liste-clients" aria-labelledby="t-liste">
+    <div class="bloc-tete"><h2 id="t-liste">Liste paginée avec recherche</h2><span class="puce">s02</span><span class="puce">shadcn/ui : Table, Input, Pagination, Skeleton</span></div>
+    <p class="section-intro">La recherche porte sur le nom, sans casse ni accents. Vingt clients par page.</p>
+    <div class="etats" style="--n: 1">
+      <div class="etat">
+        <h3 class="etat-titre">Rempli <span>extrait de la page 1</span></h3>
+        <div class="carte">
+          <div class="outils">
+            <div class="recherche"><label class="masque" for="lc1">Rechercher par nom</label><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg><input class="champ" id="lc1" type="search" placeholder="Rechercher par nom"></div>
+            <span class="puce">47 clients</span>
+          </div>
+          <table class="tableau">
+            <thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Téléphone</th><th scope="col">Ville</th><th scope="col" class="num">Chantiers</th><th scope="col" class="num">Devis en cours</th></tr></thead>
+            <tbody>
+              <tr><td><div class="cellule-client"><span class="avatar av-violet" aria-hidden="true">AL</span><span class="fort">Agence Lumen Communication</span></div></td><td class="doux">bonjour@lumen.example.com</td><td class="num doux">04&nbsp;78&nbsp;00&nbsp;00&nbsp;07</td><td>Lyon</td><td class="num"><span class="compteur">1</span></td><td class="num"><span class="compteur">0</span></td></tr>
+              <tr class="ligne-lien"><td><div class="cellule-client"><span class="avatar av-teal" aria-hidden="true">CM</span><a class="lien-ligne" href="app.html#fiche-client">Cabinet Morel &amp; Associés</a></div></td><td class="doux">contact@morel.example.com</td><td class="num doux">04&nbsp;78&nbsp;00&nbsp;00&nbsp;14</td><td>Lyon</td><td class="num"><span class="compteur">2</span></td><td class="num"><span class="compteur compteur-plein">1</span></td></tr>
+              <tr><td><div class="cellule-client"><span class="avatar av-rose" aria-hidden="true">CV</span><span class="fort">Clinique vétérinaire des Brotteaux</span></div></td><td class="doux">accueil@brotteaux-veto.example.com</td><td class="num doux">04&nbsp;72&nbsp;00&nbsp;00&nbsp;31</td><td>Lyon</td><td class="num"><span class="compteur">1</span></td><td class="num"><span class="compteur">0</span></td></tr>
+              <tr><td><div class="cellule-client"><span class="avatar av-bleu" aria-hidden="true">CJ</span><span class="fort">Collège Jean-Moulin</span></div></td><td class="doux">intendance@college-jmoulin.example.com</td><td class="num doux">04&nbsp;78&nbsp;00&nbsp;00&nbsp;23</td><td>Bron</td><td class="num"><span class="compteur">1</span></td><td class="num"><span class="compteur compteur-plein">1</span></td></tr>
+              <tr><td><div class="cellule-client"><span class="avatar av-orange" aria-hidden="true">HR</span><span class="fort">Hôtel du Rhône</span></div></td><td class="doux">direction@hotel-rhone.example.com</td><td class="num doux">04&nbsp;72&nbsp;00&nbsp;00&nbsp;48</td><td>Lyon</td><td class="num"><span class="compteur">1</span></td><td class="num"><span class="compteur compteur-plein">1</span></td></tr>
+            </tbody>
+          </table>
+          <nav class="pagination" aria-label="Pagination des clients">
+            <p>Clients 1 à 20 sur 47</p>
+            <div class="pages">
+              <button type="button" class="page" disabled aria-label="Page précédente"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg></button>
+              <button type="button" class="page" aria-current="page">1</button>
+              <button type="button" class="page">2</button>
+              <button type="button" class="page">3</button>
+              <button type="button" class="page" aria-label="Page suivante"><svg class="ic" aria-hidden="true"><use href="#i-droite"/></svg></button>
+            </div>
+          </nav>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Chargement <span>les colonnes restent, les lignes sont esquissées</span></h3>
+        <div class="carte" aria-busy="true">
+          <p class="masque" role="status">Chargement des clients…</p>
+          <div class="outils">
+            <div class="recherche"><label class="masque" for="lc2">Rechercher par nom</label><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg><input class="champ" id="lc2" type="search" placeholder="Rechercher par nom"></div>
+            <span class="squelette" style="--l: 90px; height: 26px"></span>
+          </div>
+          <table class="tableau" aria-hidden="true">
+            <thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Téléphone</th><th scope="col">Ville</th><th scope="col" class="num">Chantiers</th><th scope="col" class="num">Devis en cours</th></tr></thead>
+            <tbody>
+              <tr><td><div class="cellule-client"><span class="squelette sq-avatar"></span><span class="squelette" style="--l: 190px"></span></div></td><td><span class="squelette" style="--l: 200px"></span></td><td><span class="squelette" style="--l: 110px"></span></td><td><span class="squelette" style="--l: 60px"></span></td><td><span class="squelette" style="--l: 28px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 28px; margin-left: auto"></span></td></tr>
+              <tr><td><div class="cellule-client"><span class="squelette sq-avatar"></span><span class="squelette" style="--l: 150px"></span></div></td><td><span class="squelette" style="--l: 170px"></span></td><td><span class="squelette" style="--l: 110px"></span></td><td><span class="squelette" style="--l: 50px"></span></td><td><span class="squelette" style="--l: 28px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 28px; margin-left: auto"></span></td></tr>
+              <tr><td><div class="cellule-client"><span class="squelette sq-avatar"></span><span class="squelette" style="--l: 210px"></span></div></td><td><span class="squelette" style="--l: 220px"></span></td><td><span class="squelette" style="--l: 110px"></span></td><td><span class="squelette" style="--l: 70px"></span></td><td><span class="squelette" style="--l: 28px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 28px; margin-left: auto"></span></td></tr>
+            </tbody>
+          </table>
+          <div class="pagination" aria-hidden="true"><span class="squelette" style="--l: 140px"></span><span class="squelette" style="--l: 180px; height: 36px"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="etats" style="--n: 3">
+      <div class="etat">
+        <h3 class="etat-titre">Aucun client encore</h3>
+        <div class="carte">
+          <div class="etat-vide" style="margin-top: 16px">
+            <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-clients"/></svg></span>
+            <p class="etat-vide-titre">Aucun client pour l'instant.</p>
+            <p class="etat-vide-texte">Créez votre premier client pour lui préparer un chantier et un devis.</p>
+            <div class="actions"><button type="button" class="btn btn-primaire"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau client</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Recherche sans résultat</h3>
+        <div class="carte">
+          <div class="outils">
+            <div class="recherche"><label class="masque" for="lc3">Rechercher par nom</label><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg><input class="champ" id="lc3" type="search" value="morrel"></div>
+          </div>
+          <div class="etat-vide" role="status">
+            <p class="etat-vide-titre">Aucun client ne correspond à « morrel ».</p>
+            <p class="etat-vide-texte">Vérifiez l'orthographe, ou cherchez une partie du nom seulement.</p>
+            <div class="actions"><button type="button" class="btn btn-contour">Effacer la recherche</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Erreur</h3>
+        <div class="carte">
+          <div class="outils">
+            <div class="recherche"><label class="masque" for="lc4">Rechercher par nom</label><svg class="ic" aria-hidden="true"><use href="#i-recherche"/></svg><input class="champ" id="lc4" type="search" placeholder="Rechercher par nom"></div>
+          </div>
+          <div class="alerte-bloc dans-carte" role="alert">
+            <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg></span>
+            <div>
+              <strong>La liste des clients n'a pas pu être chargée.</strong>
+              <p>Aucune donnée n'est perdue. Réessayez dans un instant.</p>
+              <p style="margin-top: 10px"><button type="button" class="btn btn-danger"><svg class="ic" aria-hidden="true"><use href="#i-rafraichir"/></svg>Réessayer</button></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Lignes du devis ================= -->
+  <section class="section-vitrine" id="lignes-devis" aria-labelledby="t-lignes">
+    <div class="bloc-tete"><h2 id="t-lignes">Lignes du devis</h2><span class="puce">shadcn/ui : Table, Input, Skeleton</span></div>
+    <p class="section-intro">Le prix d'achat et la marge par ligne ne se voient qu'ici, jamais sur le PDF du client. Une ligne sans prix se montre en rouge ; une quantité changée à la main se marque en ambre.</p>
+    <div class="etats" style="--n: 1">
+      <div class="etat">
+        <h3 class="etat-titre">Rempli <span>une ligne sans prix, deux quantités modifiées</span></h3>
+        <div class="carte">
+          <div class="carte-tete">
+            <div><h4>Matériel</h4><p>Depuis l'ouvrage « Salle de réunion visio 12 places »</p></div>
+            <span class="modifiee"><svg class="ic" aria-hidden="true"><use href="#i-crayon"/></svg>2 quantités modifiées à la main</span>
+          </div>
+          <table class="tableau">
+            <thead><tr><th scope="col">Désignation</th><th scope="col">Réf.</th><th scope="col" class="num">Qté</th><th scope="col" class="num">P.U. vente HT</th><th scope="col" class="num">Montant HT</th><th scope="col" class="num">P.U. achat</th><th scope="col" class="num">Marge ligne</th></tr></thead>
+            <tbody>
+              <tr><td class="fort">Écran 75" 4K professionnel</td><td class="ref">ECR-75-4K</td><td class="num"><input class="qte" type="text" inputmode="numeric" value="1" aria-label="Quantité, écran 75 pouces 4K professionnel"></td><td class="num">1&nbsp;790,00&nbsp;€</td><td class="num fort">1&nbsp;790,00&nbsp;€</td><td class="num doux">1&nbsp;290,00&nbsp;€</td><td class="num">500,00&nbsp;€</td></tr>
+              <tr><td class="fort">Barre de visioconférence USB</td><td class="ref">VISIO-BAR-U</td><td class="num"><input class="qte" type="text" inputmode="numeric" value="1" aria-label="Quantité, barre de visioconférence USB"></td><td class="num">1&nbsp;290,00&nbsp;€</td><td class="num fort">1&nbsp;290,00&nbsp;€</td><td class="num doux">940,00&nbsp;€</td><td class="num">350,00&nbsp;€</td></tr>
+              <tr><td class="fort">Support mural fixe grand écran</td><td class="ref">SUP-MUR-XL</td><td class="num"><input class="qte" type="text" inputmode="numeric" value="1" aria-label="Quantité, support mural fixe grand écran"></td><td class="num">139,00&nbsp;€</td><td class="num fort">139,00&nbsp;€</td><td class="num doux">85,00&nbsp;€</td><td class="num">54,00&nbsp;€</td></tr>
+              <tr class="ligne-probleme"><td class="fort">Boîtier de présentation sans fil</td><td class="ref">PRES-SF-2</td><td class="num"><input class="qte" type="text" inputmode="numeric" value="1" aria-label="Quantité, boîtier de présentation sans fil"></td><td class="num"><span class="sans-prix"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg>sans prix</span></td><td class="num fort">0,00&nbsp;€</td><td class="num doux">610,00&nbsp;€</td><td class="num negatif">−610,00&nbsp;€</td></tr>
+              <tr><td class="fort">Câble HDMI 2.1 — 10 m</td><td class="ref">HDMI21-10</td><td class="num"><input class="qte" type="text" inputmode="numeric" value="2" aria-label="Quantité, câble HDMI 2.1, 10 mètres"></td><td class="num">54,00&nbsp;€</td><td class="num fort">108,00&nbsp;€</td><td class="num doux">32,00&nbsp;€</td><td class="num">44,00&nbsp;€</td></tr>
+              <tr><td class="fort">Prise RJ45 cat. 6 encastrée</td><td class="ref">RJ45-C6-E</td><td class="num"><span class="qte-bloc"><span class="modifiee">modifiée</span><input class="qte qte-modifiee" type="text" inputmode="numeric" value="4" aria-label="Quantité, prise RJ45 cat. 6 encastrée, modifiée à la main"></span></td><td class="num">18,00&nbsp;€</td><td class="num fort">72,00&nbsp;€</td><td class="num doux">9,50&nbsp;€</td><td class="num">34,00&nbsp;€</td></tr>
+              <tr><td class="fort">Goulotte PVC 60×40 (m)</td><td class="ref">GOUL-6040</td><td class="num"><span class="qte-bloc"><span class="modifiee">modifiée</span><input class="qte qte-modifiee" type="text" inputmode="numeric" value="6" aria-label="Quantité, goulotte PVC 60 × 40, en mètres, modifiée à la main"></span></td><td class="num">14,50&nbsp;€</td><td class="num fort">87,00&nbsp;€</td><td class="num doux">7,20&nbsp;€</td><td class="num">43,80&nbsp;€</td></tr>
+              <tr><td><span class="fort">Déplacement et évacuation des emballages</span> <span class="ligne-libre">(ligne libre)</span></td><td class="ref">—</td><td class="num"><input class="qte" type="text" inputmode="numeric" value="1" aria-label="Quantité, déplacement et évacuation des emballages"></td><td class="num">90,00&nbsp;€</td><td class="num fort">90,00&nbsp;€</td><td class="num doux">0,00&nbsp;€</td><td class="num">90,00&nbsp;€</td></tr>
+            </tbody>
+          </table>
+          <div class="pied-lignes">
+            <button type="button" class="btn btn-fantome"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un produit du catalogue</button>
+            <button type="button" class="btn btn-fantome"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter une ligne libre</button>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Chargement</h3>
+        <div class="carte" aria-busy="true">
+          <p class="masque" role="status">Chargement des lignes du devis…</p>
+          <div class="carte-tete"><div class="pile" style="width: 340px"><span class="squelette sq-titre" style="--l: 90px"></span><span class="squelette" style="--l: 300px"></span></div></div>
+          <table class="tableau" aria-hidden="true">
+            <thead><tr><th scope="col">Désignation</th><th scope="col">Réf.</th><th scope="col" class="num colonne-qte">Qté</th><th scope="col" class="num">P.U. vente HT</th><th scope="col" class="num">Montant HT</th><th scope="col" class="num">P.U. achat</th><th scope="col" class="num">Marge ligne</th></tr></thead>
+            <tbody>
+              <tr><td><span class="squelette" style="--l: 220px"></span></td><td><span class="squelette" style="--l: 80px"></span></td><td><span class="squelette sq-champ" style="margin-left: auto"></span></td><td><span class="squelette" style="--l: 80px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 80px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 70px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 70px; margin-left: auto"></span></td></tr>
+              <tr><td><span class="squelette" style="--l: 180px"></span></td><td><span class="squelette" style="--l: 90px"></span></td><td><span class="squelette sq-champ" style="margin-left: auto"></span></td><td><span class="squelette" style="--l: 80px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 80px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 70px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 70px; margin-left: auto"></span></td></tr>
+              <tr><td><span class="squelette" style="--l: 240px"></span></td><td><span class="squelette" style="--l: 70px"></span></td><td><span class="squelette sq-champ" style="margin-left: auto"></span></td><td><span class="squelette" style="--l: 80px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 80px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 70px; margin-left: auto"></span></td><td><span class="squelette" style="--l: 70px; margin-left: auto"></span></td></tr>
+            </tbody>
+          </table>
+          <div class="pied-lignes" aria-hidden="true"><span class="squelette" style="--l: 250px; height: 36px"></span><span class="squelette" style="--l: 200px; height: 36px"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="etats">
+      <div class="etat">
+        <h3 class="etat-titre">Vide <span>devis neuf, aucune ligne</span></h3>
+        <div class="carte">
+          <div class="carte-tete"><div><h4>Matériel</h4><p>Aucune ligne pour l'instant</p></div></div>
+          <div class="etat-vide">
+            <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-ouvrages"/></svg></span>
+            <p class="etat-vide-titre">Partez d'un ouvrage type.</p>
+            <p class="etat-vide-texte">L'ouvrage remplit le matériel et le temps de pose d'un coup ; vous ajustez ensuite les quantités.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-primaire"><svg class="ic" aria-hidden="true"><use href="#i-ouvrages"/></svg>Choisir un ouvrage type</button>
+              <button type="button" class="btn btn-fantome"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un produit du catalogue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Erreur</h3>
+        <div class="carte">
+          <div class="carte-tete"><div><h4>Matériel</h4><p>Depuis l'ouvrage « Salle de réunion visio 12 places »</p></div></div>
+          <div class="alerte-bloc dans-carte" role="alert">
+            <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg></span>
+            <div>
+              <strong>Les lignes du devis n'ont pas pu être chargées.</strong>
+              <p>Ce qui était enregistré n'est pas perdu. Réessayez dans un instant.</p>
+              <p style="margin-top: 10px"><button type="button" class="btn btn-danger"><svg class="ic" aria-hidden="true"><use href="#i-rafraichir"/></svg>Réessayer</button></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Totaux et marge ================= -->
+  <section class="section-vitrine" id="totaux" aria-labelledby="t-totaux">
+    <div class="bloc-tete"><h2 id="t-totaux">Totaux et marge du devis</h2><span class="puce">shadcn/ui : Card, Separator, Progress, Skeleton</span></div>
+    <p class="section-intro">La marge se voit toujours, en euros et en pourcentage du total HT. Une marge négative n'est pas lissée : elle passe au rouge et une alerte le dit.</p>
+    <div class="etats">
+      <div class="etat">
+        <h3 class="etat-titre">Rempli <span>D-2026-0014</span></h3>
+        <div class="etats duo" style="--n: 2">
+          <div class="carte bloc">
+            <h4>Totaux</h4>
+            <dl class="totaux">
+              <div><dt>Matériel HT</dt><dd>3&nbsp;576,00&nbsp;€</dd></div>
+              <div><dt>Main d'œuvre HT</dt><dd>585,00&nbsp;€</dd></div>
+              <div class="sous-total"><dt>Total HT</dt><dd>4&nbsp;161,00&nbsp;€</dd></div>
+              <div><dt>TVA 20&nbsp;%</dt><dd>832,20&nbsp;€</dd></div>
+              <div class="total-ttc"><dt>Total TTC</dt><dd>4&nbsp;993,20&nbsp;€</dd></div>
+            </dl>
+          </div>
+          <div class="carte-marge">
+            <h4>Marge sur le total HT</h4>
+            <p class="marge-valeur num" style="font-size: 32px"><span>1&nbsp;090,80&nbsp;€</span><span class="marge-pct">26,2&nbsp;%</span></p>
+            <div class="marge-piste" aria-hidden="true"><div class="marge-remplie" style="--part: 26.2%"></div></div>
+            <div class="marge-echelle" aria-hidden="true"><span>0&nbsp;%</span><span>50&nbsp;%</span><span>100&nbsp;%</span></div>
+            <p class="marge-cout">Coût d'achat <strong class="num">3&nbsp;070,20&nbsp;€</strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Vide <span>aucune ligne</span></h3>
+        <div class="etats duo" style="--n: 2">
+          <div class="carte bloc">
+            <h4>Totaux</h4>
+            <dl class="totaux">
+              <div><dt>Matériel HT</dt><dd>0,00&nbsp;€</dd></div>
+              <div><dt>Main d'œuvre HT</dt><dd>0,00&nbsp;€</dd></div>
+              <div class="sous-total"><dt>Total HT</dt><dd>0,00&nbsp;€</dd></div>
+              <div><dt>TVA 20&nbsp;%</dt><dd>0,00&nbsp;€</dd></div>
+              <div class="total-ttc"><dt>Total TTC</dt><dd>0,00&nbsp;€</dd></div>
+            </dl>
+          </div>
+          <div class="carte-marge">
+            <h4>Marge sur le total HT</h4>
+            <p class="marge-valeur num" style="font-size: 32px"><span aria-hidden="true">—</span><span class="masque">pas encore de marge</span></p>
+            <div class="marge-piste" aria-hidden="true"><div class="marge-remplie" style="--part: 0%"></div></div>
+            <div class="marge-echelle" aria-hidden="true"><span>0&nbsp;%</span><span>50&nbsp;%</span><span>100&nbsp;%</span></div>
+            <p class="marge-cout">La marge s'affiche dès la première ligne.</p>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Chargement</h3>
+        <div class="etats duo" style="--n: 2" aria-busy="true">
+          <p class="masque" role="status">Calcul des totaux…</p>
+          <div class="carte bloc" aria-hidden="true">
+            <h4>Totaux</h4>
+            <div class="pile" style="gap: 18px; padding-top: 4px">
+              <span class="squelette"></span><span class="squelette" style="--l: 80%"></span><span class="squelette"></span><span class="squelette" style="--l: 70%"></span><span class="squelette sq-chiffre"></span>
+            </div>
+          </div>
+          <div class="carte-marge" aria-hidden="true">
+            <h4>Marge sur le total HT</h4>
+            <div class="pile" style="gap: 18px; padding-top: 8px">
+              <span class="squelette sq-chiffre sq-nuit" style="--l: 70%"></span><span class="squelette sq-nuit" style="height: 14px"></span><span class="squelette sq-nuit" style="--l: 60%"></span><span class="squelette sq-chiffre sq-nuit"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Marge négative <span>D-2026-0017, SCI Les Terrasses du Parc</span></h3>
+        <div class="alerte-bloc" role="alert">
+          <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg></span>
+          <div>
+            <strong>Ce devis vend à perte : −210,00&nbsp;€.</strong>
+            <p>Le coût d'achat dépasse le total HT. Revoyez les prix de vente ou le temps de pose avant d'envoyer.</p>
+          </div>
+        </div>
+        <div class="etats duo" style="--n: 2">
+          <div class="carte bloc">
+            <h4>Totaux</h4>
+            <dl class="totaux">
+              <div><dt>Matériel HT</dt><dd>2&nbsp;450,00&nbsp;€</dd></div>
+              <div><dt>Main d'œuvre HT</dt><dd>520,00&nbsp;€</dd></div>
+              <div class="sous-total"><dt>Total HT</dt><dd>2&nbsp;970,00&nbsp;€</dd></div>
+              <div><dt>TVA 20&nbsp;%</dt><dd>594,00&nbsp;€</dd></div>
+              <div class="total-ttc"><dt>Total TTC</dt><dd>3&nbsp;564,00&nbsp;€</dd></div>
+            </dl>
+          </div>
+          <div class="carte-marge">
+            <h4>Marge sur le total HT</h4>
+            <p class="marge-valeur num" style="font-size: 32px"><span>−210,00&nbsp;€</span><span class="marge-pct marge-pct-negative">−7,1&nbsp;%</span></p>
+            <div class="marge-piste" aria-hidden="true"><div class="marge-remplie" style="--part: 0%"></div></div>
+            <div class="marge-echelle" aria-hidden="true"><span>0&nbsp;%</span><span>50&nbsp;%</span><span>100&nbsp;%</span></div>
+            <p class="marge-cout">Coût d'achat <strong class="num">3&nbsp;180,00&nbsp;€</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Indicateurs ================= -->
+  <section class="section-vitrine" id="indicateurs" aria-labelledby="t-indicateurs">
+    <div class="bloc-tete"><h2 id="t-indicateurs">Carte d'indicateur du tableau de bord</h2><span class="puce">shadcn/ui : Card, Progress, Skeleton</span></div>
+    <p class="section-intro">Un libellé, un grand chiffre, une ligne de contexte. Sans donnée, la carte le dit au lieu d'afficher un zéro trompeur.</p>
+    <div class="indicateurs">
+      <div class="etat">
+        <h3 class="etat-titre">Rempli</h3>
+        <div class="carte indicateur lumineuse survol">
+          <p class="indicateur-libelle"><span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-envoyer"/></svg></span>Devis envoyés ce mois</p>
+          <p class="indicateur-valeur"><span class="num">11</span><span class="puce puce-lime"><svg class="ic" aria-hidden="true"><use href="#i-hausse"/></svg>+3</span></p>
+          <p class="indicateur-pied">contre 8 en novembre</p>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Chargement</h3>
+        <div class="carte indicateur" aria-busy="true">
+          <p class="masque" role="status">Chargement de l'indicateur…</p>
+          <p class="indicateur-libelle"><span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-valide"/></svg></span>Taux d'acceptation sur 90 jours</p>
+          <div class="pile" style="margin-top: 14px" aria-hidden="true"><span class="squelette sq-chiffre" style="--l: 40%; height: 40px"></span><span class="squelette" style="height: 10px"></span></div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Sans donnée</h3>
+        <div class="carte indicateur">
+          <p class="indicateur-libelle"><span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-valide"/></svg></span>Taux d'acceptation sur 90 jours</p>
+          <p class="indicateur-valeur"><span aria-hidden="true">—</span><span class="masque">aucune donnée</span></p>
+          <p class="indicateur-pied">Aucun devis accepté ni refusé sur les 90 derniers jours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Frise ================= -->
+  <section class="section-vitrine" id="frise" aria-labelledby="t-frise">
+    <div class="bloc-tete"><h2 id="t-frise">Frise des chantiers</h2><span class="puce">shadcn/ui : pas d'équivalent, composant maison sur Card</span></div>
+    <p class="section-intro">Une ligne par chantier sur quatre mois, la ligne « aujourd'hui » en bleu (ambre en sombre). Un chantier hors de la période le dit au lieu de disparaître. La liste lue par un lecteur d'écran double la frise.</p>
+    <div class="etats" style="--n: 1">
+      <div class="etat">
+        <h3 class="etat-titre">Rempli</h3>
+        <div class="carte">
+          <div class="carte-tete">
+            <div><h4>Frise des périodes</h4><p>D'octobre 2026 à janvier 2027</p></div>
+            <div class="legende" aria-hidden="true"><span><i class="p-avenir"></i>À venir</span><span><i class="p-encours"></i>En cours</span><span><i class="p-termine"></i>Terminé</span></div>
+          </div>
+          <div class="frise">
+            <div class="corps-frise">
+              <div class="frise-ligne frise-entete" aria-hidden="true">
+                <span></span>
+                <div class="mois"><span style="left: 0">oct. 2026</span><span style="left: 25.2%">nov. 2026</span><span style="left: 49.59%">déc. 2026</span><span style="left: 74.8%">janv. 2027</span></div>
+                <span></span>
+              </div>
+              <ul class="masque">
+                <li>Salle de réunion, 2ᵉ étage : du 05/01/2027 au 16/01/2027, à venir.</li>
+                <li>Hall d'accueil : du 11/01/2027 au 22/01/2027, à venir.</li>
+                <li>Salles 101 à 104 : du 08/12/2026 au 19/12/2026, en cours.</li>
+                <li>Salle d'attente : du 17/11/2026 au 18/11/2026, terminé.</li>
+                <li>Salle du conseil : du 06/10/2026 au 10/10/2026, terminé.</li>
+                <li>Open space, 3ᵉ étage : du 02/06/2025 au 06/06/2025, terminé, avant la période affichée.</li>
+              </ul>
+              <div class="frise-ligne" aria-hidden="true"><p class="frise-nom"><strong>Salle de réunion, 2ᵉ étage</strong><span>Cabinet Morel &amp; Associés</span></p><div class="piste"><span class="periode p-avenir" style="left: 78.05%; width: 9.76%"></span></div><p class="frise-dates">05/01/2027 → 16/01/2027</p></div>
+              <div class="frise-ligne" aria-hidden="true"><p class="frise-nom"><strong>Hall d'accueil</strong><span>Hôtel du Rhône</span></p><div class="piste"><span class="periode p-avenir" style="left: 82.93%; width: 9.76%"></span></div><p class="frise-dates">11/01/2027 → 22/01/2027</p></div>
+              <div class="frise-ligne" aria-hidden="true"><p class="frise-nom"><strong>Salles 101 à 104</strong><span>Collège Jean-Moulin</span></p><div class="piste"><span class="periode p-encours" style="left: 55.28%; width: 9.76%"></span></div><p class="frise-dates">08/12/2026 → 19/12/2026</p></div>
+              <div class="frise-ligne" aria-hidden="true"><p class="frise-nom"><strong>Salle d'attente</strong><span>Clinique vétérinaire des Brotteaux</span></p><div class="piste"><span class="periode p-termine" style="left: 38.21%; width: 1.63%"></span></div><p class="frise-dates">17/11/2026 → 18/11/2026</p></div>
+              <div class="frise-ligne" aria-hidden="true"><p class="frise-nom"><strong>Salle du conseil</strong><span>Mairie de Villeurbanne</span></p><div class="piste"><span class="periode p-termine" style="left: 4.07%; width: 4.07%"></span></div><p class="frise-dates">06/10/2026 → 10/10/2026</p></div>
+              <div class="frise-ligne" aria-hidden="true"><p class="frise-nom"><strong>Open space, 3ᵉ étage</strong><span>Cabinet Morel &amp; Associés</span></p><div class="piste"><span class="hors-axe"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg>avant la période affichée</span></div><p class="frise-dates">02/06/2025 → 06/06/2025</p></div>
+              <div class="calque-jour" aria-hidden="true"><span class="aujourdhui"></span><span class="aujourdhui-etiquette">Aujourd'hui · 12/12</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="etat">
+        <h3 class="etat-titre">Vide <span>aucun chantier sur la période</span></h3>
+        <div class="carte">
+          <div class="carte-tete"><div><h4>Frise des périodes</h4><p>D'octobre 2026 à janvier 2027</p></div></div>
+          <div class="etat-vide">
+            <span class="tuile"><svg class="ic" aria-hidden="true"><use href="#i-chantier"/></svg></span>
+            <p class="etat-vide-titre">Aucun chantier entre octobre 2026 et janvier 2027.</p>
+            <p class="etat-vide-texte">Un chantier se crée depuis la fiche de son client, avec son adresse d'intervention et ses dates.</p>
+            <div class="actions"><button type="button" class="btn btn-primaire"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau chantier</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  /* Bascule clair / sombre, partagée avec app.html (clé theme-app). */
+  function appliquerTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme-app", theme);
+    const bouton = document.getElementById("bouton-theme");
+    bouton.setAttribute("aria-pressed", String(theme === "sombre"));
+    document.getElementById("libelle-theme").textContent =
+      theme === "sombre" ? "Mode clair" : "Mode sombre";
+  }
+
+  document.getElementById("bouton-theme").addEventListener("click", () => {
+    const actuel = document.documentElement.dataset.theme;
+    appliquerTheme(actuel === "sombre" ? "clair" : "sombre");
+  });
+  appliquerTheme(document.documentElement.dataset.theme);
+
+  /* Vitrine : les formulaires ne partent nulle part. */
+  for (const formulaire of document.forms) {
+    formulaire.addEventListener("submit", (evenement) => evenement.preventDefault());
+  }
+</script>
+</body>
+</html>
