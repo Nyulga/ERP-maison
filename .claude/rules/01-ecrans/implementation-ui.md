@@ -25,6 +25,10 @@ champs de formulaire suivent `formulaires-accessibles.md`, non répétée ici.
   décision) et ne calcule rien ; le calcul vit dans le module (`montants-et-dates`).
 - **Chaque écran se vérifie en mobile (390 px) et en thème sombre**, en plus du bureau
   (1440 px) et du thème clair : rien ne déborde, rien ne disparaît, tout reste lisible.
+- **Une story qui ajoute ou change un écran ajoute ses données de démo au seed de démo ;
+  son contrôle visuel se fait sur `erp_demo`** (`scripts/seed/seed-demo.ts`, commandes
+  dans `AGENTS.local.md`, compte dans `tests/donnees-de-test.md`) : assez de lignes pour
+  paginer, et les cas difficiles (noms longs, accents, champs vides).
 - **Les `data-testid` et les rôles existants restent** quand on habille un écran : l'E2E s'y
   accroche (`tests/e2e.md`).
 

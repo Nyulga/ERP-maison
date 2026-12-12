@@ -250,6 +250,15 @@ synthèse : `docs/architecture.md`.
   (environnement, puis `.env.local`, qui n'écrase jamais une variable posée) ; refusée si
   une entreprise existe. Base de l'e2e : `erp_e2e`, remise à zéro par `Sandbox reset`
   (`DATABASE_URL_E2E`, sinon `DATABASE_URL`) ; le script refuse toute autre base.
+- **Base de démonstration** : `erp_demo`, pour regarder les écrans avec des données
+  fournies (au moins trois pages de clients, cas difficiles compris). Remise à zéro et
+  remplie par `pnpm exec tsx scripts/reinitialiser-base-demo.ts` (URL dans
+  `DATABASE_URL_DEMO`, par exemple `postgres://erp:erp@localhost:5432/erp_demo` ; refuse
+  toute autre base et tout serveur non local). L'appli lancée dessus :
+  `DATABASE_URL=postgres://erp:erp@localhost:5432/erp_demo pnpm dev --port <port>` (Git
+  Bash ; PowerShell : `$env:DATABASE_URL="postgres://erp:erp@localhost:5432/erp_demo";
+  pnpm dev --port <port>`) — une variable posée l'emporte sur `.env.local`. Compte de démo
+  et contenu : `.claude/rules/tests/donnees-de-test.md`.
 - **Session** : toute page ou action qui lit une donnée d'entreprise appelle
   `exigerSession()` (`src/assemblage/session.ts`) ; un test qui importe du code serveur
   commence par `vi.mock("server-only", () => ({}))`.
