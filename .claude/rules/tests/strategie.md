@@ -31,7 +31,7 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | 5 | 5 échecs en 15 min → verrou de 15 min, même pendant une rafale ; des échecs espacés de plus de 15 min ne s'additionnent pas (ADR 022) | attaque par essais répétés, ou identifiant verrouillé par des échecs anciens | Unitaire, service | `src/modules/equipe/equipe.service.test.ts` (AC7), `src/modules/equipe/equipe.connexion.test.ts` (F1), `src/modules/equipe/equipe.verrou.test.ts` (s17 AC1), `src/modules/equipe/fenetre-echecs.test.ts` (s18 AC3), `src/modules/equipe/compteur-echecs.repository.int.test.ts` (`poserVerrouSiAbsent`) | existe |
 | 6 | Le rang d'un essai est réservé de façon atomique, avec sa fenêtre : chaque essai écrit son instant, jamais de remise à 1 sous un verrou en cours | des essais simultanés ou espacés contournent le verrou | Intégration | `src/modules/equipe/compteur-echecs.repository.int.test.ts`, `src/modules/equipe/purge.repository.int.test.ts` (`reserverEssai — …`) | existe |
 | 6 bis | Une connexion réussie purge les sessions expirées de l'entreprise du membre (jamais d'une autre) et les tentatives périmées (jamais un verrou en cours) | tables sans limite, ou fuite entre entreprises, ou verrou effacé | Intégration | `src/modules/equipe/purge.repository.int.test.ts` (s18 AC1, AC2) | existe |
-| 7 | Installation une seule fois, avec les réglages par défaut | deux entreprises, ou un mauvais taux | Intégration | `src/modules/equipe/equipe.repository.int.test.ts` (AC6) | existe |
+| 7 | Installation une seule fois, avec les réglages par défaut | deux entreprises, ou un mauvais taux | Intégration (refus de la seconde) ; E2E (réglages par défaut) | `src/modules/equipe/equipe.repository.int.test.ts` (AC6) ; `e2e/connexion.spec.ts` (65,00 €, 20 %) | existe |
 | 8 | Un client sans nom ou sans e-mail est refusé | devis impossible à envoyer | Unitaire, service | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` (AC2) | existe |
 | 9 | E-mail client unique par entreprise | devis envoyé au mauvais client | Intégration | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | existe |
 | 10 | Normalisation sans casse ni accents | client introuvable | Unitaire, tableau de cas | `src/core/recherche.test.ts` | existe |
@@ -54,6 +54,28 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 | 27 | Lien de paiement = total TTC exact du devis | mauvais montant encaissé | Unitaire | s14 | à écrire |
 | 28 | Notification de paiement : signature vérifiée, traitée une seule fois | faux paiement, double encaissement | Intégration | s15 | à écrire |
 | 29 | Rendu de chaque écran | gêne visuelle, écran cassé | Contrôle visuel | — | à chaque story avec écran |
+| 30 | Une saisie piégée (`'`, `--`, `;`, `%`, `_`) est stockée et cherchée comme du texte, sans erreur SQL | injection SQL, données abîmées | Intégration, repository (`securite.md`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` (S2) | existe |
+| 31 | Toutes les migrations s'appliquent depuis zéro ; aucun schéma sans sa migration | une base neuve (CI, production) ne démarre pas, ou une colonne manque en production | Script `Test migrations` (`migrations.md`) | `scripts/verifier-migrations.ts` | existe |
+| 32 | Aucun test instable : chaque test Vitest vert 5 fois, la suite E2E verte 3 passages | un rouge sans cause qu'on finit par ignorer, une vraie régression ignorée avec lui | Script `Test flaky` (`instables.md`) | `scripts/chercher-tests-instables.ts` | existe |
+
+## Contrôles par neutralisation (leçon ST-06)
+
+| Date | Règle neutralisée | Changement | Fichier lancé | Rouges | Restauré |
+|---|---|---|---|---|---|
+| 2026-12-11 | 8 — un client sans nom est refusé | `.min(1` → `.min(0` dans `src/modules/clients-chantiers/clients-chantiers.validation.ts:18`, par le PO | `src/modules/clients-chantiers/clients-chantiers.service.test.ts` | 1 (AC2, `:35`) | oui, `git diff` vide, test repassé au vert |
+| 2026-12-11 | 1 — chaque requête est filtrée par l'entreprise (couche données) | filtre `eq(clients.entrepriseId, …)` retiré de `lister` (`clients-chantiers.repository.ts:107`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 4 (AC3, AC4, e-mail unique, pagination) | oui, `git diff` vide, 4 verts |
+| 2026-12-11 | 13 — un client créé depuis l'écran est enregistré (couche E2E) | appel `serviceClients.creerClient` remplacé par un faux succès (`src/app/clients/actions.ts:46`) | `e2e/clients.spec.ts` (après `Sandbox reset`) | 1 (AC1 : `toHaveCount(1)`, reçu 0) | oui, `git diff` vide, spec vert |
+| 2026-12-11 | 30 — saisie piégée cherchée comme du texte | `like(…)` remplacé par du SQL concaténé (`sql.raw`) dans `lister` (`clients-chantiers.repository.ts:108`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 1 (S2 : `unterminated quoted string`) | oui, `git diff` vide, 5 verts |
+| 2026-12-11 | 30 — saisie piégée stockée telle quelle | échappement maison `rue.replaceAll("'", "''")` ajouté à `ligneDe` (`clients-chantiers.repository.ts:42`) | `src/modules/clients-chantiers/clients-chantiers.repository.int.test.ts` | 1 (S2 : `l''Église` relu) | oui, `git diff` vide, 5 verts |
+| 2026-12-11 | 31 — aucun schéma sans sa migration | colonne `pays` ajoutée à `clients-chantiers.schema.ts` sans migration | `pnpm exec tsx scripts/verifier-migrations.ts` | code 1 (`0003_….sql` produit) | oui, `git diff` vide, code 0 |
+
+Clone propre de `dev` (11d4342, 2026-12-11) : `pnpm install --frozen-lockfile`, `pnpm verifier`,
+`pnpm typecheck`, `Test unit`, `Test reset`, `Test integration`, `Test focused`, `Test`,
+`pnpm build`, `Sandbox reset` et E2E complet : tous en code 0.
+
+Grille « tests qui mentent » passée le même jour sur les 14 fichiers : aucun test ne ment sur une
+règle de ce tableau. Point faible noté : `e2e/accueil.spec.ts` vérifie en réalité la page de
+connexion (redirection sans session), pas l'accueil.
 
 ## Ce qu'on ne teste pas, et pourquoi
 
@@ -68,14 +90,25 @@ seul test, celui de la politique d'accès. Validé par le PO le 2026-12-11.
 
 ## Données de test
 
-- Base de test : PostgreSQL 18 en local (`docker compose up -d`) ; `erp_test` pour
+- Base de test : PostgreSQL 17 en local (`docker compose up -d`, ADR 023) ; `erp_test` pour
   l'intégration, chaque test dans une transaction annulée ; `erp_e2e` pour l'E2E. Jamais une
   base distante.
-- Réinitialisation : `pnpm exec tsx scripts/reinitialiser-base-e2e.ts` (`Sandbox reset`,
-  refuse toute autre base que `erp_e2e`).
+- Deux niveaux, une commande chacun (manifeste) : `Test unit`
+  (`pnpm exec vitest run --exclude "**/*.int.test.ts"`, sans base) et `Test integration`
+  (`pnpm exec vitest run .int.test.ts`, sur `erp_test`). `Test` lance les deux.
+- Réinitialisation de `erp_test` : `pnpm exec tsx scripts/reinitialiser-base-test.ts`
+  (`Test reset`, `DATABASE_URL_TEST`) — vide, migre, puis seed par la couche données (deux
+  entreprises, deux chefs, trois clients chacune : `donnees-de-test.md`) ; refuse toute autre
+  base que `erp_test` d'un serveur local. Un test d'intégration reste vert avec ou sans ce seed.
+- Base jetable `erp_migrations` : créée, migrée depuis zéro puis supprimée par `Test migrations`
+  (`scripts/verifier-migrations.ts`, même serveur local que `erp_test`, `migrations.md`).
+- Réinitialisation de `erp_e2e` : `pnpm exec tsx scripts/reinitialiser-base-e2e.ts`
+  (`Sandbox reset`, refuse toute autre base que `erp_e2e`). `Test flaky` la remet à zéro avant
+  chacun de ses 3 passages E2E (`instables.md`) : jamais deux passages sur la même base.
 - Comptes de test : `COMPTE_E2E` (`e2e/compte-e2e.ts`), installé une seule fois par
-  `e2e/installation.setup.ts` ; fabriques fictives de chaque module
-  (`src/modules/<domaine>/test/fabriques.ts`, domaine `example.com`).
+  `e2e/installation.setup.ts` ; comptes du seed de `erp_test` (`donnees-de-test.md`) ;
+  fabriques fictives de chaque module (`src/modules/<domaine>/test/fabriques.ts`, domaine
+  `example.com`).
 
 ## Test humain
 

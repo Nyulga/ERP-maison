@@ -17,4 +17,18 @@ paths:
 - Les fabriques d'un domaine vivent dans `src/modules/<domaine>/test/fabriques.ts`, à côté
   de son faux repository (`test/faux-repository.ts`).
 
+## Comptes du seed de `erp_test`
+
+Écrits par `scripts/seed/seed-base-test.ts` (`Test reset`, ADR 023), fictifs et fixes ; pour
+essayer à la main sur `erp_test`, jamais une donnée réelle.
+
+| Entreprise | Chef | E-mail | Mot de passe | Clients |
+|---|---|---|---|---|
+| Studio A Démo | Alix Démo | `demo-chef-a@example.com` | `mot-de-passe-demo-a` | 3 (`demo-client-a1@` à `a3@example.com`) |
+| Studio B Démo | Basile Démo | `demo-chef-b@example.com` | `mot-de-passe-demo-b` | 3 (`demo-client-b1@` à `b3@example.com`) |
+
+- **Aucun test ne lit ni n'écrit ces données**, ni ne réutilise ces e-mails : l'e-mail d'un
+  membre est unique sur l'instance, un test qui le reprendrait échouerait après le seed.
+  Chaque test crée ses données dans sa transaction annulée, et reste vert avec ou sans seed.
+
 Anchor: src/modules/clients-chantiers/test/fabriques.ts

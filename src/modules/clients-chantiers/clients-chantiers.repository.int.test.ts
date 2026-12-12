@@ -172,3 +172,37 @@ it("la liste est paginée par 50, triée par nom", async () => {
     expect(seconde).toMatchObject({ page: 2, suivante: false });
   });
 });
+
+it("S2 — une saisie piégée (', --, ;, %, _) est stockée telle quelle, relue à l'identique et cherchée sans erreur SQL", async () => {
+  await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryClients(tx);
+    const a = await installerEntreprise(tx, "Studio A Démo");
+    // Une saisie que le formulaire laisse passer (Zod n'interdit aucun de ces caractères).
+    const piege = unClient({
+      nom: "L'Atelier -- 100% son_lumière; Démo",
+      email: "o'brien@example.com",
+      rue: "12 rue de l'Église; bât. B -- 2e",
+      ville: "Saint-Jean-d'Angély",
+    });
+    await repository.creer(a, unClient({ nom: "Témoin Démo" }));
+
+    const cree = await repository.creer(a, piege);
+    const id = cree.ok ? cree.client.id : "";
+
+    expect(cree.ok).toBe(true);
+    expect(await repository.lire(a, id)).toEqual({ id, ...piege });
+    // Chaque caractère piégé se cherche comme du texte : seule la fiche piégée répond.
+    for (const q of ["'", "--", ";", "100%", "son_l", "l'atelier -- 100"]) {
+      expect(noms(await repository.lister(a, { q, page: 1 }))).toEqual([
+        piege.nom,
+      ]);
+    }
+    // Une injection classique n'est qu'une recherche sans résultat ; la table est intacte.
+    expect(
+      noms(
+        await repository.lister(a, { q: "'; DROP TABLE clients; --", page: 1 }),
+      ),
+    ).toEqual([]);
+    expect((await repository.lister(a, TOUS)).clients).toHaveLength(2);
+  });
+});

@@ -403,6 +403,11 @@ E2E tool:           playwright
 Package manager:   pnpm
 Test:              pnpm test
 Test focused:      pnpm vitest run {files}
+Test unit:         pnpm exec vitest run --exclude "**/*.int.test.ts"
+Test integration:  pnpm exec vitest run .int.test.ts
+Test reset:        pnpm exec tsx scripts/reinitialiser-base-test.ts
+Test migrations:   pnpm exec tsx scripts/verifier-migrations.ts
+Test flaky:        pnpm exec tsx scripts/chercher-tests-instables.ts
 Typecheck:         pnpm typecheck
 E2E:               pnpm test:e2e
 Build:             pnpm build
@@ -555,6 +560,9 @@ erreurs, journal, cache et routes : ADR 015 ; sécurité, tests et qualité : AD
 | tests-adapters | `**/src/app/**/*.test.ts`, `**/src/adapters/**/*.test.ts` | .claude/rules/tests/adapters.md | logique conditionnelle sortie en fonction pure, conversions testées, un refus devenu 403 ou message vérifié une fois, authentification par route externe |
 | tests-e2e | `**/e2e/**` | .claude/rules/tests/e2e.md | un scénario par story, effet observé, sélecteurs stables, commande complète après `Sandbox reset`, garde-fou de base jamais contourné |
 | donnees-de-test | `**/src/**/*.test.ts`, `**/e2e/**` | .claude/rules/tests/donnees-de-test.md | fabriques par domaine, aucune donnée aléatoire, horloge injectée, données fictives |
+| tests-securite | `**/*.int.test.ts`, `**/src/assemblage/session*.test.ts` | .claude/rules/tests/securite.md | ce qui est déjà prouvé (cloisonnement, sessions, verrou, saisie piégée), l'attaque rejouée au niveau de la défense, test `S<n> — …` neutralisé une fois |
+| tests-migrations | `**/src/**/*.schema.ts`, `**/src/assemblage/schema.ts`, `**/scripts/verifier-migrations.ts` | .claude/rules/tests/migrations.md | `Test migrations` : toutes les migrations depuis zéro sur `erp_migrations` jetable, aucun schéma sans migration ; `drizzle-kit` sort en 0 sur erreur |
+| tests-instables | `**/src/**/*.test.ts`, `**/e2e/**`, `**/scripts/chercher-tests-instables.ts` | .claude/rules/tests/instables.md | `Test flaky` : Vitest 5 fois, E2E 3 passages après `Sandbox reset` ; un test instable se répare ou devient une issue, jamais `retries` ni `.skip` |
 | cloisonnement-et-roles | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | .claude/rules/securite/cloisonnement-et-roles.md | entreprise de la session, jamais de la saisie ; rôle vérifié côté serveur (ADR 002) |
 | entrees-et-sorties | `**/src/**` | .claude/rules/securite/entrees-et-sorties.md | Zod à chaque entrée, pas de SQL concaténé ni `dangerouslySetInnerHTML`, document client sans prix d'achat ni marge, erreurs sans détail interne |
 | secrets-et-donnees-sensibles | `**/src/**` | .claude/rules/securite/secrets-et-donnees-sensibles.md | `server-only`, pas de secret en `NEXT_PUBLIC_*`, ni secret ni donnée client vers le navigateur ou le journal |

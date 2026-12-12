@@ -27,6 +27,9 @@ ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 | `tests/adapters.md` | action, route, composant | `**/src/app/**/*.test.ts`, `**/src/adapters/**/*.test.ts` | avant d'écrire un test de cette couche |
 | `tests/e2e.md` | parcours de bout en bout | `**/e2e/**` | avant d'écrire un test de cette couche |
 | `tests/donnees-de-test.md` | fabriques par domaine, pas d'aléatoire, horloge injectée, données fictives | `**/src/**/*.test.ts`, `**/e2e/**` | avant de créer des données de test |
+| `tests/securite.md` | ce qui est déjà prouvé contre quelle attaque, tests `S<n>`, neutralisation | `**/*.int.test.ts`, `**/src/assemblage/session*.test.ts` | avant d'écrire ou de retirer un test qui prouve une défense |
+| `tests/migrations.md` | migrations rejouées depuis zéro, schéma sans migration, piège de `drizzle-kit` | `**/src/**/*.schema.ts`, `**/src/assemblage/schema.ts`, `**/scripts/verifier-migrations.ts` | avant de toucher une table ou une migration |
+| `tests/instables.md` | `Test flaky`, quoi faire d'un test instable, faux rouge de données | `**/src/**/*.test.ts`, `**/e2e/**`, `**/scripts/chercher-tests-instables.ts` | quand un test casse sans raison, avant d'ajouter un test lent ou concurrent |
 | `securite/cloisonnement-et-roles.md` | entreprise de la session, rôle vérifié côté serveur | `**/src/modules/**`, `**/src/core/**`, `**/src/app/**` | avant toute lecture, écriture, action ou route |
 | `securite/entrees-et-sorties.md` | Zod à chaque entrée, pas de SQL concaténé ni de HTML brut, document client sans marge, erreurs muettes | `**/src/**` | avant d'écrire une entrée, une requête ou un document client |
 | `securite/secrets-et-donnees-sensibles.md` | `server-only`, pas de secret `NEXT_PUBLIC_*`, rien de sensible vers le client ou le journal | `**/src/**` | avant d'écrire un module serveur, une variable ou une trace |
@@ -51,6 +54,9 @@ ADR 015 et 016 (flux, formulaires, validation, base, tests, données de test).
 | Qualité | erreurs | couverte — `validation-et-erreurs`, `flux-et-formulaires` |
 | Qualité | logger | couverte — `journal` |
 | Qualité | tests par couche | couverte — `tests`, `autorisation`, `services`, `donnees`, `adapters`, `e2e`, `donnees-de-test` |
+| Qualité | tests de sécurité (ST-99) | couverte — `securite` |
+| Qualité | tests des migrations (ST-99) | couverte — `migrations` |
+| Qualité | tests instables (ST-99) | couverte — `instables` |
 | Qualité | cache | couverte — `flux-et-formulaires` (aucun cache) |
 | Qualité | traductions | non concerné — produit en français seulement |
 | Patterns | repository | couverte — ancre `src/modules/equipe/equipe.repository.ts` (s01, ADR 008) |
