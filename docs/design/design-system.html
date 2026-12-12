@@ -41,6 +41,7 @@
     --sur-sombre-2: #d4e2ff;
     --lime: #fbbf24;
     --lime-fonce: #f59e0b;
+    --lime-texte: #b45309;
     --sur-lime: #2b1a02;
     --primaire: #1d4ed8;
     --primaire-survol: #1e3a8a;
@@ -100,6 +101,7 @@
     --sur-sombre-2: #c9dbff;
     --lime: #fbbf24;
     --lime-fonce: #fcd34d;
+    --lime-texte: #fbbf24;
     --sur-lime: #2b1a02;
     --primaire: #fbbf24;
     --primaire-survol: #fcd34d;
@@ -325,8 +327,9 @@
   }
 
   .b-encours {
-    color: var(--sur-lime);
-    background: var(--lime);
+    color: var(--lime-texte);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--lime);
   }
 
   .b-termine {
@@ -1074,7 +1077,7 @@
     <ul class="notes">
       <li><strong>L'ambre s'appelle <code>--lime</code></strong> : le nom vient d'une première palette vert citron, la valeur est devenue l'ambre <code>#fbbf24</code>. app.html garde ce nom ; à l'implémentation, le renommer <code>--ambre</code> (voir la correspondance shadcn/ui).</li>
       <li><strong>En sombre, l'action principale passe à l'ambre</strong> : <code>--primaire</code>, <code>--focus</code>, <code>--barre-active</code> et <code>--ligne-jour</code> quittent le bleu pour l'ambre.</li>
-      <li><strong>« En cours » n'a pas de jeton à lui</strong> : le badge <code>.b-encours</code> lit <code>--lime</code> et <code>--sur-lime</code>.</li>
+      <li><strong>« En cours » est bordé, pas plein</strong> : contour <code>--lime</code>, texte <code>--lime-texte</code> (ambre foncé en clair pour rester lisible, ambre vif en sombre). Seul « Payé » est plein d'ambre.</li>
     </ul>
     <div class="colonnes-themes" aria-hidden="true">
       <h3>Thème clair</h3>
@@ -1399,7 +1402,7 @@
     ],
     chantiers: [
       { encre: "--b-avenir", fond: "--b-avenir-fond", badge: "b-avenir", exemple: "À venir" },
-      { encre: "--sur-lime", fond: "--lime", badge: "b-encours", exemple: "En cours" },
+      { encre: "--lime-texte", fond: "--surface", badge: "b-encours", exemple: "En cours" },
       { encre: "--b-termine", fond: "--b-termine-fond", badge: "b-termine", exemple: "Terminé" },
     ],
     signaux: [

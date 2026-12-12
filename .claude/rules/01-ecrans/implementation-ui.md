@@ -23,8 +23,6 @@ champs de formulaire suivent `formulaires-accessibles.md`, non répétée ici.
   label, `*` obligatoire et erreur sous le champ, toujours au même endroit.
 - **Un bloc reçoit des données prêtes à afficher** (montants déjà formatés, booléens de
   décision) et ne calcule rien ; le calcul vit dans le module (`montants-et-dates`).
-- **`"use client"` seulement pour ce qui réagit dans le navigateur** (thème, état d'un
-  formulaire) ; une page reste un composant serveur.
 - **Chaque écran se vérifie en mobile (390 px) et en thème sombre**, en plus du bureau
   (1440 px) et du thème clair : rien ne déborde, rien ne disparaît, tout reste lisible.
 - **Les `data-testid` et les rôles existants restent** quand on habille un écran : l'E2E s'y

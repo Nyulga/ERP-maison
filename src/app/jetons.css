@@ -35,6 +35,8 @@
   /* Accent : l'ambre (« --lime » dans les maquettes) */
   --ambre: #fbbf24;
   --ambre-fonce: #f59e0b;
+  /* Texte écrit en ambre sur une surface claire (badge « En cours ») : #b45309 tient 5,0:1. */
+  --ambre-texte: #b45309;
   --sur-ambre: #2b1a02;
 
   /* Action principale et focus */
@@ -158,6 +160,7 @@
 
   --ambre: #fbbf24;
   --ambre-fonce: #fcd34d;
+  --ambre-texte: #fbbf24;
   --sur-ambre: #2b1a02;
 
   --primaire: #fbbf24;

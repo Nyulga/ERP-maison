@@ -1,7 +1,8 @@
 // Badge du design system (shadcn/ui, habillé d'après docs/design/blocs.html) : une pastille
 // avec un point de la couleur de l'encre, puis le mot. Les variantes d'état couvrent les
 // devis (brouillon → payé), les chantiers (à venir, en cours, terminé) et les lignes du devis
-// (quantité modifiée, sans prix). Seuls « payé » et « en cours » sont pleins d'ambre.
+// (quantité modifiée, sans prix). Seul « payé » est plein d'ambre ;
+// « en cours » est bordé d'ambre, son texte en ambre foncé (lisible sur fond clair).
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type * as React from "react";
@@ -28,7 +29,7 @@ const badgeVariants = cva(
         refuse: `${POINT} bg-refuse-fond text-refuse`,
         paye: `${POINT} bg-paye-fond text-paye`,
         avenir: `${POINT} bg-avenir-fond text-avenir`,
-        encours: `${POINT} bg-ambre text-sur-ambre`,
+        encours: `${POINT} border-ambre text-ambre-texte`,
         termine: `${POINT} bg-termine-fond text-termine`,
         modifiee: "gap-1 px-2 text-xs bg-alerte-fond text-alerte",
         sansPrix: "gap-1.25 px-2.25 bg-danger-plein text-sur-sombre",

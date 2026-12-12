@@ -25,7 +25,7 @@ Choisies par le PO le 2026-12-12 (leçon DS-03).
 - Colors (light / dark): jetons du projet en français, valeurs reprises telles quelles de la
   vitrine validée. Surfaces et texte (`--fond`, `--surface`, `--surface-2/3`, `--trait`,
   `--texte`, `--texte-2`) ; marque bleu électrique (`--marque*`) ; menu et bandeau bleu nuit
-  (`--menu`, `--bandeau-1/2`, `--sur-sombre*`) ; accent **ambre** (`--ambre`, `--sur-ambre`,
+  (`--menu`, `--bandeau-1/2`, `--sur-sombre*`) ; accent **ambre** (`--ambre`, `--sur-ambre`, `--ambre-texte` pour un texte ambre sur fond clair,
   nommé `--lime` dans les maquettes) ; action (`--primaire`, `--focus` : bleu en clair, ambre en
   sombre) ; badges des devis et chantiers (`--b-*`) ; signaux (`--danger*`, `--alerte*`,
   `--info*`, `--succes*`) ; avatars (`--avatar-*`). Les noms shadcn/ui (`--background`,
@@ -51,7 +51,7 @@ Composants de base (shadcn/ui `new-york`, copiés et habillés dans `src/compone
 | Component | Source (installed here / already in the code) | Usage |
 |---|---|---|
 | Button | installé, habillé | pastille ; variantes `default`, `secondary`, `outline`, `ghost` (discret), `link`, `destructive` (bordé, jamais plein), `ambre`, `verre` (sur bleu nuit) ; `enCours` + `libelleEnCours` (rien ne tourne) |
-| Badge | installé, habillé | point + mot ; `brouillon`, `envoye`, `accepte`, `refuse`, `paye`, `avenir`, `encours`, `termine`, `modifiee`, `sansPrix` |
+| Badge | installé, habillé | point + mot ; `brouillon`, `envoye`, `accepte`, `refuse`, `paye` (plein d'ambre), `avenir`, `encours` (bordé d'ambre), `termine`, `modifiee`, `sansPrix` |
 | Alert | installé, habillé | `destructive` (problème, `role="alert"`), `attention`, `info`, `succes` ; `taille` `normale` / `compacte` |
 | Card | installé, habillé | rayon ≈ 20 px, `shadow-carte` ; `survol` soulève la carte |
 | Input, Label | installés, habillés | champs du formulaire ; `aria-invalid` en rouge |
@@ -146,7 +146,7 @@ faire : tant qu'elle manque, le menu latéral ne se replie pas.
 ## Do / Don't
 - ✅ Composer un écran avec les gabarits, les blocs et `src/components/ui/` ; étendre un
   composant par une variante (`cva`), jamais le recopier.
-- ✅ « Payé » en ambre ; l'action principale d'une page à droite de son en-tête (en bas à
+- ✅ « Payé » plein d'ambre, « En cours » bordé d'ambre (texte `--ambre-texte`) ; l'action principale d'une page à droite de son en-tête (en bas à
   gauche dans un formulaire).
 - ❌ Aucune couleur, taille de texte ni ombre en dur ; aucune autre librairie d'icônes que Lucide.
 - ❌ Aucun bouton `destructive` plein ; aucune page qui refait le menu ou la barre du haut.

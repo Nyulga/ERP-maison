@@ -20,9 +20,15 @@ servir ; elle ne recopie aucune valeur : un jeton qui change ne change qu'à un 
   ce qui existe déjà au niveau le plus haut sert d'abord.
 - **Une variante étend le composant existant** (une entrée de plus dans son `cva`, une prop) ;
   jamais une copie sous un autre nom (`BoutonRouge`, `badge-devis-2.tsx`).
-- **Le sens des couleurs est fixé** : ambre = « Payé » et la page courante du menu ;
-  `destructive` toujours bordé, jamais plein ; l'état d'un devis ou d'un chantier passe par
-  `BadgeEtatDevis` / `BadgeStatutChantier`, jamais par une couleur choisie dans l'écran.
+- **Le sens des couleurs est fixé** (exemple : badges de `docs/design/blocs.html`) :
+  - **ambre plein** = c'est acquis ou c'est ici : le devis « Payé », la page courante du menu ;
+    **bordé d'ambre** = ça se passe en ce moment : le chantier « En cours » ;
+  - **bleu** = l'action principale de la page (ambre en thème sombre) ;
+  - **rouge plein** = un problème à voir tout de suite (marge négative, ligne sans prix, icône
+    d'alerte) ; un bouton de suppression (`destructive`) est seulement **bordé** de rouge,
+    pour ne jamais crier plus fort que l'action principale ;
+  - l'état d'un devis ou d'un chantier passe par `BadgeEtatDevis` / `BadgeStatutChantier`,
+    jamais par une couleur choisie dans l'écran.
 - **Il manque une pièce (couleur, taille, composant, bloc, état) → c'est un écart.** S'arrêter,
   l'écrire dans « Design system gaps » du `design.md` de la story, et demander au PO :
   « J'ajoute le jeton `<nom>` ? ». Jamais combler en douce avec une valeur locale.
