@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-architect"
+  short_description: "Set the technical HOW — stack, foundation, conventions, environments and deployment"
+  default_prompt: "Run the ztp-architect step of the zero-to-prod pipeline."

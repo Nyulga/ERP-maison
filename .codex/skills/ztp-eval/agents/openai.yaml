@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-eval"
+  short_description: "Collect accepted reference tasks and replay them headlessly against the current agent configuration"
+  default_prompt: "Run ztp-eval <collect | run | run --case id>"

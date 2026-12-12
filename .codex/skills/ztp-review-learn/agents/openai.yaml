@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-review-learn"
+  short_description: "Propose project review rules from human PR feedback, then obtain tech-lead approval"
+  default_prompt: "Run ztp-review-learn <PR range, dates or supplied review export>"

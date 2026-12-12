@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-ship"
+  short_description: "Ship the story — exit gate, merge per Merge mode and Ship confirmation, deployment, smoke test in production"
+  default_prompt: "Run ztp-ship <story id or name>"

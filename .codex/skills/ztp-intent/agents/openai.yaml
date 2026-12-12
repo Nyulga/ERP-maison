@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-intent"
+  short_description: "Interview the originator of a new product change and record its validated intent"
+  default_prompt: "Run ztp-intent <new change, intent id, or ops report finding>"

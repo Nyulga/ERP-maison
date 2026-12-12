@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-flow"
+  short_description: "One small story, end to end, in three contexts instead of six — research and plan fused, same implementer, same fresh-context review, same gates"
+  default_prompt: "Run ztp-flow <story id or name>"

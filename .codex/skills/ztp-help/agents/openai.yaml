@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-help"
+  short_description: "Print the zero-to-prod pipeline — the order of the phases and the single rule"
+  default_prompt: "Run the ztp-help step of the zero-to-prod pipeline."

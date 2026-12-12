@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-prd"
+  short_description: "Frame the product — idea validation, starting point, perimeter, the WHAT and the WHY"
+  default_prompt: "Run ztp-prd <product idea, or the product to replace>"

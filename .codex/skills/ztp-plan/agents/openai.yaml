@@ -1,0 +1,4 @@
+interface:
+  display_name: "/ztp-plan"
+  short_description: "Break a story into sequenced tasks, ready to execute"
+  default_prompt: "Run ztp-plan <story id or name>"
