@@ -103,9 +103,10 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     utilisateur** (initiales, nom, rôle, se déconnecter). Page courante : pastille ambre.
   - **Barre du haut** de la zone principale, 68 px : fil d'Ariane à gauche, bouton « Mode
     sombre / Mode clair » à droite. Elle ne porte jamais l'action principale de la page.
-  - **Zone principale** : la barre du haut et le contenu partagent un même conteneur centré,
-    largeur max 1600 px (la barre s'aligne sur les bords des cartes ; 1104 px auparavant, élargi
-    par le PO le 2026-12-12 : trop de vide sur grand écran), marges de 36 px ; blocs espacés de
+  - **Zone principale** : la barre du haut et le contenu occupent **toute la largeur** de la
+    zone, sans plafond (la barre s'aligne sur les bords des cartes ; 1104 px auparavant, puis
+    1600 px — élargi par le PO le 2026-12-12 : trop de vide sur grand écran), marges de 36 px ;
+    blocs espacés de
     20 px.
   - **Sous 1024 px** (tablette, téléphone) : le menu latéral disparaît ; un bouton « Menu »
     (icône, `data-testid="menu-ouvrir"`) à gauche de la barre du haut l'ouvre en **tiroir**
