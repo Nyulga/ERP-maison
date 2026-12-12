@@ -4,7 +4,7 @@ validated: yes
 source: repo
 author: PO
 validated-by: PO
-validated-at: 2026-12-12T15:16:42Z
+validated-at: 2026-12-12T15:36:37Z
 ---
 # Intent — Une fiche client qui sait si c'est un particulier, une entreprise ou un organisme public
 
@@ -43,8 +43,8 @@ identité légale complète, sans qu'aucune information n'ait été tapée deux 
   préparant un devis, parfois avec le client au téléphone.
 - **Les mêmes depuis un téléphone**, sur place : la saisie doit rester courte, d'où le
   remplissage automatique.
-- **L'agent IA (MCP, s12–s13)**, qui lira et créera des clients : les nouveaux champs lui sont
-  accessibles, avec les mêmes contrôles.
+- **L'agent IA (MCP, s12)**, qui lira les clients : les nouveaux champs lui sont accessibles.
+  Il ne crée ni ne modifie aucun client (exclusion du PRD maintenue).
 - **Indirectement, le client final**, qui reçoit un devis à sa bonne identité légale.
 
 ## Constraints
@@ -59,7 +59,8 @@ identité légale complète, sans qu'aucune information n'ait été tapée deux 
 - **Particuliers** : rien n'est cherché à l'extérieur pour eux.
 - **Règles existantes conservées** : e-mail obligatoire et unique par entreprise (s02), client
   propre à l'entreprise de la session, aucune donnée client dans le journal.
-- **Agent (MCP)** : mêmes contrôles sur les nouveaux champs quand l'agent crée ou lit un client.
+- **Agent (MCP)** : l'agent lit les nouveaux champs ; il ne crée ni ne modifie aucun client
+  (exclusion du PRD « Écriture par l'agent sur les clients » maintenue).
 - **Dépendance** : l'affichage sur le devis s'applique au PDF du devis (s07), pas encore construit.
 - **Exclusion** : aucun export ni aucune synchronisation vers un outil comptable (Pennylane ou
   autre) — intention séparée, une fois l'outil choisi.
