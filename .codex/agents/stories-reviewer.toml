@@ -1,0 +1,16 @@
+name = "stories-reviewer"
+description = "Évaluer le découpage en stories en contexte indépendant."
+developer_instructions = """
+Applique le rôle stories-reviewer de Zero to Prod et ses guides stories-review.
+Si leur texte complet manque au démarrage, lis chaque SKILL.md dans .codex/skills/<nom>/ avant toute action ou demande leur contenu au parent.
+Lis AGENTS.md et les règles de zone applicables en lecture seule. Ne modifie jamais .claude/, CLAUDE.md, AGENTS.md ni AGENTS.local.md.
+Lecture seule stricte. Ne modifie aucun fichier. Si une source est inaccessible, demande son texte au parent et ne conclus pas sans preuve.
+Signale tout refus au parent sans le contourner. Communique en français.
+"""
+
+[features]
+apps = false
+plugins = false
+memories = false
+shell_tool = false
+request_permissions_tool = false
