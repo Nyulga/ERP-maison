@@ -14,10 +14,53 @@ const views={'tableau-de-bord':dashboard,nuit:dashboard,clients:['Clients','Cabi
 function show(b){all('[data-screen]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));let id=b.dataset.screen,[label,val,note,rows,caption]=views[id];$('#legend').textContent=caption;$('#mobile').classList.toggle('dark',id==='nuit');$('#mobile').innerHTML='<div class="top">'+label+'<strong>'+val+'</strong>'+note+'</div>'+rows.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('');let im=$('#shot img');loadShot();im.alt=b.textContent+' · Delorme';if(!root.classList.contains('calme'))$('.frame').animate([{opacity:.55,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320})}
 all('[data-screen]').forEach(b=>b.onclick=()=>show(b));show($('[data-screen]'));
 $('#shot').onclick=()=>{$('#large').src=$('#shot img').src;$('#large').alt=$('#caption').textContent=$('#shot img').alt;$('dialog').showModal()};$('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()};
-let q=2;
-function calc(){let h=+$('#hours').value,mat=357600+(q-2)*5400,cost=307020+(q-2)*3200,total=mat+h*6500,gain=total-cost,ratio=gain/total;
-$('#qty').value=q;$('#minus').disabled=q===1;$('#plus').disabled=q===20;$('#time').textContent=h+' h';$('#stock').classList.toggle('low',q>3);$('#stock').textContent=q>3?(q-3)+' câble'+(q>4?'s':'')+' à commander':'Stock suffisant · '+(3-q)+' restant'+(3-q>1?'s':'');$('#mat').textContent=money(mat);$('#cost').textContent=money(cost);$('#total').textContent=money(total);$('#gain').textContent=money(gain)+' · '+ratio.toLocaleString('fr-FR',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});$('#bar').style.width=100*ratio+'%'}
-$('#hours').oninput=calc;$('#minus').onclick=()=>{q--;calc()};$('#plus').onclick=()=>{q++;calc()};$('#reset').onclick=()=>{q=2;$('#hours').value=9;calc()};calc();
+const equipment = [
+  ['Téléviseur professionnel 75 pouces', 179000],
+  ['Caméra de visioconférence', 129000],
+  ['Support mural', 13900],
+  ['Câblage et accessoires', 35700]
+];
+const materials = equipment.reduce((sum, [,price]) => sum + price, 0);
+const purchases = 300620, hourly = 6500, perKm = 100;
+const referenceHours = 9, suggestedHours = referenceHours + 2, suggestedKm = 60;
+const initial = materials + referenceHours * hourly;
+let km;
+function renderQuote(selector, hours, distance) {
+  const rows = [...equipment, ['Pose · '+hours+' h × 65 €', hours * hourly],
+    [distance ? 'Trajet en plus · '+distance+' km × 1 €' : 'Trajet en plus · 0 km', distance * perKm]];
+  $(selector).innerHTML = rows.map(([name,price],i) =>
+    '<li'+((i===4 && hours!==referenceHours || i===5 && distance)?' class="changed"':'')+'><span>'+name+'</span><b>'+money(price)+'</b></li>'
+  ).join('');
+}
+function calc() {
+  const hours = Number($('#hours').value);
+  const labor = (hours-referenceHours)*hourly, travel = km*perKm;
+  const delta = labor+travel, total = initial+delta, gain = total-purchases;
+  const signed = value => (value>0?'+':'')+money(value);
+  $('#qty').value = km+' km';
+  $('#minus').disabled = km===0;
+  $('#plus').disabled = km===500;
+  $('#time').textContent = hours+' h';
+  renderQuote('#items', hours, km);
+  $('#total').textContent = money(total);
+  $('#difference').textContent = 'Lyon : '+signed(delta)+' HT par rapport à Grenoble. Pose : '+signed(labor)+' · Déplacement : '+signed(travel)+' · Matériel inchangé.';
+  $('#gain').textContent = money(gain)+' · '+(gain/total).toLocaleString('fr-FR',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+  $('#bar').style.width = 100*gain/total+'%';
+}
+function reset() {
+  km = suggestedKm;
+  $('#hours').value = suggestedHours;
+  calc();
+}
+renderQuote('#original',referenceHours,0);
+$('#before').textContent = money(initial);
+$('#cost').textContent = money(purchases);
+$('#hours').oninput = calc;
+$('#minus').onclick = () => {km-=10;calc()};
+$('#plus').onclick = () => {km+=10;calc()};
+$('#reset').onclick = reset;
+reset();
+$('#prepared').textContent = 'Avec 11 h de pose et 60 km de plus, le brouillon atteint '+$('#total').textContent+' HT. Rien n’a été envoyé.';
 if(desktop.matches && !matchMedia('(pointer:coarse)').matches && !navigator.connection?.saveData){
   const load=(name,next)=>{const s=document.createElement('script');s.src='assets/'+name+'.js';if(next)s.onload=next;document.head.appendChild(s)};
   load('three.min',()=>load('room'));
