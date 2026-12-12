@@ -50,7 +50,7 @@ Composants de base (shadcn/ui `new-york`, copiés et habillés dans `src/compone
 
 | Component | Source (installed here / already in the code) | Usage |
 |---|---|---|
-| Button | installé, habillé | pastille ; variantes `default`, `secondary`, `outline`, `ghost` (discret), `link`, `destructive` (bordé, jamais plein), `ambre`, `verre` (sur bleu nuit) ; `enCours` + `libelleEnCours` (rien ne tourne) |
+| Button | installé, habillé | pastille ; variantes `default`, `secondary`, `outline`, `ghost` (discret), `link`, `destructive` (bordé, jamais plein), `ambre`, `verre` (sur bleu nuit) ; `enCours` + `libelleEnCours` (rien ne tourne ; `default` et `secondary` se vident pendant l'action — fond de carte, couleur au contour — comme le badge « En cours » : vidé = ça se passe, plein = prêt) |
 | Badge | installé, habillé | point + mot ; `brouillon`, `envoye`, `accepte`, `refuse`, `paye` (plein d'ambre), `avenir`, `encours` (bordé d'ambre), `termine`, `modifiee`, `sansPrix` |
 | Alert | installé, habillé | `destructive` (problème, `role="alert"`), `attention`, `info`, `succes` ; `taille` `normale` / `compacte` |
 | Card | installé, habillé | rayon ≈ 20 px, `shadow-carte` ; `survol` soulève la carte |

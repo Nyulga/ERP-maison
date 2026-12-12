@@ -352,6 +352,24 @@
     opacity: 0.8;
   }
 
+  /* En cours = vidé, comme le badge « En cours » : le fond part, la couleur reste au contour
+     et au texte ; au repos, le bouton est plein. */
+  .btn-primaire[aria-busy="true"],
+  .btn-doux[aria-busy="true"] {
+    opacity: 1;
+    background: var(--surface);
+  }
+
+  .btn-primaire[aria-busy="true"] {
+    color: var(--primaire);
+    border-color: var(--primaire);
+  }
+
+  .btn-doux[aria-busy="true"] {
+    color: var(--marque-texte);
+    border-color: var(--marque-vif);
+  }
+
   [data-theme="clair"] .ic-soleil,
   [data-theme="sombre"] .ic-lune {
     display: none;
@@ -1809,7 +1827,7 @@
   <!-- ================= Boutons ================= -->
   <section class="section-vitrine" id="boutons" aria-labelledby="t-boutons">
     <div class="bloc-tete"><h2 id="t-boutons">Boutons</h2><span class="puce">shadcn/ui : Button</span></div>
-    <p class="section-intro">Tous en pastille, gras 700, 40&nbsp;px de haut. À l'appui, le bouton rétrécit à 96&nbsp;% avec la courbe <strong>--ressort</strong>. « En cours » ne fait rien tourner : le libellé dit ce qui se passe et le bouton ne répond plus.</p>
+    <p class="section-intro">Tous en pastille, gras 700, 40&nbsp;px de haut. À l'appui, le bouton rétrécit à 96&nbsp;% avec la courbe <strong>--ressort</strong>. « En cours » ne fait rien tourner : le libellé dit ce qui se passe et le bouton ne répond plus. Principal et teinté se <strong>vident</strong> pendant l'action, comme le badge « En cours » : vidé = ça se passe, plein = prêt.</p>
     <div class="carte">
       <table class="tableau tableau-boutons">
         <thead>

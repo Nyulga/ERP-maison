@@ -1,7 +1,9 @@
 // Bouton du design system (shadcn/ui, habillé d'après docs/design/blocs.html) : pastille,
 // gras, 40 px de haut, rétrécit à 96 % à l'appui avec la courbe `--ressort`. L'état « en
 // cours » ne fait rien tourner (aucune boucle, docs/design/references.md) : le bouton
-// devient inactif et occupé, et son libellé dit ce qui se passe.
+// devient inactif et occupé, et son libellé dit ce qui se passe. Principal et teinté se
+// vident pendant l'action (fond de carte, couleur au contour et au texte), comme le badge
+// « En cours » : vidé = ça se passe, plein = prêt.
 import { cva, type VariantProps } from "class-variance-authority";
 import { Clock } from "lucide-react";
 import { Slot } from "radix-ui";
@@ -21,12 +23,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-(--primaire-survol)",
+          "bg-primary text-primary-foreground hover:bg-(--primaire-survol) aria-busy:border-primary aria-busy:bg-card aria-busy:text-primary aria-busy:opacity-100",
         destructive:
           "border-danger-trait bg-card text-danger-texte hover:border-danger",
         outline:
           "border-border bg-card text-foreground hover:border-marque-vif",
-        secondary: "bg-marque-teinte text-marque-texte hover:border-marque-vif",
+        secondary:
+          "bg-marque-teinte text-marque-texte hover:border-marque-vif aria-busy:border-marque-vif aria-busy:bg-card aria-busy:opacity-100",
         ghost:
           "border-dashed border-border bg-transparent text-marque-texte hover:bg-marque-teinte",
         link: "h-auto px-0 text-marque-texte underline-offset-[3px] hover:underline",
