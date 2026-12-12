@@ -11,6 +11,7 @@ import {
 } from "@/app/affichage";
 import { serviceEquipe } from "@/assemblage/equipe";
 import { exigerSession } from "@/assemblage/session";
+import { Button } from "@/components/ui/button";
 
 export default async function Accueil() {
   const contexte = await exigerSession();
@@ -43,9 +44,13 @@ export default async function Accueil() {
         </dd>
       </dl>
       <form action={seDeconnecter}>
-        <button type="submit" data-testid="bouton-deconnexion">
+        <Button
+          type="submit"
+          variant="outline"
+          data-testid="bouton-deconnexion"
+        >
           Se déconnecter
-        </button>
+        </Button>
       </form>
     </div>
   );

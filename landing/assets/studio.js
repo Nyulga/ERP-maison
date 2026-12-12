@@ -1,0 +1,24 @@
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],media=matchMedia('(prefers-reduced-motion: reduce)'),root=document.documentElement;
+let manual=root.classList.contains('calme');
+function motion(){let off=manual||media.matches;root.classList.toggle('calme',off);$('#motion').setAttribute('aria-checked',String(off));$('#motion').disabled=media.matches;$('#motion span').textContent=media.matches?'Animations réduites (système)':'Moins d’animations';$('#replay').hidden=off;if(off)document.getAnimations().forEach(a=>a.cancel())}
+$('#motion').onclick=()=>{manual=!manual;try{localStorage.setItem('traveo-motion',manual?'off':'on')}catch{}motion()};media.addEventListener('change',motion);motion();
+const watch=new IntersectionObserver(items=>items.forEach(({target:t,isIntersecting:seen})=>{if(!seen)return;t.classList.remove('wait');if(t.matches('.conversation'))t.classList.add('playing');watch.unobserve(t)}));
+all('.reveal').forEach(t=>{if(!root.classList.contains('calme'))t.classList.add('wait');watch.observe(t)});
+$('#replay').onclick=()=>{let t=$('.conversation');t.classList.remove('playing');void t.offsetWidth;t.classList.add('playing')};
+const eur=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2}),money=c=>eur.formatToParts(c/100).map(p=>p.type==='group'?'\u00a0':p.value).join('');
+const desktop=matchMedia('(min-width:851px)');
+function loadShot(){if(desktop.matches)$('#shot img').src='assets/'+$('.tabs [aria-pressed=true]').dataset.screen+'.png'}
+desktop.addEventListener('change',loadShot);
+const dashboard=['En attente de réponse',money(3842000)+' HT','6 devis envoyés',[['À encaisser',money(986000)+' TTC'],['Devis envoyés ce mois','11'],['Marge moyenne','27,4 %'],['Taux d’acceptation','58 %']],'6 devis en attente de réponse pour un total de '+money(3842000)+' HT.'];
+const views={'tableau-de-bord':dashboard,nuit:dashboard,clients:['Clients','Cabinet Morel','Lyon',[['Téléphone','04 78 00 00 14'],['Contact','contact@morel.example.com'],['Chantiers','2']],'Retrouvez les coordonnées et les chantiers d’un client.'],chantiers:['Cabinet Morel','2 chantiers','Lyon',[['Salle de réunion','2ᵉ étage'],['Open space','3ᵉ étage']],'Deux interventions à coordonner pour la même entreprise.'],devis:['Devis D-2026-0014',money(416100)+' HT','Salle de réunion · 12 places',[['Matériel HT',money(357600)],['Pose HT',money(58500)],['Marge provisoire',money(109080)],['À vérifier','1 prix manquant']],'Marge provisoire de '+money(109080)+' avant de chiffrer le boîtier de présentation.']};
+function show(b){all('[data-screen]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));let id=b.dataset.screen,[label,val,note,rows,caption]=views[id];$('#legend').textContent=caption;$('#mobile').classList.toggle('dark',id==='nuit');$('#mobile').innerHTML='<div class="top">'+label+'<strong>'+val+'</strong>'+note+'</div>'+rows.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('');let im=$('#shot img');loadShot();im.alt=b.textContent+' · Delorme';if(!root.classList.contains('calme'))$('.frame').animate([{opacity:.55,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320})}
+all('[data-screen]').forEach(b=>b.onclick=()=>show(b));show($('[data-screen]'));
+$('#shot').onclick=()=>{$('#large').src=$('#shot img').src;$('#large').alt=$('#caption').textContent=$('#shot img').alt;$('dialog').showModal()};$('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()};
+let q=2;
+function calc(){let h=+$('#hours').value,mat=357600+(q-2)*5400,cost=307020+(q-2)*3200,total=mat+h*6500,gain=total-cost,ratio=gain/total;
+$('#qty').value=q;$('#minus').disabled=q===1;$('#plus').disabled=q===20;$('#time').textContent=h+' h';$('#stock').classList.toggle('low',q>3);$('#stock').textContent=q>3?(q-3)+' câble'+(q>4?'s':'')+' à commander':'Stock suffisant · '+(3-q)+' restant'+(3-q>1?'s':'');$('#mat').textContent=money(mat);$('#cost').textContent=money(cost);$('#total').textContent=money(total);$('#gain').textContent=money(gain)+' · '+ratio.toLocaleString('fr-FR',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});$('#bar').style.width=100*ratio+'%'}
+$('#hours').oninput=calc;$('#minus').onclick=()=>{q--;calc()};$('#plus').onclick=()=>{q++;calc()};$('#reset').onclick=()=>{q=2;$('#hours').value=9;calc()};calc();
+if(desktop.matches && !matchMedia('(pointer:coarse)').matches && !navigator.connection?.saveData){
+  const load=(name,next)=>{const s=document.createElement('script');s.src='assets/'+name+'.js';if(next)s.onload=next;document.head.appendChild(s)};
+  load('three.min',()=>load('room'));
+}

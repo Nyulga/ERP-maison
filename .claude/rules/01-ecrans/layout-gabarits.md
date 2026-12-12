@@ -45,9 +45,11 @@ Le layout et les six gabarits sont décrits et validés dans `docs/design-system
 - Aucune page connectée ne pose son `<main>` (la coque le pose) — aucune ligne :
   `grep -rln '<main' 'src/app/(app)' --include='page.tsx'`
 - Chaque page connectée suit un gabarit, posé par la page ou par le formulaire client de son
-  dossier — aucune ligne, hors l'accueil (`src/app/(app)/page.tsx`, gabarit Tableau de bord
-  codé par sa story) :
-  `grep -rLE 'Gabarit(Liste|Detail|Formulaire)|from "\.\./formulaire-[a-z-]+"' 'src/app/(app)' --include='page.tsx'`
+  dossier — aucune ligne. Deux exceptions écrites, retirées par la commande : l'accueil
+  (`src/app/(app)/page.tsx`, gabarit Tableau de bord codé par sa story) et la route
+  attrape-tout `src/app/(app)/[...introuvable]/page.tsx`, qui ne rend rien : elle appelle
+  `notFound()`, et `src/app/(app)/not-found.tsx` répond dans la coque (chore crud-corrections) :
+  `grep -rLE 'Gabarit(Liste|Detail|Formulaire)|from "\.\./formulaire-[a-z-]+"' 'src/app/(app)' --include='page.tsx' | grep -vE '^src/app/\(app\)/(\[\.\.\.introuvable\]/)?page\.tsx$'`
 - Chaque formulaire client d'une page connectée pose le gabarit Formulaire — aucune ligne :
   `grep -rL 'GabaritFormulaire' 'src/app/(app)' --include='formulaire-*.tsx'`
 - À l'écran : deux pages du même type, côte à côte, ont titre, action, recherche et pagination
