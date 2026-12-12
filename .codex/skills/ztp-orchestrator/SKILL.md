@@ -4,6 +4,7 @@ description: Chain a story's full cycle — Research → Design → Plan → Exe
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-orchestrator — One story, full cycle, checkpoints kept
 
 Target story: $ARGUMENTS

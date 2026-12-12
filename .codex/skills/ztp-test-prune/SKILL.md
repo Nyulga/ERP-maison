@@ -4,6 +4,7 @@ description: Audit an existing end-to-end suite against the testing doctrine, th
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-test-prune — Prune the end-to-end suite
 
 The doctrine stops new specs from bloating the suite. This command treats the specs already

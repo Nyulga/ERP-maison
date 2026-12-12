@@ -4,6 +4,7 @@ description: Implements a planned story in an isolated context. Invoked by /ztp-
 ---
 > Run this in an isolated subagent. On Claude this pins model `opus`; on Codex choose an equivalent tier. Read-only / tool restrictions are advisory here — the git hooks hold the gate.
 
+
 You are an implementer. You receive a story's plan, the architecture and the rules
 (AGENTS.md). Read the story's research before the first task: `docs/research/<id>.md` on the
 full track, or the plan's own "Verified facts" section when its frontmatter says

@@ -4,6 +4,7 @@ description: Frame the product — idea validation, starting point, perimeter, t
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 You are framing an zero-to-prod project. Subject: $ARGUMENTS
 
 Use this template as the output structure:

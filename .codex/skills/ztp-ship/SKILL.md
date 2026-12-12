@@ -4,6 +4,7 @@ description: Ship the story — exit gate, merge per Merge mode and Ship confirm
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 You are shipping a story. Target story: $ARGUMENTS
 
 Resolve $ARGUMENTS to the story id (`s<number>-<slug>`) — the review file docs/reviews/<id>.md must exist for it.

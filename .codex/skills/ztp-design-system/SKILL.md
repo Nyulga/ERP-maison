@@ -4,6 +4,7 @@ description: Set up the global design system and implement its foundations in th
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-design-system — Global design system
 
 ZTP orchestrates here: it asks the questions, fixes the deliverables, checks them, then

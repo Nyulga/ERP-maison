@@ -4,6 +4,7 @@ description: Explore a story's real context before planning — current code, AP
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 You are exploring a story's context before it gets planned. Target story: $ARGUMENTS
 
 Resolve $ARGUMENTS using AGENTS.md, "Work sources" (story or `ticket:<reference>`). Ambiguous or unavailable source → stop. Use the resolved source's criteria and complexity throughout.

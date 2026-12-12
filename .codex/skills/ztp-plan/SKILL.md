@@ -4,6 +4,7 @@ description: Break a story into sequenced tasks, ready to execute
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 You are planning a story's implementation. Target story: $ARGUMENTS
 
 Resolve $ARGUMENTS using AGENTS.md, "Work sources"; ambiguity or a missing story/ticket brief stops.

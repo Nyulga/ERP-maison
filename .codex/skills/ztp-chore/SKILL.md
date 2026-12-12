@@ -4,6 +4,7 @@ description: Work that is not a product feature — documentation, content, test
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-chore — Work that is not a feature
 
 Request: $ARGUMENTS

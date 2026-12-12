@@ -1,6 +1,6 @@
 ---
 name: story-sandbox
-description: "The isolated runtime of a story worktree — whatever the product needs to run and be tested without touching another story's: port, database, simulator, data directory. Loaded by the commands that bootstrap a worktree, preloaded in the implementer and the reviewer."
+description: The isolated runtime of a story worktree — whatever the product needs to run and be tested without touching another story's: port, database, simulator, data directory. Loaded by the commands that bootstrap a worktree, preloaded in the implementer and the reviewer.
 ---
 # Story sandbox
 

@@ -10,8 +10,8 @@ skills/story-sandbox
 skills/testing-doctrine
 skills/ztp-architect
 skills/ztp-chore
-skills/ztp-design
 skills/ztp-design-system
+skills/ztp-design
 skills/ztp-eval
 skills/ztp-execute
 skills/ztp-flow
@@ -22,11 +22,11 @@ skills/ztp-orchestrator
 skills/ztp-plan
 skills/ztp-prd
 skills/ztp-research
-skills/ztp-review
 skills/ztp-review-learn
+skills/ztp-review
 skills/ztp-setup
 skills/ztp-ship
 skills/ztp-status
-skills/ztp-stories
 skills/ztp-stories-review
+skills/ztp-stories
 skills/ztp-test-prune

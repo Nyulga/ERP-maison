@@ -4,6 +4,7 @@ description: Show the project's pipeline state — framing docs, per-story progr
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-status — Where the project stands
 
 Derive the state from the files — never guess. Bash is for read-only git and declared source queries here.

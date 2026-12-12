@@ -4,6 +4,7 @@ description: One small story, end to end, in three contexts instead of six — r
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-flow — The short track for a small story
 
 Target story: $ARGUMENTS

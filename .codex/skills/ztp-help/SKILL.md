@@ -4,6 +4,7 @@ description: Print the zero-to-prod pipeline — the order of the phases and the
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # zero-to-prod — Pipeline
 
 Single rule: no direct coding. Every feature goes through the pipeline.

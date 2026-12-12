@@ -4,6 +4,7 @@ description: Derive a story's screen from the design system. Autonomous path (th
 ---
 > zero-to-prod command, emitted for Codex. Run it explicitly. Delegation ("the Agent tool" / "subagent_type: X") maps to your Codex subagent mechanism (/agent) using the X skill; file/grep gates and the git hooks are unchanged.
 
+
 # ztp-design — Story design, anchored to the design system
 
 Target story: $ARGUMENTS
