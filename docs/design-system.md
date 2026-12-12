@@ -74,7 +74,7 @@ Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà 
 |---|---|---|
 | FormulaireConnexion | vide, en cours, erreur ; erreurs de saisie sous leur champ ; en-tête de l'entreprise seulement quand elle est fournie (l'écran public ne la lit pas encore) | s01 |
 | ChampsClient (champs de la fiche client, posés dans `GabaritFormulaire`) | vide, rempli, envoi en cours, erreurs par champ | s02 |
-| ListeClients (recherche + tableau + pagination, posés dans `CarteListe`) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` (« Réessayer » : un lien, ou la relance `retry` d'un `error.tsx`) ; compteur seulement quand le total est connu ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne | s02 |
+| ListeClients (recherche + tableau + pagination, posés dans `CarteListe`) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` (« Réessayer » : un lien, ou la relance `retry` d'un `error.tsx`) ; compteur seulement quand le total est connu (toujours, pour la liste des clients, depuis s22) ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne | s02 |
 | LignesDevis | `rempli`, `vide`, `chargement`, `erreur` | s06 |
 | TotauxEtMarge | `rempli`, `vide`, `chargement` ; marge négative = `marge.negative` | s06 |
 | CarteIndicateur | `rempli`, `chargement`, `sansDonnee` ; variante `vedette` | accueil |
@@ -86,7 +86,10 @@ générale, alerte compacte ; rien sans message) dans `champ-formulaire.tsx` ; `
 (lien, bouton inactif pendant l'envoi) dans `gabarit-formulaire.tsx`. La loupe de
 `RechercheListe` est le bouton « Rechercher » (souris, doigt), Entrée marche toujours.
 `PaginationListe` ne pose que les pages ; le résumé et la place du pied viennent de
-`CarteListe`. Les initiales d'un nom (monogramme, avatar) : `initialesDe`, `src/lib/initiales.ts`.
+`CarteListe`. Jusqu'à 7 pages, toutes sont numérotées ; au-delà, la première, la dernière, la
+courante et ses voisines, une ellipse (`PaginationEllipsis`) à la place de chaque écart — un
+écart d'une seule page montre son numéro (s22). Le compteur dit « 1 client » / « N clients » et
+le pied « Clients A à B sur N », B étant la dernière ligne réellement affichée. Les initiales d'un nom (monogramme, avatar) : `initialesDe`, `src/lib/initiales.ts`.
 
 
 ## Layout and page templates

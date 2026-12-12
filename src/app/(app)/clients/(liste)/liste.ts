@@ -1,10 +1,12 @@
 // Mise en forme de la liste des clients pour le bloc `ListeClients` (docs/design-system.md,
 // gabarit Liste) : la page de clients lue par le service devient des lignes prêtes à
-// afficher, dans l'état du bloc (rempli, vide, sans résultat). Le bloc ne calcule rien
-// (règle `implementation-ui`). Le service ne donne ni le total ni les chantiers et devis
-// d'un client : ni compteur, ni colonnes chiffrées, jamais un chiffre inventé.
+// afficher, dans l'état du bloc (rempli, vide, sans résultat), avec le compteur, le résumé
+// du pied et les numéros de page. Le bloc ne calcule rien (règle `implementation-ui`). Le
+// service ne donne ni les chantiers ni les devis d'un client : pas de colonnes chiffrées,
+// jamais un chiffre inventé.
 import type { ReactNode } from "react";
 import type { ProprietesListeClients } from "@/components/blocs/liste-clients";
+import type { PageDeListe } from "@/components/blocs/pagination-liste";
 import type {
   CouleurAvatar,
   LigneClient,
@@ -24,6 +26,9 @@ const COULEURS: CouleurAvatar[] = [
   "orange",
   "ardoise",
 ];
+
+/** Jusqu'à ce nombre de pages, toutes sont numérotées ; au-delà, une fenêtre avec ellipses. */
+const PAGES_SANS_ELLIPSE = 7;
 
 /** Lien vers une autre page de la même recherche. */
 function lienDePage(q: string, page: number) {
@@ -53,6 +58,52 @@ function ligneDe(client: Client): LigneClient {
   };
 }
 
+/** « 1 client », « 125 clients ». */
+const compteDe = (total: number) =>
+  total === 1 ? "1 client" : `${total} clients`;
+
+/** « Clients 51 à 100 sur 125 » : la fin de la plage suit les lignes réellement lues. */
+function resumeDe({ clients, page, taillePage, total }: PageDeClients) {
+  const premier = (page - 1) * taillePage + 1;
+  const dernier = premier + clients.length - 1;
+  return `Clients ${premier} à ${dernier} sur ${total}`;
+}
+
+/**
+ * Numéros montrés sur `nombre` pages : tous jusqu'à `PAGES_SANS_ELLIPSE`, sinon la première,
+ * la dernière, la courante et ses voisines. Un écart d'une seule page montre son numéro
+ * (une ellipse ne cacherait qu'elle) ; un écart plus grand devient une ellipse (`null`).
+ */
+function numerosMontres(nombre: number, courante: number): (number | null)[] {
+  const tous = Array.from({ length: nombre }, (_, i) => i + 1);
+  if (nombre <= PAGES_SANS_ELLIPSE) return tous;
+  const gardes = tous.filter(
+    (n) => n === 1 || n === nombre || Math.abs(n - courante) <= 1,
+  );
+  const montres: (number | null)[] = [];
+  for (const n of gardes) {
+    const precedent = montres.at(-1) ?? n - 1;
+    if (n - precedent === 2) montres.push(n - 1);
+    if (n - precedent > 2) montres.push(null);
+    montres.push(n);
+  }
+  return montres;
+}
+
+/** Les pages de la pagination, numéros et ellipses, pour la page courante de la recherche. */
+function pagesDe(liste: PageDeClients, recherche: string): PageDeListe[] {
+  const nombre = Math.max(1, Math.ceil(liste.total / liste.taillePage));
+  return numerosMontres(nombre, liste.page).map((n) =>
+    n === null
+      ? { ellipse: true }
+      : {
+          numero: String(n),
+          href: lienDePage(recherche, n),
+          courante: n === liste.page,
+        },
+  );
+}
+
 /**
  * Propriétés du bloc pour une page de la liste : le tableau et sa pagination, ou l'état vide
  * (avec `actionsSiVide`, le bouton « Nouveau client »), ou la recherche sans résultat.
@@ -78,17 +129,12 @@ export function proprietesDeLaListe(
     ...commun,
     etat: "rempli",
     clients: liste.clients.map(ligneDe),
+    compte: compteDe(liste.total),
     recherche: recherche || undefined,
     pagination: {
-      resume: `Page ${page}`,
+      resume: resumeDe(liste),
       libelle: "Pages de la liste des clients",
-      pages: [
-        {
-          numero: String(page),
-          href: lienDePage(recherche, page),
-          courante: true,
-        },
-      ],
+      pages: pagesDe(liste, recherche),
       hrefPrecedente: page > 1 ? lienDePage(recherche, page - 1) : undefined,
       hrefSuivante: suivante ? lienDePage(recherche, page + 1) : undefined,
     },

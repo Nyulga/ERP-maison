@@ -206,3 +206,42 @@ it("S2 — une saisie piégée (', --, ;, %, _) est stockée telle quelle, relue
     expect((await repository.lister(a, TOUS)).clients).toHaveLength(2);
   });
 });
+
+it("AC1 — le total compte les clients de mon entreprise qui correspondent à la recherche, jamais ceux d'une autre", async () => {
+  await dansUneTransactionAnnulee(db, async (tx) => {
+    const repository = creerRepositoryClients(tx);
+    const a = await installerEntreprise(tx, "Studio A Démo");
+    const b = await installerEntreprise(tx, "Studio B Démo");
+    // E-mails tous distincts : aucun refus pour doublon ne peut fausser un compte.
+    const clientsDeA = [
+      ["Dupont Démo", "dupont-a@example.com"],
+      ["Dupond Démo", "dupond-a@example.com"],
+      ["Agence Dupontel Démo", "dupontel-a@example.com"],
+      ["Martin Démo", "martin-a@example.com"],
+    ];
+    for (const [nom, email] of clientsDeA) {
+      await repository.creer(a, unClient({ nom, email }));
+    }
+    // B a plus de clients que A, et l'un d'eux répond à la même recherche.
+    const clientsDeB = [
+      ["Dupont Témoin B Démo", "dupont-b@example.com"],
+      ["Leroy Démo", "leroy-b@example.com"],
+      ["Petit Démo", "petit-b@example.com"],
+      ["Moreau Démo", "moreau-b@example.com"],
+      ["Garnier Démo", "garnier-b@example.com"],
+    ];
+    for (const [nom, email] of clientsDeB) {
+      await repository.creer(b, unClient({ nom, email }));
+    }
+
+    // Page 2 d'une recherche à 3 résultats : aucune ligne, le total reste celui de la recherche.
+    const recherche = await repository.lister(a, { q: "DUPON", page: 2 });
+    expect(recherche.clients).toEqual([]);
+    expect(recherche.total).toBe(3);
+    // Sans recherche : les 4 clients de A, aucun de B.
+    expect((await repository.lister(a, TOUS)).total).toBe(4);
+    // Témoin : B compte bien les siens par la même requête.
+    expect((await repository.lister(b, { q: "dupon", page: 1 })).total).toBe(1);
+    expect((await repository.lister(b, TOUS)).total).toBe(5);
+  });
+});

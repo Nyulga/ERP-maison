@@ -5,13 +5,17 @@
 import {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-export type PageDeListe = { numero: string; href: string; courante: boolean };
+/** Un numéro de page, ou une ellipse (« … ») entre deux numéros non consécutifs. */
+export type PageDeListe =
+  | { numero: string; href: string; courante: boolean }
+  | { ellipse: true };
 
 export type ProprietesPaginationListe = {
   /** Phrase de résumé, déjà écrite (« Clients 1 à 20 sur 47 »). */
@@ -24,6 +28,14 @@ export type ProprietesPaginationListe = {
   /** Adresse de la page suivante ; absente sur la dernière page. */
   hrefSuivante?: string;
 };
+
+/** Clé d'une entrée : son numéro, ou pour une ellipse le numéro qui la précède. */
+function cleDe(pages: PageDeListe[], index: number) {
+  const page = pages[index];
+  if (!("ellipse" in page)) return page.numero;
+  const precedente = pages[index - 1];
+  return `ellipse-${precedente && !("ellipse" in precedente) ? precedente.numero : "debut"}`;
+}
 
 /** Pages d'une liste, à droite du pied de sa carte ; le résumé se pose à gauche. */
 export function PaginationListe(proprietes: ProprietesPaginationListe) {
@@ -38,11 +50,15 @@ export function PaginationListe(proprietes: ProprietesPaginationListe) {
             data-testid="page-precedente"
           />
         </PaginationItem>
-        {pages.map((page) => (
-          <PaginationItem key={page.numero}>
-            <PaginationLink href={page.href} isActive={page.courante}>
-              {page.numero}
-            </PaginationLink>
+        {pages.map((page, index) => (
+          <PaginationItem key={cleDe(pages, index)}>
+            {"ellipse" in page ? (
+              <PaginationEllipsis />
+            ) : (
+              <PaginationLink href={page.href} isActive={page.courante}>
+                {page.numero}
+              </PaginationLink>
+            )}
           </PaginationItem>
         ))}
         <PaginationItem>

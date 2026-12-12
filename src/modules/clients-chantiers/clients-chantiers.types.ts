@@ -19,11 +19,17 @@ export type Client = {
 /** Saisie validée d'un client, telle que le repository l'écrit. */
 export type SaisieClient = Omit<Client, "id">;
 
-/** Une page de la liste, triée par nom ; `suivante` dit s'il reste des clients après. */
+/**
+ * Une page de la liste, triée par nom ; `suivante` dit s'il reste des clients après,
+ * `total` compte tous les clients de l'entreprise qui répondent à la recherche, `taillePage`
+ * est le nombre de clients par page.
+ */
 export type PageDeClients = {
   clients: Client[];
   page: number;
   suivante: boolean;
+  total: number;
+  taillePage: number;
 };
 
 /**
