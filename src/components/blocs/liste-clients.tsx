@@ -2,6 +2,7 @@
 // propriété `etat` choisit ce qui s'affiche, et chaque état n'exige que ses données :
 // `rempli` (tableau et pagination), `vide` (aucun client encore), `sansResultat` (la
 // recherche ne trouve rien), `chargement` (colonnes gardées, lignes esquissées) et `erreur`.
+// Vide et sans résultat portent l'identifiant `liste-vide` de l'E2E de s02.
 import { Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -25,6 +26,11 @@ type Commun = {
   actionRecherche: string;
   /** Préfixe des identifiants, pour poser plusieurs listes dans une page. */
   prefixe?: string;
+  /**
+   * Colonnes « Chantiers » et « Devis en cours » (vrai par défaut) ; faux tant que le produit
+   * ne connaît ni chantiers ni devis (s02), pour ne jamais afficher un chiffre inventé.
+   */
+  avecChiffres?: boolean;
 };
 
 export type ProprietesListeClients = Commun &
@@ -32,8 +38,8 @@ export type ProprietesListeClients = Commun &
     | {
         etat: "rempli";
         clients: LigneClient[];
-        /** Nombre total, déjà écrit (« 47 clients »). */
-        compte: string;
+        /** Nombre total, déjà écrit (« 47 clients ») ; absent quand il n'est pas connu. */
+        compte?: string;
         recherche?: string;
         pagination: ProprietesPaginationListe;
       }
@@ -89,9 +95,14 @@ function ContenuDeListe(proprietes: ProprietesListeClients) {
           <Outils
             proprietes={proprietes}
             recherche={proprietes.recherche}
-            aDroite={<Compte texte={proprietes.compte} />}
+            aDroite={
+              proprietes.compte ? <Compte texte={proprietes.compte} /> : null
+            }
           />
-          <TableauClients clients={proprietes.clients} />
+          <TableauClients
+            clients={proprietes.clients}
+            avecChiffres={proprietes.avecChiffres ?? true}
+          />
           <PaginationListe {...proprietes.pagination} />
         </>
       );
@@ -103,6 +114,7 @@ function ContenuDeListe(proprietes: ProprietesListeClients) {
             titre="Aucun client pour l'instant."
             texte="Créez votre premier client pour lui préparer un chantier et un devis."
             actions={proprietes.actions}
+            testId="liste-vide"
           />
         </div>
       );
@@ -133,6 +145,7 @@ function SansResultat(
       <Outils proprietes={proprietes} recherche={proprietes.recherche} />
       <EtatVide
         role="status"
+        testId="liste-vide"
         titre={`Aucun client ne correspond à « ${proprietes.recherche} ».`}
         texte="Vérifiez l'orthographe, ou cherchez une partie du nom seulement."
         actions={
@@ -154,7 +167,7 @@ function Chargement(proprietes: Commun) {
         proprietes={proprietes}
         aDroite={<Skeleton className="h-6.5 w-22.5" />}
       />
-      <TableauClientsEsquisse />
+      <TableauClientsEsquisse avecChiffres={proprietes.avecChiffres ?? true} />
       <div
         aria-hidden
         className="flex flex-col items-start gap-3 border-t px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"

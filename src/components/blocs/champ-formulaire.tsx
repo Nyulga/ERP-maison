@@ -1,8 +1,10 @@
 // Un champ de formulaire complet (règle `formulaires-accessibles`) : label relié, astérisque
 // visible et `required` pour les lecteurs d'écran, erreur sous le champ, reliée par
 // `aria-describedby` et annoncée (`role="alert"`). Le message vient du serveur, tel quel.
+// Plus l'erreur générale d'un formulaire, en alerte compacte au-dessus des champs.
 import { TriangleAlert } from "lucide-react";
 import type { HTMLInputAutoCompleteAttribute } from "react";
+import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/classes";
@@ -84,5 +86,31 @@ export function ChampFormulaire(proprietes: ProprietesChampFormulaire) {
       />
       {erreur ? <MessageErreur id={idErreur} message={erreur} /> : null}
     </div>
+  );
+}
+
+export type ProprietesAlerteFormulaire = {
+  /** Refus du serveur qui ne vise aucun champ ; sans message, rien ne s'affiche. */
+  message?: string;
+  /** Identifiant, quand des champs y renvoient (`decritPar` de la connexion). */
+  id?: string;
+  testId?: string;
+};
+
+/**
+ * Erreur générale d'un formulaire, au-dessus des champs (gabarit Formulaire, connexion) :
+ * une seule façon de la montrer, au lieu d'une alerte recomposée dans chaque formulaire.
+ */
+export function AlerteFormulaire({
+  message,
+  id,
+  testId,
+}: ProprietesAlerteFormulaire) {
+  if (!message) return null;
+  return (
+    <Alert variant="destructive" taille="compacte" id={id} data-testid={testId}>
+      <TriangleAlert aria-hidden />
+      <p className="col-start-2">{message}</p>
+    </Alert>
   );
 }

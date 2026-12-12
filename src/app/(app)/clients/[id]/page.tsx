@@ -1,8 +1,7 @@
 // Modification d'une fiche client (s02 AC3) : réservée à une session valide. Le client est
 // relu dans l'entreprise de la session ; introuvable ou d'une autre entreprise, la page
-// répond « introuvable » sans rien en dire (règle `cloisonnement-et-roles`). Sans style
-// jusqu'au design system (ADR 017).
-import Link from "next/link";
+// répond « introuvable » sans rien en dire (règle `cloisonnement-et-roles`). Gabarit
+// Formulaire, posé par le composant client du formulaire (`../formulaire-client.tsx`).
 import { notFound } from "next/navigation";
 import { serviceClients } from "@/assemblage/clients-chantiers";
 import { exigerSession } from "@/assemblage/session";
@@ -19,22 +18,17 @@ export default async function ModifierClient({
   const { nom, email, telephone, rue, codePostal, ville } = client;
 
   return (
-    <div>
-      <p>
-        <Link href="/clients">Retour à la liste des clients</Link>
-      </p>
-      <h1>Modifier le client {nom}</h1>
-      <FormulaireClient
-        action={modifierClient.bind(null, id)}
-        valeursInitiales={{
-          nom,
-          email,
-          telephone: telephone ?? "",
-          rue: rue ?? "",
-          codePostal: codePostal ?? "",
-          ville: ville ?? "",
-        }}
-      />
-    </div>
+    <FormulaireClient
+      titre={`Modifier le client ${nom}`}
+      action={modifierClient.bind(null, id)}
+      valeursInitiales={{
+        nom,
+        email,
+        telephone: telephone ?? "",
+        rue: rue ?? "",
+        codePostal: codePostal ?? "",
+        ville: ville ?? "",
+      }}
+    />
   );
 }

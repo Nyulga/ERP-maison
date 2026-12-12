@@ -23,6 +23,10 @@ Le layout et les six gabarits sont décrits et validés dans `docs/design-system
   | Éditeur de devis, Tableau de bord | décrits dans `docs/design-system.md`, codés par leur story (s06, accueil) | — |
   | Public (connexion) | carte centrée de `src/app/(public)/layout.tsx` | — |
 
+- **Un formulaire dont l'état vit dans le navigateur** (`useActionState` : erreurs, envoi en
+  cours) pose `GabaritFormulaire` dans son composant client, `formulaire-<objet>.tsx` du
+  dossier de la page ; la page serveur garde la session et la lecture, et ne rend que ce
+  composant (`src/app/(app)/clients/formulaire-client.tsx`).
 - **Les emplacements ne bougent pas** : titre `h1` à gauche ; action principale à droite de
   l'en-tête (en bas à gauche dans un formulaire) ; recherche en haut à gauche de la carte,
   compteur à droite ; pagination en bas à droite ; états vide, chargement et erreur **dans la
@@ -40,9 +44,12 @@ Le layout et les six gabarits sont décrits et validés dans `docs/design-system
   `grep -rlE 'components/coque' src/app --include='*.tsx' | grep -v 'src/app/(app)/layout.tsx'`
 - Aucune page connectée ne pose son `<main>` (la coque le pose) — aucune ligne :
   `grep -rln '<main' 'src/app/(app)' --include='page.tsx'`
-- Chaque page connectée suit un gabarit — aucune ligne, hors l'accueil (`src/app/(app)/page.tsx`,
-  gabarit Tableau de bord codé par sa story) :
-  `grep -rLE 'Gabarit(Liste|Detail|Formulaire)' 'src/app/(app)' --include='page.tsx'`
+- Chaque page connectée suit un gabarit, posé par la page ou par le formulaire client de son
+  dossier — aucune ligne, hors l'accueil (`src/app/(app)/page.tsx`, gabarit Tableau de bord
+  codé par sa story) :
+  `grep -rLE 'Gabarit(Liste|Detail|Formulaire)|from "\.\./formulaire-[a-z-]+"' 'src/app/(app)' --include='page.tsx'`
+- Chaque formulaire client d'une page connectée pose le gabarit Formulaire — aucune ligne :
+  `grep -rL 'GabaritFormulaire' 'src/app/(app)' --include='formulaire-*.tsx'`
 - À l'écran : deux pages du même type, côte à côte, ont titre, action, recherche et pagination
   aux mêmes places, à 1440 px et à 390 px.
 

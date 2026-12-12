@@ -1,19 +1,27 @@
 // Bloc « formulaire de connexion » (s01, docs/design/blocs.html) : carte avec l'entreprise,
 // le titre, l'e-mail, le mot de passe et le bouton. Un mauvais mot de passe et un e-mail
-// inconnu donnent le même message, qui ne désigne aucun champ : il décrit les deux. Le bloc
+// inconnu donnent le même message, qui ne désigne aucun champ : il décrit les deux. Une
+// saisie refusée (champ vide, e-mail mal écrit) a en plus son erreur sous le champ. Le bloc
 // n'appelle rien lui-même : il reçoit son `action` et son état (erreur, envoi en cours).
-import { TriangleAlert } from "lucide-react";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { type ActionFormulaire, ChampFormulaire } from "./champ-formulaire";
+import {
+  type ActionFormulaire,
+  AlerteFormulaire,
+  ChampFormulaire,
+} from "./champ-formulaire";
 
 export type ProprietesFormulaireConnexion = {
   action: ActionFormulaire;
-  /** L'entreprise installée : son nom et ses initiales, déjà prêts. */
-  entreprise: { nom: string; initiales: string };
+  /**
+   * L'entreprise installée : son nom et ses initiales, déjà prêts. Absente tant que l'écran
+   * public ne peut pas la lire (aucune lecture sans session aujourd'hui) : pas d'en-tête.
+   */
+  entreprise?: { nom: string; initiales: string };
   /** Message de refus du serveur (« E-mail ou mot de passe incorrect. »). */
   erreur?: string;
+  /** Erreurs de saisie du serveur, par nom de champ (`email`, `motDePasse`). */
+  erreurs?: Record<string, string>;
   /** E-mail déjà saisi, gardé après un refus. */
   email?: string;
   /** Envoi en cours : champs en lecture seule, bouton occupé. */
@@ -41,14 +49,20 @@ function Entreprise({ nom, initiales }: { nom: string; initiales: string }) {
 
 /** Formulaire de connexion d'un membre, dans ses états vide, en cours et refusé. */
 export function FormulaireConnexion(proprietes: ProprietesFormulaireConnexion) {
-  const { action, entreprise, erreur, enCours = false } = proprietes;
+  const {
+    action,
+    entreprise,
+    erreur,
+    erreurs = {},
+    enCours = false,
+  } = proprietes;
   const prefixe = proprietes.prefixe ?? "connexion";
   const Titre = proprietes.niveauTitre ?? "h1";
   const idErreur = `${prefixe}-erreur`;
   const decritPar = erreur ? idErreur : undefined;
   return (
     <Card className="gap-4.5 px-6 pt-6.5 pb-6">
-      <Entreprise {...entreprise} />
+      {entreprise ? <Entreprise {...entreprise} /> : null}
       <Titre className="text-chiffre font-extrabold tracking-[-0.02em]">
         Connexion
       </Titre>
@@ -58,23 +72,18 @@ export function FormulaireConnexion(proprietes: ProprietesFormulaireConnexion) {
         aria-busy={enCours || undefined}
         className="flex flex-col gap-4"
       >
-        {erreur ? (
-          <Alert
-            variant="destructive"
-            taille="compacte"
-            id={idErreur}
-            data-testid="erreur-connexion"
-          >
-            <TriangleAlert aria-hidden />
-            <p className="col-start-2">{erreur}</p>
-          </Alert>
-        ) : null}
+        <AlerteFormulaire
+          message={erreur}
+          id={idErreur}
+          testId="erreur-connexion"
+        />
         <ChampFormulaire
           id={`${prefixe}-email`}
           nom="email"
           libelle="E-mail"
           type="email"
           valeur={proprietes.email}
+          erreur={erreurs.email}
           autoComplete="username"
           placeholder="prenom.nom@entreprise.example.com"
           lectureSeule={enCours}
@@ -87,6 +96,7 @@ export function FormulaireConnexion(proprietes: ProprietesFormulaireConnexion) {
           libelle="Mot de passe"
           type="password"
           autoComplete="current-password"
+          erreur={erreurs.motDePasse}
           lectureSeule={enCours}
           decritPar={decritPar}
           testId="champ-mot-de-passe"

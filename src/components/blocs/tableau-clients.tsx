@@ -1,6 +1,7 @@
 // Tableau de la liste des clients (s02, docs/design/blocs.html) : avatar d'initiales, nom
-// (lien vers la fiche quand il y en a une), e-mail, téléphone, ville, nombre de chantiers
-// et de devis en cours. Plus son esquisse de chargement, aux mêmes colonnes.
+// (lien vers la fiche quand il y en a une), e-mail, téléphone, ville et, quand le produit les
+// connaît (`avecChiffres`), le nombre de chantiers et de devis en cours. Plus son esquisse de
+// chargement, aux mêmes colonnes. Les `data-testid` sont ceux de l'E2E de s02.
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,6 +23,14 @@ export type CouleurAvatar =
   | "orange"
   | "ardoise";
 
+/** Chiffres d'un client, déjà écrits ; absents tant que chantiers et devis n'existent pas. */
+export type ChiffresClient = {
+  chantiers: string;
+  devisEnCours: string;
+  /** Vrai quand au moins un devis attend : le compteur passe à l'ambre. */
+  devisEnAttente: boolean;
+};
+
 /** Un client tel que la liste l'affiche : toutes les valeurs sont prêtes. */
 export type LigneClient = {
   id: string;
@@ -31,19 +40,22 @@ export type LigneClient = {
   email: string;
   telephone: string;
   ville: string;
-  chantiers: string;
-  devisEnCours: string;
-  /** Vrai quand au moins un devis attend : le compteur passe à l'ambre. */
-  devisEnAttente: boolean;
+  chiffres?: ChiffresClient;
   /** Adresse de la fiche du client ; toute la ligne y mène. */
   href?: string;
+};
+
+export type ProprietesTableauClients = {
+  clients: LigneClient[];
+  /** Montre les colonnes « Chantiers » et « Devis en cours ». */
+  avecChiffres: boolean;
 };
 
 const ENTETES = ["Nom", "E-mail", "Téléphone", "Ville"];
 const ENTETES_CHIFFRES = ["Chantiers", "Devis en cours"];
 
 /** Intitulés des colonnes, communs au tableau rempli et à son esquisse. */
-function EnteteClients() {
+function EnteteClients({ avecChiffres }: { avecChiffres: boolean }) {
   return (
     <TableHeader>
       <TableRow>
@@ -52,11 +64,13 @@ function EnteteClients() {
             {titre}
           </TableHead>
         ))}
-        {ENTETES_CHIFFRES.map((titre) => (
-          <TableHead key={titre} scope="col" className="text-right">
-            {titre}
-          </TableHead>
-        ))}
+        {avecChiffres
+          ? ENTETES_CHIFFRES.map((titre) => (
+              <TableHead key={titre} scope="col" className="text-right">
+                {titre}
+              </TableHead>
+            ))
+          : null}
       </TableRow>
     </TableHeader>
   );
@@ -76,58 +90,102 @@ function Compteur({ valeur, plein }: { valeur: string; plein: boolean }) {
   );
 }
 
-/** Nom du client, en lien étiré sur toute la ligne quand la fiche existe. */
+/**
+ * Nom du client, en lien étiré sur toute la ligne quand la fiche existe. La fiche est
+ * aujourd'hui l'écran de modification (s02) : le lien garde l'identifiant `lien-modifier`.
+ * Un nom très long passe à la ligne au lieu de pousser les autres colonnes hors de la carte
+ * (au plus `max-w-xs`) ; sur téléphone, où le tableau défile de côté, sa colonne garde au
+ * moins `min-w-60` au lieu d'être écrasée par les autres sur une ligne de quelques lettres.
+ */
 function NomClient({ client }: { client: LigneClient }) {
-  if (!client.href) return <span className="font-bold">{client.nom}</span>;
-  return (
-    <Link
-      href={client.href}
-      className="font-bold no-underline after:absolute after:inset-0 group-hover/ligne:underline"
+  const nom = (
+    <span
+      className="block max-w-xs min-w-60 font-bold"
       data-testid="client-nom"
     >
       {client.nom}
+    </span>
+  );
+  if (!client.href) return nom;
+  return (
+    <Link
+      href={client.href}
+      className="no-underline after:absolute after:inset-0 group-hover/ligne:underline"
+      data-testid="lien-modifier"
+    >
+      {nom}
     </Link>
   );
 }
 
+/** Les deux compteurs d'un client, quand le produit les connaît. */
+function CellulesChiffres({ chiffres }: { chiffres?: ChiffresClient }) {
+  return (
+    <>
+      <TableCell className="text-right">
+        <Compteur valeur={chiffres?.chantiers ?? ""} plein={false} />
+      </TableCell>
+      <TableCell className="text-right">
+        <Compteur
+          valeur={chiffres?.devisEnCours ?? ""}
+          plein={chiffres?.devisEnAttente ?? false}
+        />
+      </TableCell>
+    </>
+  );
+}
+
 /** Une ligne de client. */
-function LigneDuTableau({ client }: { client: LigneClient }) {
+function LigneDuTableau({
+  client,
+  avecChiffres,
+}: {
+  client: LigneClient;
+  avecChiffres: boolean;
+}) {
   return (
     <TableRow
       data-testid="ligne-client"
       className={cn(client.href && "group/ligne relative cursor-pointer")}
     >
       <TableCell>
-        <div className="flex items-center gap-3 whitespace-nowrap">
+        <div className="flex items-center gap-3">
           <Avatar couleur={client.couleur} aria-hidden>
             <AvatarFallback>{client.initiales}</AvatarFallback>
           </Avatar>
           <NomClient client={client} />
         </div>
       </TableCell>
-      <TableCell className="text-texte-2">{client.email}</TableCell>
-      <TableCell className="whitespace-nowrap text-texte-2">
+      <TableCell className="text-texte-2" data-testid="client-email">
+        {client.email}
+      </TableCell>
+      <TableCell
+        className="whitespace-nowrap text-texte-2"
+        data-testid="client-telephone"
+      >
         {client.telephone}
       </TableCell>
-      <TableCell>{client.ville}</TableCell>
-      <TableCell className="text-right">
-        <Compteur valeur={client.chantiers} plein={false} />
-      </TableCell>
-      <TableCell className="text-right">
-        <Compteur valeur={client.devisEnCours} plein={client.devisEnAttente} />
-      </TableCell>
+      <TableCell data-testid="client-ville">{client.ville}</TableCell>
+      {avecChiffres ? <CellulesChiffres chiffres={client.chiffres} /> : null}
     </TableRow>
   );
 }
 
 /** Tableau des clients d'une page de la liste. */
-export function TableauClients({ clients }: { clients: LigneClient[] }) {
+export function TableauClients({
+  clients,
+  avecChiffres,
+}: ProprietesTableauClients) {
   return (
     <Table>
-      <EnteteClients />
+      <EnteteClients avecChiffres={avecChiffres} />
       <TableBody>
         {clients.map((client) => (
-          <LigneDuTableau key={client.id} client={client} />
+          <LigneDuTableau
+            key={client.id}
+            client={client}
+            avecChiffres={avecChiffres}
+          />
         ))}
       </TableBody>
     </Table>
@@ -142,10 +200,14 @@ const ESQUISSES = [
 ];
 
 /** Esquisse du tableau pendant le chargement : les colonnes restent, les lignes sont grisées. */
-export function TableauClientsEsquisse() {
+export function TableauClientsEsquisse({
+  avecChiffres,
+}: {
+  avecChiffres: boolean;
+}) {
   return (
     <Table aria-hidden>
-      <EnteteClients />
+      <EnteteClients avecChiffres={avecChiffres} />
       <TableBody>
         {ESQUISSES.map((ligne) => (
           <TableRow key={ligne.id}>
@@ -164,12 +226,16 @@ export function TableauClientsEsquisse() {
             <TableCell>
               <Skeleton className={ligne.ville} />
             </TableCell>
-            <TableCell>
-              <Skeleton className="ml-auto w-7" />
-            </TableCell>
-            <TableCell>
-              <Skeleton className="ml-auto w-7" />
-            </TableCell>
+            {avecChiffres ? (
+              <>
+                <TableCell>
+                  <Skeleton className="ml-auto w-7" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="ml-auto w-7" />
+                </TableCell>
+              </>
+            ) : null}
           </TableRow>
         ))}
       </TableBody>

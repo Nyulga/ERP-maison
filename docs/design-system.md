@@ -68,14 +68,19 @@ Blocs du produit (`src/components/blocs/`) : chacun reçoit ses données déjà 
 
 | Bloc | États | Story |
 |---|---|---|
-| FormulaireConnexion | vide, en cours, erreur | s01 |
-| FormulaireClient | vide, rempli, envoi en cours, erreurs par champ | s02 |
-| ListeClients (recherche + tableau + pagination) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` | s02 |
+| FormulaireConnexion | vide, en cours, erreur ; erreurs de saisie sous leur champ ; en-tête de l'entreprise seulement quand elle est fournie (l'écran public ne la lit pas encore) | s01 |
+| ChampsClient (champs de la fiche client, posés dans `GabaritFormulaire`) | vide, rempli, envoi en cours, erreurs par champ | s02 |
+| ListeClients (recherche + tableau + pagination) | `rempli`, `vide`, `sansResultat`, `chargement`, `erreur` ; compteur seulement quand le total est connu ; colonnes « Chantiers » et « Devis en cours » par `avecChiffres` (faux tant que ni chantiers ni devis n'existent) ; un nom très long passe à la ligne | s02 |
 | LignesDevis | `rempli`, `vide`, `chargement`, `erreur` | s06 |
 | TotauxEtMarge | `rempli`, `vide`, `chargement` ; marge négative = `marge.negative` | s06 |
 | CarteIndicateur | `rempli`, `chargement`, `sansDonnee` ; variante `vedette` | accueil |
 | FriseChantiers | `rempli`, `vide` | s03 |
 | BadgeEtatDevis, BadgeStatutChantier | libellés français des états | s03, s08 |
+
+Pièces de formulaire communes : `ChampFormulaire` (un champ) et `AlerteFormulaire` (l'erreur
+générale, alerte compacte ; rien sans message) dans `champ-formulaire.tsx` ; `AnnulerFormulaire`
+(lien, bouton inactif pendant l'envoi) dans `gabarit-formulaire.tsx`. La loupe de
+`RechercheListe` est le bouton « Rechercher » (souris, doigt), Entrée marche toujours.
 
 
 ## Layout and page templates
@@ -112,7 +117,9 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
   - **Formulaire** (nouveau ou modifier un client, un chantier) → une carte : titre à gauche,
     « * obligatoire » à droite ; champs sur deux colonnes (pleine largeur pour les longs) ;
     **actions en bas à gauche** : la principale (« Enregistrer le client ») puis « Annuler » ;
-    erreur générale en alerte au-dessus des champs, erreur de champ sous le champ.
+    erreur générale en alerte au-dessus des champs, erreur de champ sous le champ. L'état de
+    l'envoi vivant dans le navigateur, c'est le composant client du formulaire
+    (`formulaire-<objet>.tsx`, dossier de la page) qui pose ce gabarit.
   - **Éditeur de devis** → carte d'en-tête : numéro, état, indice en badges, titre `h1`, méta
     (client, chantier, adresse, établi par) ; **actions à droite** (« Aperçu du PDF », puis
     « Envoyer au client » tout à droite) ; une alerte sous l'en-tête s'il y a un problème ; la
@@ -122,13 +129,16 @@ d'app.html). Bureau, 1440 px de référence. **Validés par le PO le 2026-12-12 
     chiffres en verre à droite ; une rangée de trois indicateurs ; puis des grilles deux tiers /
     un tiers (graphique + « À traiter », devis récents + chantiers à venir).
   - **Public** (connexion) → une carte centrée : monogramme et nom de l'entreprise, titre,
-    champs, bouton principal pleine largeur ; l'erreur en alerte au-dessus des champs.
+    champs, bouton principal pleine largeur ; l'erreur en alerte au-dessus des champs. La
+    page pose son `<main>` à la largeur de la carte (`max-w-sm`).
 Dans le code : la coque dans `src/components/coque/` (menu latéral, navigation, fil d'Ariane,
 menu utilisateur), branchée par `src/app/(app)/layout.tsx` ; les gabarits Liste (`GabaritListe`,
 `CarteListe`), Détail (`GabaritDetail`, `SectionDetail`) et Formulaire (`GabaritFormulaire`) dans
 `src/components/gabarits/`. L'éditeur de devis et le tableau de bord restent décrits ici et
 seront codés par leur story (s06, accueil). Coque et gabarits rendus dans l'application et
-validés par le PO le 2026-12-12 (deux listes de vérification, même structure).
+validés par le PO le 2026-12-12 (deux listes de vérification, même structure). Premiers écrans
+réels dessus : le CRUD des clients (Liste, Formulaire) et la connexion (Public), chore
+`crud-design-system`, rendus vérifiés le 2026-12-12 à 390 et 1440 px, clair et sombre.
 A story's screen starts from one of these; a screen that fits none is a design system gap.
 
 ## Themes and form factors

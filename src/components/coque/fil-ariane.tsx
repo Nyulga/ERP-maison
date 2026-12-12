@@ -18,9 +18,13 @@ import {
 /** Segments au libellé fixe, où qu'ils apparaissent. */
 const LIBELLES_FIXES = new Map([["clients", "Clients"]]);
 
-/** Sous une liste : la création (`nouveau`) et une fiche (`[id]`, tout autre segment). */
+/**
+ * Sous une liste : la création (`nouveau`) et un élément (`[id]`, tout autre segment), nommé
+ * comme l'écran qui s'y ouvre. Pour un client, c'est aujourd'hui la modification (s02) ; le
+ * libellé deviendra « Fiche client » avec l'écran de détail.
+ */
 const LIBELLES_SOUS_UNE_LISTE = new Map([
-  ["clients", { nouveau: "Nouveau client", fiche: "Fiche client" }],
+  ["clients", { nouveau: "Nouveau client", element: "Modifier le client" }],
 ]);
 
 /** Libellé d'un segment, lu d'après son parent quand il n'a pas de libellé fixe. */
@@ -29,7 +33,7 @@ function libelleDuSegment(segment: string, parent: string) {
   if (fixe) return fixe;
   const sousListe = LIBELLES_SOUS_UNE_LISTE.get(parent);
   if (!sousListe) return "Page";
-  return segment === "nouveau" ? sousListe.nouveau : sousListe.fiche;
+  return segment === "nouveau" ? sousListe.nouveau : sousListe.element;
 }
 
 type Niveau = { libelle: string; href: string };

@@ -39,6 +39,8 @@ export type ProprietesEtatVide = {
   actions?: ReactNode;
   /** `status` quand l'état vide répond à une action (une recherche) : il est annoncé. */
   role?: "status";
+  /** Identifiant stable pour l'E2E (`liste-vide`), gardé d'un habillage à l'autre. */
+  testId?: string;
 };
 
 /** Rien à montrer : dit pourquoi et propose la suite, au lieu d'un tableau vide. */
@@ -48,10 +50,12 @@ export function EtatVide({
   texte,
   actions,
   role,
+  testId,
 }: ProprietesEtatVide) {
   return (
     <div
       role={role}
+      data-testid={testId}
       className="mx-4 mb-4 flex flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-7.5 text-center"
     >
       {icone ? <Tuile grande>{icone}</Tuile> : null}

@@ -3,8 +3,10 @@
 // emplacements nommés, aucun contenu métier : une carte, le titre à gauche et
 // « * obligatoire » à droite, l'erreur générale en alerte au-dessus des champs, les champs
 // sur deux colonnes, puis les actions en bas à gauche — la principale d'abord, « Annuler »
-// ensuite.
+// ensuite. `AnnulerFormulaire` est ce « Annuler », le même pour tous les formulaires.
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -26,7 +28,7 @@ export type ProprietesGabaritFormulaire = {
   champs: ReactNode;
   /** Action principale, en bas à gauche (« Enregistrer le client »). */
   actionPrincipale: ReactNode;
-  /** « Annuler », juste après l'action principale. */
+  /** « Annuler », juste après l'action principale (`AnnulerFormulaire`). */
   annuler: ReactNode;
   /** Envoi en cours : le formulaire est annoncé occupé. */
   enCours?: boolean;
@@ -72,5 +74,31 @@ export function GabaritFormulaire(proprietes: ProprietesGabaritFormulaire) {
         </form>
       </CardContent>
     </Card>
+  );
+}
+
+export type ProprietesAnnulerFormulaire = {
+  /** Où mène « Annuler » (la liste d'où l'on vient). */
+  href: string;
+  /** Envoi en cours : le lien devient un bouton inactif, on ne quitte pas en plein envoi. */
+  enCours?: boolean;
+};
+
+/** Bouton « Annuler » du formulaire : un lien, sauf pendant l'envoi où il devient inactif. */
+export function AnnulerFormulaire({
+  href,
+  enCours = false,
+}: ProprietesAnnulerFormulaire) {
+  if (enCours) {
+    return (
+      <Button type="button" variant="outline" disabled>
+        Annuler
+      </Button>
+    );
+  }
+  return (
+    <Button asChild variant="outline">
+      <Link href={href}>Annuler</Link>
+    </Button>
   );
 }

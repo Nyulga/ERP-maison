@@ -1,7 +1,10 @@
 // Champ de recherche d'une liste (docs/design/blocs.html) : une pastille avec la loupe, qui
-// envoie la recherche à l'adresse de la liste par un formulaire `GET` (touche Entrée). La
-// recherche elle-même (sans casse ni accents) est faite par le serveur, jamais ici.
+// envoie la recherche à l'adresse de la liste par un formulaire `GET` — touche Entrée, ou la
+// loupe elle-même, bouton nommé « Rechercher » pour la souris et le doigt (sans elle, rien ne
+// lançait la recherche hors du clavier). La recherche elle-même (sans casse ni accents) est
+// faite par le serveur, jamais ici.
 import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export type ProprietesRechercheListe = {
@@ -31,10 +34,6 @@ export function RechercheListe({
         <label htmlFor={id} className="sr-only">
           {libelle}
         </label>
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute left-3.5 size-4.5 text-texte-2"
-        />
         <Input
           id={id}
           name={nom}
@@ -44,6 +43,16 @@ export function RechercheListe({
           className="pl-10.5"
           data-testid="champ-recherche"
         />
+        <Button
+          type="submit"
+          variant="link"
+          size="icon-xs"
+          aria-label="Rechercher"
+          className="absolute left-2 text-texte-2 hover:text-marque-texte"
+          data-testid="bouton-rechercher"
+        >
+          <Search aria-hidden className="size-4.5" />
+        </Button>
       </form>
     </search>
   );
